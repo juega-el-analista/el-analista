@@ -63699,14 +63699,15 @@ function CintaBolsa({
   const previo = histo.length ? numero(histo[histo.length - 1], 0) : null;
   const pct = previo && Math.abs(previo) > 0 ? (patrimonio - previo) / Math.abs(previo) * 100 : null;
   const dir = d => d == null || Math.abs(d) < 0.05 ? "tt-igual" : d > 0 ? "tt-sube" : "tt-baja";
-  const flecha = d => d == null || Math.abs(d) < 0.05 ? "■" : d > 0 ? "▲" : "▼";
+  /* sin cambio no lleva marca: el «■» gris parecía un emoji que no cargó */
+  const flecha = d => d == null || Math.abs(d) < 0.05 ? "" : d > 0 ? "▲" : "▼";
   const items = [];
   items.push({
     k: "PATRIM",
     v: "USD " + fmt(patrimonio),
     n: Math.round(patrimonio),
     d: pct,
-    t: pct == null ? "" : (pct > 0 ? "+" : "") + pct.toFixed(1) + "%"
+    t: pct == null ? "" : (pct > 0.05 ? "+" : pct < -0.05 ? "−" : "") + Math.abs(pct).toFixed(1).replace(".", ",") + " %"
   });
   items.push({
     k: "SUELDO",
@@ -63772,9 +63773,9 @@ function CintaBolsa({
     className: "ea-bolsaI" + (it.noticia ? " noticia" : "")
   }, /*#__PURE__*/React.createElement("b", null, it.k), it.n != null ? /*#__PURE__*/React.createElement(Destello, {
     v: it.n
-  }, it.v) : /*#__PURE__*/React.createElement("span", null, it.v), it.d != null && /*#__PURE__*/React.createElement("em", {
+  }, it.v) : /*#__PURE__*/React.createElement("span", null, it.v), it.d != null && (flecha(it.d) || it.t) && /*#__PURE__*/React.createElement("em", {
     className: dir(it.d)
-  }, flecha(it.d), it.t ? " " + it.t : "")));
+  }, [flecha(it.d), it.t].filter(Boolean).join(" "))));
   return /*#__PURE__*/React.createElement("div", {
     className: "ea-bolsa",
     "aria-label": "Resumen de tus n\xFAmeros"

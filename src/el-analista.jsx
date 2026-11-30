@@ -56570,9 +56570,10 @@ function CintaBolsa({ st, patrimonio, sueldo, edadN, ano, controles }) {
   const previo = histo.length ? numero(histo[histo.length - 1], 0) : null;
   const pct = previo && Math.abs(previo) > 0 ? ((patrimonio - previo) / Math.abs(previo)) * 100 : null;
   const dir = (d) => (d == null || Math.abs(d) < 0.05 ? "tt-igual" : d > 0 ? "tt-sube" : "tt-baja");
-  const flecha = (d) => (d == null || Math.abs(d) < 0.05 ? "■" : d > 0 ? "▲" : "▼");
+  /* sin cambio no lleva marca: el «■» gris parecía un emoji que no cargó */
+  const flecha = (d) => (d == null || Math.abs(d) < 0.05 ? "" : d > 0 ? "▲" : "▼");
   const items = [];
-  items.push({ k: "PATRIM", v: "USD " + fmt(patrimonio), n: Math.round(patrimonio), d: pct, t: pct == null ? "" : (pct > 0 ? "+" : "") + pct.toFixed(1) + "%" });
+  items.push({ k: "PATRIM", v: "USD " + fmt(patrimonio), n: Math.round(patrimonio), d: pct, t: pct == null ? "" : (pct > 0.05 ? "+" : pct < -0.05 ? "−" : "") + Math.abs(pct).toFixed(1).replace(".", ",") + " %" });
   items.push({ k: "SUELDO", v: fmtCorto(sueldo) + "/a", n: Math.round(sueldo) });
   items.push({ k: "EFECT", v: fmtCorto(Math.max(0, numero(st.cash, 0))), n: Math.round(numero(st.cash, 0)) });
   if (numero(st.cartera, 0) > 0) items.push({ k: "CARTERA", v: fmtCorto(st.cartera), n: Math.round(numero(st.cartera, 0)) });
@@ -56594,7 +56595,7 @@ function CintaBolsa({ st, patrimonio, sueldo, edadN, ano, controles }) {
     <span key={pre + i} className={"ea-bolsaI" + (it.noticia ? " noticia" : "")}>
       <b>{it.k}</b>
       {it.n != null ? <Destello v={it.n}>{it.v}</Destello> : <span>{it.v}</span>}
-      {it.d != null && <em className={dir(it.d)}>{flecha(it.d)}{it.t ? " " + it.t : ""}</em>}
+      {it.d != null && (flecha(it.d) || it.t) && <em className={dir(it.d)}>{[flecha(it.d), it.t].filter(Boolean).join(" ")}</em>}
     </span>
   ));
   return (
