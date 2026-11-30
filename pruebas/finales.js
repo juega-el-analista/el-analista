@@ -73,7 +73,7 @@ async function unaVida(semilla) {
        a ella y se quedaba clavada justo aqui, con las 20 partidas en
        duracion 0 y sin llegar nunca a una pantalla final. */
     await pulsa(porRot(/^(Femenino|Masculino|Prefiero no decirlo)$/));
-    await pulsa(porRot(/^Seguir sin nombre$/));
+    await pulsa(porRot(/^Continuar$/));
     /* la duracion vive en esta misma pantalla; por defecto es la decada */
     await pulsa(porRot(/^Empezar a los 20/));
     const p = bs().filter((b) => /^Elegir$/.test(rot(b)));
@@ -93,7 +93,11 @@ async function unaVida(semilla) {
     if (/Vivir otra vida/.test(t)) {
       const ver = (t.match(/años · .+? · .+? (.+?) (Cargo final|Tu reputación|Llegaste|Terminaste|Con |Trabajaste|El cargo|Tu patrimonio)/) || [])[1] || "";
       const cf = (t.match(/Cargo final (.+?) Rama/) || [])[1] || cargo;
-      return { ano, fin: norm(ver).slice(0, 46) || "fin", cargo: cf, burnouts, ene: ultimaEne };
+      /* el legado y la gloria de la pantalla final (como El Ídolo) */
+      const gl = (t.match(/Tu gloria ([\d.,\s]+?) Tu legado/) || [])[1];
+      const lg = t.match(/Tu legado más alto (.+?) · (\d+) ?\/100/);
+      return { ano, fin: norm(ver).slice(0, 46) || "fin", cargo: cf, burnouts, ene: ultimaEne,
+        gloria: gl ? Number(gl.replace(/[.,\s]/g, "")) : null, legado: lg ? Number(lg[2]) : null, nivel: lg ? lg[1] : null };
     }
     const mEne = t.match(/ENERGÍA (\d+)|Energía (\d+)/);
     if (mEne) ultimaEne = Number(mEne[1] || mEne[2]);
@@ -105,8 +109,10 @@ async function unaVida(semilla) {
        bucle sumaba uno. Con el anuncio delante son dos vueltas por año y
        el promedio salia al doble. Se cuenta el año concreto, y solo
        cuando cambia. */
-    const mA = t.match(/Así terminó (\d{4})/);
-    if (mA && mA[1] !== ultimoAno) { ultimoAno = mA[1]; ano++; }
+    /* partida corta: el resumen de etapa dice «De 2026 a 2030»; se cuentan
+       los años que cubre, no las pantallas */
+    const mA = t.match(/(?:Así terminó|Cierre de|De \d{4} a|\d{4} y) (\d{4})/);
+    if (mA && mA[1] !== ultimoAno) { ano += ultimoAno ? Number(mA[1]) - Number(ultimoAno) : Number(mA[1]) - 2025; ultimoAno = mA[1]; }
     if (await pulsa(porRot(/^Retirarme ahora$/))) continue;
     const ops = bs().filter((b) => cls(b).startsWith("ea-op"));
     if (ops.length) { await pulsa(ops[Math.floor(Math.random() * ops.length) % ops.length]); continue; }
@@ -117,10 +123,17 @@ async function unaVida(semilla) {
     /* «Ver el año» cierra el anuncio del rodillo. Va PRIMERO porque el
        informe sigue montado debajo: sin esto la prueba pulsaba el boton
        de abajo y se saltaba el anuncio entero sin llegar a probarlo. */
-    if (await pulsa(porRot(/^Ver el año$/))) continue;
+    if (await pulsa(porRot(/^(Ver el año|Seguir)$/))) continue;
     if (await pulsa(porRot(/^(Lo siguiente|Cerrar el año|Continuar|Entendido, empezar|Ya lo tengo|Terminar|Siguiente|Entregar el informe|Cerrar el trato|Fijar|Poner el número|Cerrar posición|Aguantar|Comprar|Empezar 20|Poner el capital|Sentarte a hacer|Ver el balance)/))) continue;
+    /* Una casilla al azar, no siempre la primera: en el Cuatro en raya,
+       cuando la primera columna se llena, tocarla ya no hace nada, y en
+       las parejas se volteaba la misma ficha una y otra vez. La partida
+       se quedaba ahí para siempre, y no por culpa del juego. */
     let z = null;
-    try { z = r.root.findAll((x) => x.props && x.props.role === "button" && typeof x.props.onClick === "function")[0]; } catch (e) {}
+    try {
+      const zs = r.root.findAll((x) => x.props && x.props.role === "button" && typeof x.props.onClick === "function");
+      z = zs.length ? zs[Math.floor(Math.random() * zs.length) % zs.length] : null;
+    } catch (e) {}
     if (z) { await act(async () => { z.props.onClick({}); await micro(); }); continue; }
     /* En Banderas Rojas hay que marcar tres casillas distintas. Coger
        siempre la primera la marcaba y desmarcaba en bucle: hay que
@@ -148,7 +161,7 @@ async function unaVida(semilla) {
      partidas llegan a cerrarse. Antes, con treinta anios fijos, solo 6 de
      20 llegaban al final y la pantalla final quedaba practicamente sin
      probar. */
-  const META = 10;
+  const META = 45;   /* partida corta: de los 20 a los 65 */
   const llegan = res.filter((x) => x.ano >= META).length;
   const acaban = res.filter((x) => x.fin !== "se quedó colgada" && x.fin !== "error").length;
   const media = (res.reduce((a, x) => a + x.ano, 0) / res.length).toFixed(1);
@@ -168,6 +181,16 @@ async function unaVida(semilla) {
   Object.keys(cargos).sort((a, b) => cargos[b] - cargos[a]).forEach((k) => console.log("    " + String(cargos[k]).padStart(2) + "x  " + k));
   console.log("");
   console.log("  duración por vida: " + res.map((x) => x.ano).join(", "));
+  const conLeg = res.filter((x) => x.legado != null);
+  if (conLeg.length) {
+    console.log("");
+    const niveles = {};
+    conLeg.forEach((x) => { niveles[x.nivel] = (niveles[x.nivel] || 0) + 1; });
+    console.log("  legado más alto: " + conLeg.map((x) => x.legado).join(", "));
+    console.log("  nivel de legado: " + Object.keys(niveles).map((k) => niveles[k] + "x " + k).join(" · "));
+    const gs = conLeg.map((x) => x.gloria).filter((g) => g != null).sort((a, b) => a - b);
+    if (gs.length) console.log("  gloria: mínima " + gs[0] + " · mediana " + gs[Math.floor(gs.length / 2)] + " · máxima " + gs[gs.length - 1]);
+  }
   console.log("");
   console.log("  dónde se quedaron colgadas:");
   res.filter((x) => x.pantalla).slice(0, 4).forEach((x) => {

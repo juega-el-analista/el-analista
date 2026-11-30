@@ -43,7 +43,8 @@ El sitio publicado se puede instalar como app: con su icono, a pantalla
 completa y jugable sin conexión.
 
 - **Android / Chrome / Edge:** botón «Instalar la app» abajo a la derecha,
-  o el menú del navegador → «Instalar».
+  o el menú del navegador → «Instalar». En Vercel el botón no sale (solo
+  el menú del navegador); `SIN_BOTON_INSTALAR=1` lo quita en otro sitio.
 - **iPhone / iPad:** en Safari, Compartir → «Añadir a pantalla de inicio».
 
 Lo arma `npm run sitio` (en `pruebas/pwa.js`): copia el juego a `sitio/` y
@@ -52,9 +53,19 @@ jugar sin conexión. Solo toca la copia de Pages; `index.html` sigue siendo
 el documento que sabe reconstruirse. `npm run sitio -- servir` lo sirve en
 http://localhost:5175 para probarlo.
 
-El juego está en vivo en **https://aleferrara1807.github.io/el-analista/**, y se
+El juego está en vivo en **https://juega-el-analista.github.io/el-analista/**, y se
 reconstruye y republica solo en cada push a `main` — pero solo si las pruebas
 pasan. Si fallan, el sitio se queda con la última versión buena.
+
+### El backend
+
+`VITE_API_URL` es la URL del backend al que el sitio le hace peticiones. En
+Vercel va en Settings → Environment Variables; en local, copia `.env.example`
+a `.env.local`. `npm run sitio` la mete solo en la copia de `sitio/`: el juego
+la lee en `window.__API_URL` y pide con `window.__pedir(ruta, opciones)`, que
+manda y recibe JSON. Sin la variable el sitio sale igual, sin backend, y
+`__pedir` rechaza con `"sin-api"`. El backend tiene que aceptar (CORS) el
+dominio donde se publique el juego.
 
 ## Cómo se verifica
 
