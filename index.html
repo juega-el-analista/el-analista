@@ -2424,6 +2424,10 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-boostIco .ea-icoL{margin-right:2px}
 .ea-root.ea-tt .ea-boostIco:hover:not(:disabled){border-color:#F08C00;background:rgba(240,140,0,0.1)}
 .ea-root.ea-tt .ea-boostIco.vence{border-color:#F08C00;color:#B35F00;background:rgba(240,140,0,0.1)}
+.ea-root.ea-tt .ea-boostCirc{background:#FFFFFF;color:#3B4656;box-shadow:0 0 0 1px #D9DFE7,0 3px 10px rgba(16,24,40,.08)}
+.ea-root.ea-tt .ea-boostPista{stroke:#E6EAF0} .ea-root.ea-tt .ea-boostArco{stroke:#F08C00}
+.ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #F08C00,0 3px 10px rgba(16,24,40,.08)}
+.ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex}
 
 /* ---- la respuesta en los minijuegos: verde la correcta, rojo la tuya si fallaste ---- */
 .ea-root.ea-tt .ea-op.ok{background:rgba(14,150,84,.12);border-color:#0E9654;color:#0B1220;box-shadow:inset 4px 0 0 #0E9654;opacity:1}
@@ -2888,6 +2892,10 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-boostIco .ea-icoL{margin-right:2px}
 .ea-root.ea-tt .ea-boostIco:hover:not(:disabled){border-color:#FF9F1C;background:rgba(255,159,28,0.1)}
 .ea-root.ea-tt .ea-boostIco.vence{border-color:#FF9F1C;color:#FFB84D;background:rgba(255,159,28,0.1)}
+.ea-root.ea-tt .ea-boostCirc{background:#0E141C;color:#B0BCC9;box-shadow:0 0 0 1px #243142,0 3px 10px rgba(0,0,0,.4)}
+.ea-root.ea-tt .ea-boostPista{stroke:#243142} .ea-root.ea-tt .ea-boostArco{stroke:#FF9F1C}
+.ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #FF9F1C,0 3px 10px rgba(0,0,0,.4)}
+.ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex}
 
 /* ---- la respuesta en los minijuegos: verde la correcta, rojo la tuya si fallaste ---- */
 .ea-root.ea-tt .ea-op.ok{background:rgba(32,214,127,.12);border-color:#20D67F;color:#E8EDF3;box-shadow:inset 4px 0 0 #20D67F;opacity:1}
@@ -3703,17 +3711,26 @@ const CSS4 = `
 .ea-animoPill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
   color:var(--crema);background:rgba(255,244,220,.1);padding:4px 10px 4px 6px;border-radius:999px}
 .ea-animoPill span{font-size:15px;letter-spacing:0}
-/* tus boosts activos, a la vista: cuánto les queda y cuándo renovarlos */
-.ea-boostsFila{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
-.ea-boostIco{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 6px;border-radius:999px;cursor:pointer;
-  border:1.5px solid transparent;background:rgba(255,244,220,.1);color:var(--crema);font:700 11px 'Nunito',sans-serif;line-height:1}
-.ea-boostIco span{font-size:15px}
-.ea-boostIco:hover:not(:disabled){background:rgba(255,244,220,.18)}
-.ea-boostIco:disabled{cursor:default;opacity:1}
-.ea-boostIco:focus-visible{outline:2px solid var(--mostaza);outline-offset:2px}
-.ea-boostIco.vence{border-color:var(--mostaza);color:var(--mostaza);animation:ea-boostVence 1.6s ease-in-out infinite alternate}
-@keyframes ea-boostVence{from{box-shadow:0 0 0 0 rgba(242,182,50,0)}to{box-shadow:0 0 0 4px rgba(242,182,50,.3)}}
-.ea-quieto .ea-boostIco.vence{animation:none}
+/* tus boosts, al costado de la pregunta: círculos que se van gastando */
+/* Fuera del flujo: la tarjeta no se mueve ni se angosta. Con margen de
+   sobra flotan al costado; en pantallas más angostas se montan sobre el
+   borde izquierdo de la tarjeta, dentro de su relleno de 26px. */
+.ea-conBoosts{position:relative}
+.ea-boostsCol{position:absolute;top:0;right:calc(100% + 12px);z-index:3;display:flex;flex-direction:column;gap:10px}
+.ea-boostCirc{position:relative;width:44px;height:44px;padding:0;border:0;border-radius:50%;cursor:pointer;
+  background:var(--tinta);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(30,20,50,.18)}
+.ea-boostCirc svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ea-boostPista{fill:none;stroke:rgba(255,244,220,.14);stroke-width:3.5}
+.ea-boostArco{fill:none;stroke:var(--mostaza);stroke-width:3.5;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.ea-boostCirc span{position:relative;font-size:19px;line-height:1;transition:opacity .8s ease}
+.ea-boostCirc:disabled{cursor:default}
+.ea-boostCirc:focus-visible{outline:2px solid var(--mostaza);outline-offset:2px}
+@media (max-width:1219px){
+  .ea-boostsCol{right:auto;left:-12px;top:64px;gap:8px}
+  .ea-boostCirc{width:30px;height:30px}
+  .ea-boostCirc span{font-size:14px}
+}
+.ea-quieto .ea-boostArco,.ea-quieto .ea-boostCirc span{transition:none}
 /* tu empresa del camino */
 .ea-caminoPill{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:8px;font-size:12px;color:var(--crema);
   background:rgba(255,244,220,.1);padding:6px 12px;border-radius:12px}
@@ -68862,6 +68879,11 @@ function Motor() {
      gastar) y Vida (como vives, tu gente y tu expediente).
      ============================================================ */
   const hayCompras = abierto(s, "inmuebles") || abierto(s, "mejoras") || abierto(s, "vida");
+  /* Los círculos de boosts se desbloquean con el anuncio de Mejoras
+     (la escena «Tu primera inversión en ti» y su «Sección nueva»): antes
+     de que se abra Mejoras, o mientras el anuncio sigue en pantalla, no
+     se ven aunque haya boosts guardados. */
+  const boostsVivos = abierto(s, "mejoras") && nuevoSistema !== "mejoras" ? BOOSTS.filter(b => boostActivo(s, b.id)) : [];
   /* los tres grupos de Comprar, con lo que cada uno hace en una linea */
   const GRUPOS_COMPRA = [{
     id: "caprichos",
@@ -69615,33 +69637,7 @@ function Motor() {
     title: "Tu \xE1nimo da o quita ayuda en los minijuegos y cansancio. Vuelve solo hacia Normal."
   }, /*#__PURE__*/React.createElement(IcoLinea, {
     e: animoDe(s.animo).e
-  }), "\xC1nimo: ", animoDe(s.animo).n), (() => {
-    const activos = BOOSTS.filter(b => boostActivo(s, b.id));
-    if (!activos.length) return null;
-    return /*#__PURE__*/React.createElement("div", {
-      className: "ea-boostsFila",
-      "aria-label": "Tus boosts activos"
-    }, activos.map(b => {
-      const q = quedaBoost(s, b.id);
-      const vence = q <= 1;
-      return /*#__PURE__*/React.createElement("button", {
-        key: b.id,
-        type: "button",
-        className: "ea-boostIco ea-dis" + (vence ? " vence" : ""),
-        title: b.n + (vence ? ": se termina al cerrar este año. Después lo puedes volver a activar en Compras." : ": te quedan " + q + " años."),
-        "aria-label": b.n + (vence ? ", se termina este año" : ", te quedan " + q + " años"),
-        disabled: !hayCompras,
-        onClick: () => {
-          if (carteraPend || !hayCompras) return;
-          setGrupo("boosts");
-          setTab("comprar");
-        }
-      }, /*#__PURE__*/React.createElement(IcoLinea, {
-        e: b.e,
-        tam: 14
-      }), vence ? "último año" : q + " años");
-    }));
-  })())), fase !== "cierre" && (fase === "evento" || fase === "minijuego" || fase === "resultado") && /*#__PURE__*/React.createElement("div", {
+  }), "\xC1nimo: ", animoDe(s.animo).n))), fase !== "cierre" && (fase === "evento" || fase === "minijuego" || fase === "resultado") && /*#__PURE__*/React.createElement("div", {
     className: "ea-cinta"
   }, /*#__PURE__*/React.createElement("span", {
     className: "ea-cintaK ea-dis"
@@ -70592,7 +70588,57 @@ function Motor() {
     key: i
   }, /*#__PURE__*/React.createElement("span", {
     className: "ea-titQ ea-mono"
-  }, t.q), /*#__PURE__*/React.createElement("span", null, t.t))))))), /*#__PURE__*/React.createElement("div", null, fase === "evento" && ev && ev.susto && /*#__PURE__*/React.createElement(SustoRapido, {
+  }, t.q), /*#__PURE__*/React.createElement("span", null, t.t))))))), /*#__PURE__*/React.createElement("div", {
+    className: boostsVivos.length ? "ea-conBoosts" : undefined
+  }, boostsVivos.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "ea-boostsCol",
+    "aria-label": "Tus boosts"
+  }, boostsVivos.map(b => {
+    /* lo que va del año en curso, como los puntos de la cinta */
+    const enAno = fase === "evento" || fase === "minijuego" || fase === "resultado";
+    const quedanEsc = cola.length + (fase === "evento" || fase === "minijuego" ? 1 : 0);
+    const hechas = hitosAno.current.length;
+    const avance = enAno && hechas + quedanEsc > 0 ? hechas / (hechas + quedanEsc) : 0;
+    const total = Math.max(1, b.anos * ETAPA);
+    const p = clamp((quedaBoost(s, b.id) - avance) / total, 0.04, 1);
+    const C = 2 * Math.PI * 16;
+    return /*#__PURE__*/React.createElement("button", {
+      key: b.id,
+      type: "button",
+      className: "ea-boostCirc",
+      title: b.n,
+      "aria-label": b.n,
+      disabled: !hayCompras,
+      onClick: () => {
+        if (carteraPend || !hayCompras) return;
+        setGrupo("boosts");
+        setTab("comprar");
+      }
+    }, /*#__PURE__*/React.createElement("svg", {
+      viewBox: "0 0 40 40",
+      "aria-hidden": "true"
+    }, /*#__PURE__*/React.createElement("circle", {
+      cx: "20",
+      cy: "20",
+      r: "16",
+      className: "ea-boostPista"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "20",
+      cy: "20",
+      r: "16",
+      className: "ea-boostArco",
+      strokeDasharray: C.toFixed(2),
+      strokeDashoffset: (C * (1 - p)).toFixed(2)
+    })), /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true",
+      style: {
+        opacity: (0.55 + 0.45 * p).toFixed(2)
+      }
+    }, icoDeEmoji(b.e) ? /*#__PURE__*/React.createElement(IcoLinea, {
+      e: b.e,
+      tam: 18
+    }) : b.e));
+  })), fase === "evento" && ev && ev.susto && /*#__PURE__*/React.createElement(SustoRapido, {
     key: ev.id,
     ev: ev,
     ano: ano,
