@@ -50276,22 +50276,6 @@ const APERTURAS = [
         { t: "Mirarlo de reojo y seguir", abre: "vida",
           d: { ene: 4, msg: "Cierras la libreta sin sacar conclusiones. La sección Vida queda ahí para cuando quieras volver." } },
       ] } },
-  { id: "banco", rango: 2, ano: 6,
-    guia: { t: "El banco", x: "Vive dentro de Ficha: cuánto te prestarían, a qué tasa, y cómo pagar lo que debes.",
-      puntos: [
-        "Pedir prestado no es un error por sí solo: lo es pedirlo para algo que no rinde más que la tasa.",
-        "Mientras la deuda cueste más que tu cartera, pagarla es la mejor inversión que tienes, y sin riesgo.",
-        "Quebrar borra la deuda y con ella todo lo demás. Y nadie te presta durante años.",
-      ] },
-    escena: { id: 9703, min: 0, max: 6, apertura: true,
-      t: "El banco te empieza a mirar",
-      x: "Te llega la carta que le llega a todo el que ya gana lo suficiente: una línea de crédito preaprobada, redactada en tono de felicitación. No te están premiando, te están vendiendo.",
-      o: [
-        { t: "Entender qué te ofrecen antes de necesitarlo", abre: "banco",
-          d: { cri: 6, msg: "Lees la letra chica sin firmar nada. En Ficha se abre El banco: cuánto te prestarían, a qué tasa, y cómo pagar lo que debas." } },
-        { t: "Guardar la carta y no pensarlo hoy", abre: "banco",
-          d: { ene: 2, msg: "La carta va al cajón. La sección del banco queda disponible en Ficha el día que la necesites." } },
-      ] } },
   { id: "inmuebles", rango: 3, ano: 9,
     guia: { t: "Inmuebles", x: "Inmuebles que te pagan una renta cada año, no solo que suben de precio.",
       puntos: [
@@ -51681,8 +51665,8 @@ const GUIA = [
     t: "Aquí decides qué hace tu dinero",
     x: "Elige cuánto inviertes y cómo: se aplica al tocar. En Modo experto hay otras formas de invertir." },
   { id: "ficha", cuando: (c) => c.tab === "ficha",
-    t: "Tus números y el banco",
-    x: "Aquí ves sueldo, gastos y patrimonio. Al final de la sección puedes pedir un préstamo o pagar deuda." },
+    t: "Tus números",
+    x: "Aquí ves sueldo, gastos y patrimonio." },
   { id: "juego", cuando: (c) => c.fase === "minijuego",
     t: "Un modo de juego",
     x: "Primero te explican las reglas y qué cuenta como éxito. Cuando entiendas, empiezas: el resultado afecta a tu carrera." },
@@ -60828,55 +60812,7 @@ function Motor() {
                       Guardar y volver a la portada
                     </button>
 
-                    {(abierto(s, "banco") || s.deuda > 0) && (
-                    <Plegable titulo="El banco"
-                      resumen={s.deuda > 0 ? "debes " + fmtCorto(s.deuda) : "sin deuda"}
-                      tono={s.deuda > 0 ? "#B23B27" : "#4FA05C"}>
-                    {s.quiebras > 0 && (
-                      <div className="ea-itemD" style={{ marginBottom: 8, color: "var(--rojo)" }}>
-                        Has quebrado {s.quiebras === 1 ? "una vez" : s.quiebras + " veces"}. Eso encarece cada dólar que pidas
-                        {s.vetoCredito > 0 ? " y todavía no te prestan: faltan " + s.vetoCredito + (s.vetoCredito === 1 ? " año" : " años") + "." : "."}
-                      </div>
-                    )}
-                    {s.deuda > 0 ? (
-                      <div>
-                        <div className="ea-fila"><span style={{ fontSize: 12.5 }}>Debes</span><span className="ea-mono" style={{ color: "var(--rojo)" }}>USD {fmt(s.deuda)}</span></div>
-                        <div className="ea-fila"><span style={{ fontSize: 12.5 }}>Te cuesta al año</span><span className="ea-mono">USD {fmt(s.deuda * tasaPrestamo(s))} · {Math.round(tasaPrestamo(s) * 100)}%</span></div>
-                        <div className="ea-itemD" style={{ marginTop: 6 }}>
-                          Tu cartera espera rendir {Math.round(statsPesos(mezclaAct).mu * 100)}%. Mientras la deuda cueste más que eso,
-                          pagarla es la mejor inversión disponible, y sin riesgo.
-                        </div>
-                        <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 8 }}>
-                          <button className="ea-mini" disabled={s.cash < 50} onClick={() => pagarDeuda(Math.min(s.deuda, s.cash * 0.5))}>Pagar la mitad de tu efectivo</button>
-                          <button className="ea-mini" disabled={s.cash < 50} onClick={() => pagarDeuda(Math.min(s.deuda, s.cash))}>Pagar todo lo que puedas</button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="ea-itemD">No debes nada. Es una posición más valiosa de lo que parece.</div>
-                    )}
-                    {(() => {
-                      const tope = topeCredito(s, netoAnual(s), bienesVal);
-                      if (tope < 100) {
-                        return <div className="ea-itemD" style={{ marginTop: 10 }}>Ahora mismo no te prestarían más.</div>;
-                      }
-                      return (
-                        <div style={{ marginTop: 12 }}>
-                          <div className="ea-fila"><span style={{ fontSize: 12.5 }}>Te prestarían hasta</span><span className="ea-mono">USD {fmt(tope)}</span></div>
-                          <div className="ea-itemD" style={{ marginTop: 4 }}>
-                            Al {Math.round(tasaPrestamo(s) * 100)}% anual. Pedir prestado no es un error por sí solo: lo es pedirlo
-                            para algo que no rinde más que la tasa.
-                          </div>
-                          <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 8 }}>
-                            <button className="ea-mini" onClick={() => pedirPrestamo(tope * 0.25)}>Pedir {fmt(tope * 0.25)}</button>
-                            <button className="ea-mini" onClick={() => pedirPrestamo(tope * 0.5)}>Pedir {fmt(tope * 0.5)}</button>
-                            <button className="ea-mini" onClick={() => pedirPrestamo(tope)}>Pedir el máximo</button>
-                          </div>
-                        </div>
-                      );
-                    })()}
-                    </Plegable>
-                    )}
-                    </div>
+                                        </div>
                   </div>
                 )}
 
@@ -61851,7 +61787,7 @@ function Motor() {
            fusionadas ya no hay una por sistema: inmuebles y mejoras caen
            en Comprar, el fondo en Cartera, y el banco en Ficha. */
         const DESTINO = { cartera: "portafolio", fondo: "portafolio", vida: "expediente",
-          inmuebles: "comprar", mejoras: "comprar", banco: "ficha" };
+          inmuebles: "comprar", mejoras: "comprar" };
         const destino = DESTINO[nuevoSistema] || null;
         return (
           <div className="ea-modalFondo" onClick={() => setNuevoSistema(null)}>
