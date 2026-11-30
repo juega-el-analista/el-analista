@@ -1348,20 +1348,33 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-signos{color:var(--x1)}
 .ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
 .ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
-.ea-root.ea-tt .ea-pat{width:228px;max-width:100%;margin-left:auto;text-align:right}
-.ea-root.ea-tt .ea-patDelta{font:600 12px var(--f-num);letter-spacing:0;margin-top:1px;white-space:nowrap}
-.ea-root.ea-tt .ea-patDelta.sube{color:var(--sube)} .ea-root.ea-tt .ea-patDelta.baja{color:var(--baja)} .ea-root.ea-tt .ea-patDelta.igual{color:var(--x2)}
-.ea-root.ea-tt .ea-patCuando{color:var(--x2);font-weight:500}
-.ea-root.ea-tt .ea-patCurva{display:flex;align-items:flex-end;gap:4px;margin-top:5px}
-.ea-root.ea-tt .ea-patCurva .ea-spark{flex:1;min-width:0;width:100%;height:auto;margin:0}
-.ea-root.ea-tt .ea-patEjeI,.ea-root.ea-tt .ea-patEjeD{font:500 9.5px/1 var(--f-num);color:var(--x2);letter-spacing:.02em}
-.ea-root.ea-tt .ea-pat .ea-reparto{margin-top:6px;min-width:0}
-.ea-root.ea-tt .ea-pat .ea-repartoL{justify-content:space-between;font-size:11.5px;color:var(--x2);margin-top:4px}
-.ea-root.ea-tt .ea-pat .ea-repartoL b,.ea-root.ea-tt .ea-pat .ea-signos b{color:var(--x0);font-weight:600}
-.ea-root.ea-tt .ea-pat .ea-punto2{width:8px;height:8px;border-radius:2px}
-.ea-root.ea-tt .ea-pat .ea-punto2.ef{background:var(--cian)} .ea-root.ea-tt .ea-pat .ea-punto2.ca{background:var(--amb)}
-.ea-root.ea-tt .ea-pat .ea-signos{font-size:11.5px;color:var(--x2);margin-top:3px}
-.ea-root.ea-tt .ea-pat .ea-signos .mal,.ea-root.ea-tt .ea-pat .ea-signos .mal b{color:var(--baja)}
+.ea-root.ea-tt .ea-pat{width:224px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-patCurva{position:relative;margin:6px 0 0}
+.ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
+.ea-root.ea-tt .ea-patCurva.tt-sube{color:var(--sube)} .ea-root.ea-tt .ea-patCurva.tt-baja{color:var(--baja)} .ea-root.ea-tt .ea-patCurva.tt-igual{color:var(--x2)}
+.ea-root.ea-tt .ea-patRef{stroke:var(--x2);stroke-width:1;stroke-dasharray:2 3;opacity:.55}
+.ea-root.ea-tt .ea-patLinea{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;
+  stroke-dasharray:1;stroke-dashoffset:0;animation:ea-patTrazo .9s cubic-bezier(.3,.7,.3,1) both}
+.ea-root.ea-tt .ea-patArea{animation:ea-patAparece .9s ease both}
+.ea-root.ea-tt .ea-patPunto{fill:currentColor}
+.ea-root.ea-tt .ea-patHalo{fill:currentColor;opacity:.25;transform-box:fill-box;transform-origin:center;animation:ea-patLatido 1.8s ease-out infinite}
+@keyframes ea-patTrazo{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ea-patAparece{from{opacity:0}to{opacity:1}}
+@keyframes ea-patLatido{0%{transform:scale(.5);opacity:.45}100%{transform:scale(1.6);opacity:0}}
+.ea-root.ea-tt .ea-patTag{display:flex;justify-content:space-between;align-items:baseline;height:14px;font:600 11px/14px var(--f-num);letter-spacing:0;color:currentColor;white-space:nowrap}
+.ea-root.ea-tt .ea-patTag em{font-style:normal;font-weight:500;font-size:10.5px;color:var(--x2);letter-spacing:.04em}
+.ea-root.ea-tt .ea-patRep{margin-top:7px}
+.ea-root.ea-tt .ea-patBarra{display:flex;gap:2px;height:6px}
+.ea-root.ea-tt .ea-patBarra span{display:block;border-radius:2px;min-width:2px;transition:width .6s cubic-bezier(.2,.8,.3,1)}
+.ea-root.ea-tt .ea-patBarra .ef,.ea-root.ea-tt .ea-patLey i.ef{background:var(--cian)}
+.ea-root.ea-tt .ea-patBarra .ca,.ea-root.ea-tt .ea-patLey i.ca{background:var(--amb)}
+.ea-root.ea-tt .ea-patLey{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:11.5px;color:var(--x2)}
+.ea-root.ea-tt .ea-patLey span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ea-root.ea-tt .ea-patLey i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.ea-root.ea-tt .ea-patLey b,.ea-root.ea-tt .ea-patSueldo b{color:var(--x0);font-weight:600}
+.ea-root.ea-tt .ea-patSueldo{font-size:11.5px;color:var(--x2);margin-top:4px}
+.ea-root.ea-tt .ea-patSueldo .mal,.ea-root.ea-tt .ea-patSueldo .mal b{color:var(--baja)}
+.ea-quieto .ea-patLinea,.ea-quieto .ea-patArea,.ea-quieto .ea-patHalo{animation:none}
 .ea-root.ea-tt .ea-stats{border-top:1px dashed var(--kl)}
 .ea-root.ea-tt .ea-xpTop{color:var(--x1);font-family:var(--f-num);font-size:11px;letter-spacing:.06em}
 .ea-root.ea-tt .ea-xpSig{color:var(--x2)}
@@ -1816,20 +1829,33 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-signos{color:var(--x1)}
 .ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
 .ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
-.ea-root.ea-tt .ea-pat{width:228px;max-width:100%;margin-left:auto;text-align:right}
-.ea-root.ea-tt .ea-patDelta{font:600 12px var(--f-num);letter-spacing:0;margin-top:1px;white-space:nowrap}
-.ea-root.ea-tt .ea-patDelta.sube{color:var(--sube)} .ea-root.ea-tt .ea-patDelta.baja{color:var(--baja)} .ea-root.ea-tt .ea-patDelta.igual{color:var(--x2)}
-.ea-root.ea-tt .ea-patCuando{color:var(--x2);font-weight:500}
-.ea-root.ea-tt .ea-patCurva{display:flex;align-items:flex-end;gap:4px;margin-top:5px}
-.ea-root.ea-tt .ea-patCurva .ea-spark{flex:1;min-width:0;width:100%;height:auto;margin:0}
-.ea-root.ea-tt .ea-patEjeI,.ea-root.ea-tt .ea-patEjeD{font:500 9.5px/1 var(--f-num);color:var(--x2);letter-spacing:.02em}
-.ea-root.ea-tt .ea-pat .ea-reparto{margin-top:6px;min-width:0}
-.ea-root.ea-tt .ea-pat .ea-repartoL{justify-content:space-between;font-size:11.5px;color:var(--x2);margin-top:4px}
-.ea-root.ea-tt .ea-pat .ea-repartoL b,.ea-root.ea-tt .ea-pat .ea-signos b{color:var(--x0);font-weight:600}
-.ea-root.ea-tt .ea-pat .ea-punto2{width:8px;height:8px;border-radius:2px}
-.ea-root.ea-tt .ea-pat .ea-punto2.ef{background:var(--cian)} .ea-root.ea-tt .ea-pat .ea-punto2.ca{background:var(--amb)}
-.ea-root.ea-tt .ea-pat .ea-signos{font-size:11.5px;color:var(--x2);margin-top:3px}
-.ea-root.ea-tt .ea-pat .ea-signos .mal,.ea-root.ea-tt .ea-pat .ea-signos .mal b{color:var(--baja)}
+.ea-root.ea-tt .ea-pat{width:224px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-patCurva{position:relative;margin:6px 0 0}
+.ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
+.ea-root.ea-tt .ea-patCurva.tt-sube{color:var(--sube)} .ea-root.ea-tt .ea-patCurva.tt-baja{color:var(--baja)} .ea-root.ea-tt .ea-patCurva.tt-igual{color:var(--x2)}
+.ea-root.ea-tt .ea-patRef{stroke:var(--x2);stroke-width:1;stroke-dasharray:2 3;opacity:.55}
+.ea-root.ea-tt .ea-patLinea{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;
+  stroke-dasharray:1;stroke-dashoffset:0;animation:ea-patTrazo .9s cubic-bezier(.3,.7,.3,1) both}
+.ea-root.ea-tt .ea-patArea{animation:ea-patAparece .9s ease both}
+.ea-root.ea-tt .ea-patPunto{fill:currentColor}
+.ea-root.ea-tt .ea-patHalo{fill:currentColor;opacity:.25;transform-box:fill-box;transform-origin:center;animation:ea-patLatido 1.8s ease-out infinite}
+@keyframes ea-patTrazo{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ea-patAparece{from{opacity:0}to{opacity:1}}
+@keyframes ea-patLatido{0%{transform:scale(.5);opacity:.45}100%{transform:scale(1.6);opacity:0}}
+.ea-root.ea-tt .ea-patTag{display:flex;justify-content:space-between;align-items:baseline;height:14px;font:600 11px/14px var(--f-num);letter-spacing:0;color:currentColor;white-space:nowrap}
+.ea-root.ea-tt .ea-patTag em{font-style:normal;font-weight:500;font-size:10.5px;color:var(--x2);letter-spacing:.04em}
+.ea-root.ea-tt .ea-patRep{margin-top:7px}
+.ea-root.ea-tt .ea-patBarra{display:flex;gap:2px;height:6px}
+.ea-root.ea-tt .ea-patBarra span{display:block;border-radius:2px;min-width:2px;transition:width .6s cubic-bezier(.2,.8,.3,1)}
+.ea-root.ea-tt .ea-patBarra .ef,.ea-root.ea-tt .ea-patLey i.ef{background:var(--cian)}
+.ea-root.ea-tt .ea-patBarra .ca,.ea-root.ea-tt .ea-patLey i.ca{background:var(--amb)}
+.ea-root.ea-tt .ea-patLey{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:11.5px;color:var(--x2)}
+.ea-root.ea-tt .ea-patLey span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ea-root.ea-tt .ea-patLey i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.ea-root.ea-tt .ea-patLey b,.ea-root.ea-tt .ea-patSueldo b{color:var(--x0);font-weight:600}
+.ea-root.ea-tt .ea-patSueldo{font-size:11.5px;color:var(--x2);margin-top:4px}
+.ea-root.ea-tt .ea-patSueldo .mal,.ea-root.ea-tt .ea-patSueldo .mal b{color:var(--baja)}
+.ea-quieto .ea-patLinea,.ea-quieto .ea-patArea,.ea-quieto .ea-patHalo{animation:none}
 .ea-root.ea-tt .ea-stats{border-top:1px dashed var(--kl)}
 .ea-root.ea-tt .ea-xpTop{color:var(--x1);font-family:var(--f-num);font-size:11px;letter-spacing:.06em}
 .ea-root.ea-tt .ea-xpSig{color:var(--x2)}
@@ -56702,63 +56728,76 @@ function IcoLinea({ e, tam, className }) {
 function PanelPatrimonio({ s, patrimonio, late, verReparto, sueldo }) {
   const histo = (Array.isArray(s.histo) ? s.histo : []).map((x) => numero(x, 0));
   const ano = 2026 + numero(s.turno, 0);
-  /* lo que va del año; si el año recién empieza y aún no se movió, el
-     cambio del año que cerró, que es lo que el jugador quiere saber */
-  const n = histo.length;
-  const recien = n >= 2 && Math.abs(patrimonio - histo[n - 1]) < 1;
-  const previo = recien ? histo[n - 2] : n ? histo[n - 1] : null;
-  const fin = recien ? histo[n - 1] : patrimonio;
-  const delta = previo === null ? 0 : fin - previo;
-  const anoDelta = recien ? 2026 + numero(s.turno, 0) - 1 : 2026 + numero(s.turno, 0);
-  const pct = previo !== null && Math.abs(previo) >= 1 ? (delta / Math.abs(previo)) * 100 : null;
-  const tono = Math.abs(delta) < 1 ? "igual" : delta > 0 ? "sube" : "baja";
   const serie = histo.concat(patrimonio).slice(-24);
   const anoIni = ano - (serie.length - 2);
   const cash = Math.max(0, numero(s.cash, 0)), cart = Math.max(0, numero(s.cartera, 0));
   const liq = cash + cart;
   const pEf = liq > 0 ? (cash / liq) * 100 : 100;
-  const pctTxt = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(".", ",") + " %";
   return (
     <div className="ea-pat">
       <div className="ea-patK ea-dis">Tu patrimonio</div>
       <div className={"ea-plata ea-mono" + (patrimonio < 0 ? " neg" : "") + (late ? " late" : "")}>
         <Destello v={Math.round(patrimonio)}>USD <Cifra v={patrimonio} /></Destello>
       </div>
-      {previo !== null && (
-        <div className={"ea-patDelta " + tono}>
-          {tono === "sube" ? "▲ " : tono === "baja" ? "▼ " : ""}
-          {tono === "igual" ? "sin cambios" : (delta > 0 ? "+" : "−") + fmtCorto(Math.abs(delta))}
-          {pct !== null && tono !== "igual" && " (" + pctTxt(pct) + ")"}
-          <span className="ea-patCuando"> en {anoDelta}</span>
-        </div>
-      )}
-      {serie.length >= 2 && (
-        <div className="ea-patCurva">
-          <span className="ea-patEjeI">{anoIni}</span>
-          <MiniCurva histo={histo} actual={patrimonio} ancho={196} alto={26} />
-          <span className="ea-patEjeD">hoy</span>
-        </div>
-      )}
+      <CurvaPatrimonio serie={serie} desde={anoIni} />
       {verReparto && (
-        <div className="ea-reparto">
-          <div className="ea-repartoBar" aria-hidden="true">
-            <span className="ea-repEf" style={{ width: pEf.toFixed(1) + "%" }} />
-            <span className="ea-repCa" style={{ width: (100 - pEf).toFixed(1) + "%" }} />
+        <div className="ea-patRep">
+          <div className="ea-patBarra" aria-hidden="true">
+            <span className="ef" style={{ width: pEf.toFixed(1) + "%" }} />
+            <span className="ca" style={{ width: (100 - pEf).toFixed(1) + "%" }} />
           </div>
-          <div className="ea-repartoL ea-mono">
-            <span><i className="ea-punto2 ef" />efectivo <b>{fmtCorto(cash)}</b></span>
-            <span><i className="ea-punto2 ca" />invertido <b>{fmtCorto(cart)}</b></span>
+          <div className="ea-patLey ea-mono">
+            <span><i className="ef" />Efectivo <b>{fmtCorto(cash)}</b></span>
+            <span><i className="ca" />Invertido <b>{fmtCorto(cart)}</b></span>
           </div>
         </div>
       )}
-      <div className="ea-mono ea-signos">
-        <span title={"Sueldo " + fmt(sueldo) + " al año"}>sueldo <b>{fmtCorto(sueldo)}</b> al año</span>
-        {s.deuda > 0 && (
-          <span className="mal" title={"Debes " + fmt(s.deuda)}>
-            <Icono k="aviso" tam={13} />debes <b>{fmtCorto(s.deuda)}</b>
-          </span>
-        )}
+      <div className="ea-patSueldo ea-mono" title={"Sueldo " + fmt(sueldo) + " al año"}>
+        Sueldo <b>{fmtCorto(sueldo)}</b>/año
+        {s.deuda > 0 && <span className="mal" title={"Debes " + fmt(s.deuda)}> · Deuda <b>{fmtCorto(s.deuda)}</b></span>}
       </div>
+    </div>
+  );
+}
+
+/* La curva del patrimonio como en una terminal: área con degradé, línea
+   punteada en el valor de partida, punto vivo al final y, dentro del
+   mismo dibujo, cuánto cambió desde el primer año. La línea se vuelve a
+   trazar cada vez que cambia la cifra. Mismo tamaño que la curva de antes. */
+function CurvaPatrimonio({ serie, desde }) {
+  if (!serie || serie.length < 2) return null;
+  const AN = 224, AL = 32, PAD = 4;
+  const ini = serie[0], fin = serie[serie.length - 1];
+  const mn = Math.min.apply(null, serie), mx = Math.max.apply(null, serie);
+  const rg = mx - mn;
+  const x = (i) => PAD + (i / (serie.length - 1)) * (AN - PAD * 2 - 4);
+  /* curva plana (la partida recién empieza): la línea va al medio */
+  const y = (v) => (rg < 1 ? AL / 2 + 6 : PAD + (1 - (v - mn) / rg) * (AL - PAD * 2));
+  const pts = serie.map((v, i) => [x(i), y(v)]);
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const ult = pts[pts.length - 1];
+  const dif = fin - ini;
+  const tono = Math.abs(dif) < 1 ? "igual" : dif > 0 ? "sube" : "baja";
+  const pct = Math.abs(ini) >= 1 && Math.abs(dif / ini) < 9.995 ? (dif / Math.abs(ini)) * 100 : null;
+  const txt = tono === "igual" ? "sin cambios"
+    : (dif > 0 ? "▲ " : "▼ ") + (pct !== null ? Math.abs(pct).toFixed(1).replace(".", ",") + " %" : (dif > 0 ? "+" : "−") + fmtCorto(Math.abs(dif)));
+  return (
+    <div className={"ea-patCurva tt-" + tono}>
+      <div className="ea-patTag ea-mono"><em>desde {desde}</em><span>{txt}</span></div>
+      <svg viewBox={"0 0 " + AN + " " + AL} aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="eaPatDeg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="currentColor" stopOpacity="0.28" />
+            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <line x1={PAD} x2={AN - PAD} y1={y(ini)} y2={y(ini)} className="ea-patRef" />
+        <path key={"a" + Math.round(fin)} className="ea-patArea"
+          d={d + " L" + ult[0].toFixed(1) + " " + AL + " L" + PAD + " " + AL + " Z"} fill="url(#eaPatDeg)" />
+        <path key={"l" + Math.round(fin)} className="ea-patLinea" d={d} pathLength="1" />
+        <circle cx={ult[0]} cy={ult[1]} r="6" className="ea-patHalo" />
+        <circle cx={ult[0]} cy={ult[1]} r="2.8" className="ea-patPunto" />
+      </svg>
     </div>
   );
 }
