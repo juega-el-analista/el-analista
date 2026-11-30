@@ -9,7 +9,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
    ============================================================ */
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@400..800&family=Geist:wght@400..800&family=Geist+Mono:wght@400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@400..800&family=Inter:opsz,wght@14..32,400..800&display=swap');
 
 .ea-root{
   /* Las tres voces del juego, en un solo sitio. Antes eran Archivo Narrow
@@ -1279,14 +1279,15 @@ const CSS_TT = `
    verdad. Todo va bajo .ea-root.ea-tt, un pelo más fuerte que la capa de
    colores traducidos, para que mande el diseño y no la traducción. */
 .ea-root.ea-tt{
-  --f-dis:'Geist',system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-txt:'Geist',system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-num:'Geist Mono',ui-monospace,Consolas,monospace;
+  --f-dis:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-txt:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
   --k0:#FFFFFF; --k1:#FFFFFF; --k2:#F6F8FA; --k3:#EEF2F6; --kl:#D9DFE7; --kl2:#C2CCD8;
   --x0:#0B1220; --x1:#3B4656; --x2:#6A7686;
   --amb:#F08C00; --ambT:#B35F00; --amb2:#FFA020; --ambS:rgba(240,140,0,0.1);
   --sube:#0E9654; --baja:#D0342A; --cian:#0884A6; --oro:#B07C00;
   background-color:var(--k0); color:var(--x0); font-family:var(--f-txt);
+  font-optical-sizing:auto; font-variant-numeric:tabular-nums lining-nums; font-feature-settings:"tnum" 1,"lnum" 1;
   background-image:
     linear-gradient(rgba(16,24,40,0.045) 1px,transparent 1px),
     linear-gradient(90deg,rgba(16,24,40,0.045) 1px,transparent 1px),
@@ -1342,11 +1343,25 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-reloj{color:var(--x2);font-family:var(--f-num)}
 .ea-root.ea-tt .ea-reloj > .ea-dis:first-child{color:var(--ambT);font-family:var(--f-num);font-weight:600}
 .ea-root.ea-tt .ea-patK{color:var(--x2);font-family:var(--f-num);letter-spacing:.14em}
-.ea-root.ea-tt .ea-plata{font-family:var(--f-num);font-weight:600;color:var(--sube);font-size:32px;letter-spacing:-.03em}
+.ea-root.ea-tt .ea-plata{font-family:var(--f-num);font-weight:600;color:var(--sube);font-size:32px;letter-spacing:-.02em}
 .ea-root.ea-tt .ea-plata.neg{color:var(--baja)}
 .ea-root.ea-tt .ea-signos{color:var(--x1)}
 .ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
 .ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
+.ea-root.ea-tt .ea-pat{width:228px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-patDelta{font:600 12px var(--f-num);letter-spacing:0;margin-top:1px;white-space:nowrap}
+.ea-root.ea-tt .ea-patDelta.sube{color:var(--sube)} .ea-root.ea-tt .ea-patDelta.baja{color:var(--baja)} .ea-root.ea-tt .ea-patDelta.igual{color:var(--x2)}
+.ea-root.ea-tt .ea-patCuando{color:var(--x2);font-weight:500}
+.ea-root.ea-tt .ea-patCurva{display:flex;align-items:flex-end;gap:4px;margin-top:5px}
+.ea-root.ea-tt .ea-patCurva .ea-spark{flex:1;min-width:0;width:100%;height:auto;margin:0}
+.ea-root.ea-tt .ea-patEjeI,.ea-root.ea-tt .ea-patEjeD{font:500 9.5px/1 var(--f-num);color:var(--x2);letter-spacing:.02em}
+.ea-root.ea-tt .ea-pat .ea-reparto{margin-top:6px;min-width:0}
+.ea-root.ea-tt .ea-pat .ea-repartoL{justify-content:space-between;font-size:11.5px;color:var(--x2);margin-top:4px}
+.ea-root.ea-tt .ea-pat .ea-repartoL b,.ea-root.ea-tt .ea-pat .ea-signos b{color:var(--x0);font-weight:600}
+.ea-root.ea-tt .ea-pat .ea-punto2{width:8px;height:8px;border-radius:2px}
+.ea-root.ea-tt .ea-pat .ea-punto2.ef{background:var(--cian)} .ea-root.ea-tt .ea-pat .ea-punto2.ca{background:var(--amb)}
+.ea-root.ea-tt .ea-pat .ea-signos{font-size:11.5px;color:var(--x2);margin-top:3px}
+.ea-root.ea-tt .ea-pat .ea-signos .mal,.ea-root.ea-tt .ea-pat .ea-signos .mal b{color:var(--baja)}
 .ea-root.ea-tt .ea-stats{border-top:1px dashed var(--kl)}
 .ea-root.ea-tt .ea-xpTop{color:var(--x1);font-family:var(--f-num);font-size:11px;letter-spacing:.06em}
 .ea-root.ea-tt .ea-xpSig{color:var(--x2)}
@@ -1500,7 +1515,7 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-anuncio{background:radial-gradient(70vw 50vh at 50% 40%,rgba(14,150,84,0.06),transparent 70%),var(--k0)}
 .ea-root.ea-tt .ea-anuncioK{color:var(--ambT);font-family:var(--f-num);font-weight:600;letter-spacing:.3em}
 .ea-root.ea-tt .ea-anuncioL{color:var(--x2);font-family:var(--f-num);letter-spacing:.08em}
-.ea-root.ea-tt .ea-anuncioN{color:var(--x0);font-family:var(--f-num);font-weight:600;letter-spacing:-.04em}
+.ea-root.ea-tt .ea-anuncioN{color:var(--x0);font-family:var(--f-num);font-weight:600;letter-spacing:-.025em}
 .ea-root.ea-tt .ea-anuncioU{color:var(--ambT);font-family:var(--f-num)}
 .ea-root.ea-tt .ea-rodillos{color:var(--sube)}
 .ea-root.ea-tt .ea-rodSep{opacity:.8;color:var(--sube)}
@@ -1557,7 +1572,7 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-vidaEf span{font-family:var(--f-num);font-weight:600;border-radius:2px}
 .ea-root.ea-tt .ea-golpeK{font-family:var(--f-num);letter-spacing:.12em}
 
-/* ---- tipografía: Geist para leer, Geist Mono para cifras y rótulos ---- */
+/* ---- tipografía: Inter para todo, con cifras tabulares (mismo ancho) y sin monoespaciada ---- */
 .ea-root.ea-tt{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   font-feature-settings:"ss01","cv11";text-rendering:optimizeLegibility}
 .ea-root.ea-tt :is(.ea-h1,.ea-memoTit,.ea-nombre,.ea-vidaT,.ea-jnombre,.ea-final,.ea-finTit,.ea-titularV,.ea-cifraV,.ea-nuevoT,.ea-guiaT,.ea-anuncioEscT,.ea-claseT,.ea-opcionN){
@@ -1568,7 +1583,7 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-op{font-weight:550;letter-spacing:-.005em}
 .ea-root.ea-tt :is(.ea-memoHead,.ea-tab,.ea-xpTop,.ea-anilloK,.ea-patK,.ea-cifraK,.ea-titularK,.ea-modalT,.ea-heroK,.ea-bolsa,.ea-cinta,.ea-jtag,.ea-anuncioK){
   font-family:var(--f-num);font-weight:500;letter-spacing:.06em}
-.ea-root.ea-tt :is(.ea-plata,.ea-anuncioN,.ea-titularV.ea-mono,.ea-anilloN){font-family:var(--f-num);font-weight:600;letter-spacing:-.04em}
+.ea-root.ea-tt :is(.ea-plata,.ea-anuncioN,.ea-titularV.ea-mono,.ea-anilloN){font-family:var(--f-num);font-weight:600;letter-spacing:-.02em}
 .ea-root.ea-tt :is(.ea-btn,.ea-btnO,.ea-btnJugar,.ea-jugarYa,.ea-comprar,.ea-guiaB,.ea-aplicar){font-family:var(--f-num);font-weight:600;letter-spacing:.06em}
 .ea-root.ea-tt .ea-dis:not(.ea-h1):not(.ea-memoTit):not(.ea-nombre){font-weight:600}
 
@@ -1609,7 +1624,7 @@ const CSS_TT = `
 .ea-tt .ea-nota{border:1px solid #D9DFE7;border-top:3px solid #F08C00;border-radius:3px;padding:12px 14px;display:flex;flex-direction:column;
   justify-content:center;background:#F8F9FB}
 .ea-tt .ea-notaK{font:500 10.5px var(--f-num);letter-spacing:.14em;text-transform:uppercase;color:#6A7686}
-.ea-tt .ea-notaN{font:700 56px/1 var(--f-num);letter-spacing:-.04em;color:#0B1220;margin:6px 0 4px}
+.ea-tt .ea-notaN{font:700 56px/1 var(--f-num);letter-spacing:-.03em;color:#0B1220;margin:6px 0 4px}
 .ea-tt .ea-notaT{font:600 14px var(--f-txt);color:#B35F00}
 .ea-tt .ea-notaX{font-size:13.5px;color:#3B4656;margin:12px 0 6px}
 .ea-tt .ea-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));border:1px solid #D9DFE7;border-radius:3px;overflow:hidden}
@@ -1728,14 +1743,15 @@ const CSS_TT_NOCHE = `
    verdad. Todo va bajo .ea-root.ea-tt, un pelo más fuerte que la capa de
    colores traducidos, para que mande el diseño y no la traducción. */
 .ea-root.ea-tt{
-  --f-dis:'Geist',system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-txt:'Geist',system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-num:'Geist Mono',ui-monospace,Consolas,monospace;
+  --f-dis:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-txt:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
   --k0:#0B0F15; --k1:#0B0F15; --k2:#10161E; --k3:#18202A; --kl:#243142; --kl2:#33445A;
   --x0:#E8EDF3; --x1:#B0BCC9; --x2:#7F8D9C;
   --amb:#FF9F1C; --ambT:#FFB84D; --amb2:#FFB84D; --ambS:rgba(255,159,28,0.1);
   --sube:#20D67F; --baja:#FF5449; --cian:#3DD6F5; --oro:#FFC940;
   background-color:var(--k0); color:var(--x0); font-family:var(--f-txt);
+  font-optical-sizing:auto; font-variant-numeric:tabular-nums lining-nums; font-feature-settings:"tnum" 1,"lnum" 1;
   background-image:
     linear-gradient(rgba(255,159,28,0.035) 1px,transparent 1px),
     linear-gradient(90deg,rgba(255,159,28,0.035) 1px,transparent 1px),
@@ -1791,11 +1807,25 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-reloj{color:var(--x2);font-family:var(--f-num)}
 .ea-root.ea-tt .ea-reloj > .ea-dis:first-child{color:var(--ambT);font-family:var(--f-num);font-weight:600}
 .ea-root.ea-tt .ea-patK{color:var(--x2);font-family:var(--f-num);letter-spacing:.14em}
-.ea-root.ea-tt .ea-plata{font-family:var(--f-num);font-weight:600;color:var(--sube);font-size:32px;letter-spacing:-.03em}
+.ea-root.ea-tt .ea-plata{font-family:var(--f-num);font-weight:600;color:var(--sube);font-size:32px;letter-spacing:-.02em}
 .ea-root.ea-tt .ea-plata.neg{color:var(--baja)}
 .ea-root.ea-tt .ea-signos{color:var(--x1)}
 .ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
 .ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
+.ea-root.ea-tt .ea-pat{width:228px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-patDelta{font:600 12px var(--f-num);letter-spacing:0;margin-top:1px;white-space:nowrap}
+.ea-root.ea-tt .ea-patDelta.sube{color:var(--sube)} .ea-root.ea-tt .ea-patDelta.baja{color:var(--baja)} .ea-root.ea-tt .ea-patDelta.igual{color:var(--x2)}
+.ea-root.ea-tt .ea-patCuando{color:var(--x2);font-weight:500}
+.ea-root.ea-tt .ea-patCurva{display:flex;align-items:flex-end;gap:4px;margin-top:5px}
+.ea-root.ea-tt .ea-patCurva .ea-spark{flex:1;min-width:0;width:100%;height:auto;margin:0}
+.ea-root.ea-tt .ea-patEjeI,.ea-root.ea-tt .ea-patEjeD{font:500 9.5px/1 var(--f-num);color:var(--x2);letter-spacing:.02em}
+.ea-root.ea-tt .ea-pat .ea-reparto{margin-top:6px;min-width:0}
+.ea-root.ea-tt .ea-pat .ea-repartoL{justify-content:space-between;font-size:11.5px;color:var(--x2);margin-top:4px}
+.ea-root.ea-tt .ea-pat .ea-repartoL b,.ea-root.ea-tt .ea-pat .ea-signos b{color:var(--x0);font-weight:600}
+.ea-root.ea-tt .ea-pat .ea-punto2{width:8px;height:8px;border-radius:2px}
+.ea-root.ea-tt .ea-pat .ea-punto2.ef{background:var(--cian)} .ea-root.ea-tt .ea-pat .ea-punto2.ca{background:var(--amb)}
+.ea-root.ea-tt .ea-pat .ea-signos{font-size:11.5px;color:var(--x2);margin-top:3px}
+.ea-root.ea-tt .ea-pat .ea-signos .mal,.ea-root.ea-tt .ea-pat .ea-signos .mal b{color:var(--baja)}
 .ea-root.ea-tt .ea-stats{border-top:1px dashed var(--kl)}
 .ea-root.ea-tt .ea-xpTop{color:var(--x1);font-family:var(--f-num);font-size:11px;letter-spacing:.06em}
 .ea-root.ea-tt .ea-xpSig{color:var(--x2)}
@@ -1949,7 +1979,7 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-anuncio{background:radial-gradient(70vw 50vh at 50% 40%,rgba(32,214,127,0.06),transparent 70%),var(--k0)}
 .ea-root.ea-tt .ea-anuncioK{color:var(--ambT);font-family:var(--f-num);font-weight:600;letter-spacing:.3em}
 .ea-root.ea-tt .ea-anuncioL{color:var(--x2);font-family:var(--f-num);letter-spacing:.08em}
-.ea-root.ea-tt .ea-anuncioN{color:var(--x0);font-family:var(--f-num);font-weight:600;letter-spacing:-.04em}
+.ea-root.ea-tt .ea-anuncioN{color:var(--x0);font-family:var(--f-num);font-weight:600;letter-spacing:-.025em}
 .ea-root.ea-tt .ea-anuncioU{color:var(--ambT);font-family:var(--f-num)}
 .ea-root.ea-tt .ea-rodillos{color:var(--sube)}
 .ea-root.ea-tt .ea-rodSep{opacity:.8;color:var(--sube)}
@@ -2006,7 +2036,7 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-vidaEf span{font-family:var(--f-num);font-weight:600;border-radius:2px}
 .ea-root.ea-tt .ea-golpeK{font-family:var(--f-num);letter-spacing:.12em}
 
-/* ---- tipografía: Geist para leer, Geist Mono para cifras y rótulos ---- */
+/* ---- tipografía: Inter para todo, con cifras tabulares (mismo ancho) y sin monoespaciada ---- */
 .ea-root.ea-tt{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   font-feature-settings:"ss01","cv11";text-rendering:optimizeLegibility}
 .ea-root.ea-tt :is(.ea-h1,.ea-memoTit,.ea-nombre,.ea-vidaT,.ea-jnombre,.ea-final,.ea-finTit,.ea-titularV,.ea-cifraV,.ea-nuevoT,.ea-guiaT,.ea-anuncioEscT,.ea-claseT,.ea-opcionN){
@@ -2017,7 +2047,7 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-op{font-weight:550;letter-spacing:-.005em}
 .ea-root.ea-tt :is(.ea-memoHead,.ea-tab,.ea-xpTop,.ea-anilloK,.ea-patK,.ea-cifraK,.ea-titularK,.ea-modalT,.ea-heroK,.ea-bolsa,.ea-cinta,.ea-jtag,.ea-anuncioK){
   font-family:var(--f-num);font-weight:500;letter-spacing:.06em}
-.ea-root.ea-tt :is(.ea-plata,.ea-anuncioN,.ea-titularV.ea-mono,.ea-anilloN){font-family:var(--f-num);font-weight:600;letter-spacing:-.04em}
+.ea-root.ea-tt :is(.ea-plata,.ea-anuncioN,.ea-titularV.ea-mono,.ea-anilloN){font-family:var(--f-num);font-weight:600;letter-spacing:-.02em}
 .ea-root.ea-tt :is(.ea-btn,.ea-btnO,.ea-btnJugar,.ea-jugarYa,.ea-comprar,.ea-guiaB,.ea-aplicar){font-family:var(--f-num);font-weight:600;letter-spacing:.06em}
 .ea-root.ea-tt .ea-dis:not(.ea-h1):not(.ea-memoTit):not(.ea-nombre){font-weight:600}
 
@@ -2058,7 +2088,7 @@ const CSS_TT_NOCHE = `
 .ea-tt .ea-nota{border:1px solid #243142;border-top:3px solid #FF9F1C;border-radius:3px;padding:12px 14px;display:flex;flex-direction:column;
   justify-content:center;background:#0E141C}
 .ea-tt .ea-notaK{font:500 10.5px var(--f-num);letter-spacing:.14em;text-transform:uppercase;color:#7F8D9C}
-.ea-tt .ea-notaN{font:700 56px/1 var(--f-num);letter-spacing:-.04em;color:#E8EDF3;margin:6px 0 4px}
+.ea-tt .ea-notaN{font:700 56px/1 var(--f-num);letter-spacing:-.03em;color:#E8EDF3;margin:6px 0 4px}
 .ea-tt .ea-notaT{font:600 14px var(--f-txt);color:#FFB84D}
 .ea-tt .ea-notaX{font-size:13.5px;color:#B0BCC9;margin:12px 0 6px}
 .ea-tt .ea-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));border:1px solid #243142;border-radius:3px;overflow:hidden}
@@ -51234,7 +51264,7 @@ function AvatarMentor({ id, tam }) {
         <circle cx="60" cy="60" r="44" fill="none" stroke="#FFFFFF" strokeOpacity=".22" strokeWidth="1.5" />
         <path d="M0 96 L120 66 L120 120 L0 120 Z" fill="#0B1220" opacity=".12" />
         <text x="60" y="73" textAnchor="middle" fontSize="38" fontWeight="600" letterSpacing="-1.5" fill="#FFFFFF"
-          fontFamily="Geist, 'IBM Plex Sans', system-ui, sans-serif">{ini}</text>
+          fontFamily="Inter, 'IBM Plex Sans', system-ui, sans-serif">{ini}</text>
       </g>
     ));
   }
@@ -53644,7 +53674,7 @@ function EscenaCarrera({ tipo, genero, cargo }) {
       <g>
         <OficinaVida />
         <rect x="270" y="88" width="180" height="34" rx="6" fill="#1B2433" />
-        <text x="360" y="111" textAnchor="middle" fill="#F0A020" fontFamily="Geist, system-ui, sans-serif" fontWeight="800" fontSize="15">{texto(cargo, "", 22).toUpperCase()}</text>
+        <text x="360" y="111" textAnchor="middle" fill="#F0A020" fontFamily="Inter, system-ui, sans-serif" fontWeight="800" fontSize="15">{texto(cargo, "", 22).toUpperCase()}</text>
         <g className="ea-vidaAplaude"><PersonaVida x={150} y={170} {...LOOK_LARGO} ropa="#5B4BD6" /></g>
         <g className="ea-vidaAplaude"><PersonaVida x={570} y={170} piel="#8A5A3C" pelo="corto" colorPelo="#1B2433" ropa="#22B573" /></g>
         <g stroke="#1B2433" strokeWidth="23" strokeLinecap="round"><path d="M313 285 L277 210" /><path d="M407 285 L443 210" /></g>
@@ -53679,7 +53709,7 @@ function EscenaCarrera({ tipo, genero, cargo }) {
       <rect x="480" y="250" width="54" height="90" rx="4" fill="#6E4630" /><circle cx="524" cy="298" r="4" fill="#F0A020" />
       <rect x="406" y="210" width="50" height="44" rx="4" fill="#8FD0F5" /><rect x="556" y="210" width="50" height="44" rx="4" fill="#8FD0F5" />
       <rect x="300" y="250" width="6" height="90" fill="#6E4630" /><rect x="250" y="236" width="110" height="40" rx="6" fill="#F8FAFC" />
-      <text x="305" y="263" textAnchor="middle" fill="#E8443A" fontFamily="Geist, system-ui, sans-serif" fontWeight="800" fontSize="17" transform="rotate(-6 305 258)">¡VENDIDA!</text>
+      <text x="305" y="263" textAnchor="middle" fill="#E8443A" fontFamily="Inter, system-ui, sans-serif" fontWeight="800" fontSize="17" transform="rotate(-6 305 258)">¡VENDIDA!</text>
       <path d="M213 285 L259 244" stroke="#2F7BE5" strokeWidth="22" strokeLinecap="round" />
       <PersonaVida x={170} y={160} s={1.2} {...L.tu} ropa="#2F7BE5" />
       <g className="ea-vidaLlave">
@@ -53829,7 +53859,7 @@ function EscenaSusto({ tipo, genero, apurado }) {
           <g key={i} transform={`translate(${70 + i * 200} 50)`}>
             <rect width="180" height="120" rx="8" fill="#141032" />
             <polyline className="ea-sustoParpadea" points="12,22 40,30 62,26 90,58 118,52 146,96 168,104" fill="none" stroke="#D94436" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
-            <text x="150" y="24" textAnchor="end" fill="#D94436" fontFamily="Geist, system-ui, sans-serif" fontWeight="800" fontSize="16">{["−18%", "−22%", "−31%"][i]}</text>
+            <text x="150" y="24" textAnchor="end" fill="#D94436" fontFamily="Inter, system-ui, sans-serif" fontWeight="800" fontSize="16">{["−18%", "−22%", "−31%"][i]}</text>
           </g>
         ))}
         <rect y="300" width="720" height="150" fill="#3B2F7A" /><rect x="80" y="290" width="560" height="22" rx="6" fill="#6E4630" />
@@ -53845,8 +53875,8 @@ function EscenaSusto({ tipo, genero, apurado }) {
       <PersonaSusto x={240} y={130} s={1.25} {...tu} ropa="#22B573" />
       <g transform="translate(360 150)"><g className="ea-sustoVibra">
         <rect width="120" height="210" rx="16" fill="#1B2433" /><rect x="8" y="14" width="104" height="182" rx="8" fill="#F8FAFC" />
-        <text x="60" y="56" textAnchor="middle" fill="#1B2433" fontFamily="Geist, system-ui, sans-serif" fontWeight="800" fontSize="13">«Tu banco»</text>
-        <text x="60" y="76" textAnchor="middle" fill="#9A8CF2" fontFamily="Geist, system-ui, sans-serif" fontSize="11">número oculto</text>
+        <text x="60" y="56" textAnchor="middle" fill="#1B2433" fontFamily="Inter, system-ui, sans-serif" fontWeight="800" fontSize="13">«Tu banco»</text>
+        <text x="60" y="76" textAnchor="middle" fill="#9A8CF2" fontFamily="Inter, system-ui, sans-serif" fontSize="11">número oculto</text>
         <circle cx="34" cy="160" r="16" fill="#D94436" /><circle cx="86" cy="160" r="16" fill="#22B573" />
       </g></g>
     </g>
@@ -56662,11 +56692,81 @@ function IcoLinea({ e, tam, className }) {
   return <span className={"ea-icoL" + (className ? " " + className : "")} aria-hidden="true"><Icono k={k} tam={tam || 16} /></span>;
 }
 
+/* ---- tu patrimonio, para que se entienda de un vistazo ----
+   Antes: la cifra, una curva sin fechas, una barra cuyos puntos no eran
+   del mismo color que sus tramos y «20,4 k al año» sin decir qué era.
+   Ahora cada cosa dice lo que es: cuánto subió o bajó en el año, la curva
+   con su año de inicio y «hoy», dónde está el dinero en filas con monto y
+   porcentaje, y el sueldo con su nombre. */
+function PanelPatrimonio({ s, patrimonio, late, verReparto, sueldo }) {
+  const histo = (Array.isArray(s.histo) ? s.histo : []).map((x) => numero(x, 0));
+  const ano = 2026 + numero(s.turno, 0);
+  /* lo que va del año; si el año recién empieza y aún no se movió, el
+     cambio del año que cerró, que es lo que el jugador quiere saber */
+  const n = histo.length;
+  const recien = n >= 2 && Math.abs(patrimonio - histo[n - 1]) < 1;
+  const previo = recien ? histo[n - 2] : n ? histo[n - 1] : null;
+  const fin = recien ? histo[n - 1] : patrimonio;
+  const delta = previo === null ? 0 : fin - previo;
+  const anoDelta = recien ? 2026 + numero(s.turno, 0) - 1 : 2026 + numero(s.turno, 0);
+  const pct = previo !== null && Math.abs(previo) >= 1 ? (delta / Math.abs(previo)) * 100 : null;
+  const tono = Math.abs(delta) < 1 ? "igual" : delta > 0 ? "sube" : "baja";
+  const serie = histo.concat(patrimonio).slice(-24);
+  const anoIni = ano - (serie.length - 2);
+  const cash = Math.max(0, numero(s.cash, 0)), cart = Math.max(0, numero(s.cartera, 0));
+  const liq = cash + cart;
+  const pEf = liq > 0 ? (cash / liq) * 100 : 100;
+  const pctTxt = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(".", ",") + " %";
+  return (
+    <div className="ea-pat">
+      <div className="ea-patK ea-dis">Tu patrimonio</div>
+      <div className={"ea-plata ea-mono" + (patrimonio < 0 ? " neg" : "") + (late ? " late" : "")}>
+        <Destello v={Math.round(patrimonio)}>USD <Cifra v={patrimonio} /></Destello>
+      </div>
+      {previo !== null && (
+        <div className={"ea-patDelta " + tono}>
+          {tono === "sube" ? "▲ " : tono === "baja" ? "▼ " : ""}
+          {tono === "igual" ? "sin cambios" : (delta > 0 ? "+" : "−") + fmtCorto(Math.abs(delta))}
+          {pct !== null && tono !== "igual" && " (" + pctTxt(pct) + ")"}
+          <span className="ea-patCuando"> en {anoDelta}</span>
+        </div>
+      )}
+      {serie.length >= 2 && (
+        <div className="ea-patCurva">
+          <span className="ea-patEjeI">{anoIni}</span>
+          <MiniCurva histo={histo} actual={patrimonio} ancho={196} alto={26} />
+          <span className="ea-patEjeD">hoy</span>
+        </div>
+      )}
+      {verReparto && (
+        <div className="ea-reparto">
+          <div className="ea-repartoBar" aria-hidden="true">
+            <span className="ea-repEf" style={{ width: pEf.toFixed(1) + "%" }} />
+            <span className="ea-repCa" style={{ width: (100 - pEf).toFixed(1) + "%" }} />
+          </div>
+          <div className="ea-repartoL ea-mono">
+            <span><i className="ea-punto2 ef" />efectivo <b>{fmtCorto(cash)}</b></span>
+            <span><i className="ea-punto2 ca" />invertido <b>{fmtCorto(cart)}</b></span>
+          </div>
+        </div>
+      )}
+      <div className="ea-mono ea-signos">
+        <span title={"Sueldo " + fmt(sueldo) + " al año"}>sueldo <b>{fmtCorto(sueldo)}</b> al año</span>
+        {s.deuda > 0 && (
+          <span className="mal" title={"Debes " + fmt(s.deuda)}>
+            <Icono k="aviso" tam={13} />debes <b>{fmtCorto(s.deuda)}</b>
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* el patrimonio año por año, en miniatura, debajo de la cifra */
-function MiniCurva({ histo, actual }) {
+function MiniCurva({ histo, actual, ancho, alto }) {
   const serie = (Array.isArray(histo) ? histo : []).map((x) => numero(x, 0)).concat(numero(actual, 0)).slice(-24);
   if (serie.length < 2) return null;
-  const AN = 132, AL = 30;
+  const AN = ancho || 132, AL = alto || 30;
   const mn = Math.min.apply(null, serie), mx = Math.max.apply(null, serie);
   const rg = mx - mn || 1;
   const pts = serie.map((v, i) => [(i / (serie.length - 1)) * (AN - 4) + 2, AL - 3 - ((v - mn) / rg) * (AL - 6)]);
@@ -60472,44 +60572,7 @@ function Motor() {
                   Ahora dice que es, y el reparto entre lo que tienes a mano
                   y lo que esta invertido se ve en una barra en vez de
                   leerse en una linea de texto apretada. */}
-              <div className="ea-patK ea-dis">Tu patrimonio</div>
-              <div className={"ea-plata ea-mono" + (patrimonio < 0 ? " neg" : "") + (late ? " late" : "")}>
-                <Destello v={Math.round(patrimonio)}>USD <Cifra v={patrimonio} /></Destello>
-              </div>
-              <MiniCurva histo={s.histo} actual={patrimonio} />
-              {abierto(s, "cartera") && (() => {
-                const liq = Math.max(0, s.cash) + Math.max(0, s.cartera);
-                const pEf = liq > 0 ? (Math.max(0, s.cash) / liq) * 100 : 100;
-                return (
-                  <div className="ea-reparto">
-                    <div className="ea-repartoBar" aria-hidden="true">
-                      <span className="ea-repEf" style={{ width: pEf.toFixed(1) + "%" }} />
-                      <span className="ea-repCa" style={{ width: (100 - pEf).toFixed(1) + "%" }} />
-                    </div>
-                    <div className="ea-repartoL ea-mono">
-                      <span><i className="ea-punto2 ef" />a mano {fmtCorto(s.cash)}</span>
-                      <span><i className="ea-punto2 ca" />invertido {fmtCorto(s.cartera)}</span>
-                    </div>
-                  </div>
-                );
-              })()}
-              {/* El sueldo es el número que el jugador usa para decidir; energía y
-                  reputación solo salen cuando están en zona de aviso, que es el
-                  único momento en que cambian una decisión. */}
-              {/* La energia era un numero del 0 al 100 escondido en una
-                  linea de texto, y solo cuando ya ibas mal. Ahora es un
-                  rayo que se llena hasta donde llegas, siempre a la
-                  vista: se lee sin leer. Igual la reputacion. */}
-              <div className="ea-mono ea-signos">
-                <span title={"Sueldo " + fmt(salarioAnual(s)) + " al año"}>
-                  <Icono k="moneda" tam={13} />{fmtCorto(salarioAnual(s))} al año
-                </span>
-                {s.deuda > 0 && (
-                  <span className="mal" title={"Debes " + fmt(s.deuda)}>
-                    <Icono k="aviso" tam={13} />debes {fmtCorto(s.deuda)}
-                  </span>
-                )}
-              </div>
+              <PanelPatrimonio s={s} patrimonio={patrimonio} late={late} verReparto={abierto(s, "cartera")} sueldo={salarioAnual(s)} />
             </div>
 
             {/* ---- la fila de stats, a lo ancho de la placa ----
@@ -60638,14 +60701,10 @@ function Motor() {
                       <div className="ea-titularK ea-dis">Patrimonio</div>
                       <div className="ea-titularV ea-mono" style={{ fontSize: 27 }}>USD {fmt(patrimonio)}</div>
                       <div className="ea-titularL">
-                        <span className="ea-mono">cubre {Math.round(cobertura * 100)}% de tus gastos</span>
                         {s.deuda > 0 && <span className="ea-mono" style={{ color: "#C4756A" }}>debes {fmt(s.deuda)}</span>}
                       </div>
                     </div>
                     <div className="ea-plegs">
-                    <Plegable titulo="Tus atributos" resumen={"criterio " + Math.round(s.cri)}>
-                    <Stat k="cri" v={s.cri} /><Stat k="red" v={s.red} /><Stat k="rep" v={s.rep} /><Stat k="ene" v={s.ene} ene />
-                    </Plegable>
                     <Plegable titulo="Quién eres" resumen={cargoDe(s)}>
                     <div className="ea-fila" style={{ marginTop: 0 }}>
                       <span className="ea-dis" style={{ fontSize: 12 }}>Carrera</span>
@@ -60703,43 +60762,6 @@ function Motor() {
 
                     </Plegable>
 
-                    {/* las dos decisiones que antes no existían */}
-                    <Plegable titulo="Cómo vas a vivir este año"
-                      resumen={RITMO(s.ritmo).n.toLowerCase() + " · " + NIVEL_GASTO(s.nivelGasto).n.toLowerCase()}>
-                    <div className="ea-itemD" style={{ marginBottom: 9 }}>
-                      Las dos palancas que más pesan a lo largo de una carrera entera, y las únicas que decides tú
-                      todos los años. Cambian al cerrar el año.
-                    </div>
-                    <div className="ea-campoK ea-dis">Ritmo de trabajo</div>
-                    <div className="ea-generos">
-                      {RITMOS.map((x) => (
-                        <button key={x.id} className={"ea-mini" + (s.ritmo === x.id ? " on" : "")}
-                          style={{ marginTop: 0 }} onClick={() => ponerRitmo(x.id)}>{x.n}</button>
-                      ))}
-                    </div>
-                    <div className="ea-itemD" style={{ marginTop: 6 }}>{RITMO(s.ritmo).d}</div>
-                    <div className="ea-etqs">
-                      <span className={"ea-etq" + (RITMO(s.ritmo).car > 0 ? " act" : "")}>carrera {RITMO(s.ritmo).car >= 0 ? "+" : ""}{RITMO(s.ritmo).car} al año</span>
-                      <span className="ea-etq cost">energía {RITMO(s.ritmo).ene} al año</span>
-                    </div>
-
-                    <div className="ea-campoK ea-dis" style={{ marginTop: 16 }}>Tren de vida</div>
-                    <div className="ea-generos">
-                      {GASTOS.map((x) => (
-                        <button key={x.id} className={"ea-mini" + (s.nivelGasto === x.id ? " on" : "")}
-                          style={{ marginTop: 0 }} onClick={() => ponerGasto(x.id)}>{x.n}</button>
-                      ))}
-                    </div>
-                    <div className="ea-itemD" style={{ marginTop: 6 }}>{NIVEL_GASTO(s.nivelGasto).d}</div>
-                    <div className="ea-etqs">
-                      <span className={"ea-etq" + (NIVEL_GASTO(s.nivelGasto).f < 1 ? " act" : NIVEL_GASTO(s.nivelGasto).f > 1 ? " cost" : "")}>
-                        gasto {NIVEL_GASTO(s.nivelGasto).f === 1 ? "normal" : (NIVEL_GASTO(s.nivelGasto).f > 1 ? "+" : "−") + Math.abs(Math.round((NIVEL_GASTO(s.nivelGasto).f - 1) * 100)) + "%"}
-                      </span>
-                      <span className="ea-etq">o sea USD {fmt(gastosAnuales)} al año</span>
-                    </div>
-
-                    {/* la vara de medir que no existía */}
-                    </Plegable>
                     {(() => {
                       const eHoy = edad(s.turno, s.edadIni);
                       const meta = metaDeEdad(eHoy);
@@ -61099,49 +61121,8 @@ function Motor() {
 
                 {tab === "expediente" && (
                   <div>
-                    {/* «Cómo vives» (Austero, Sencillo... y su índice de 0 a 28)
-                        salió el 8-oct-2026 a pedido de Alessandro: no movía
-                        ningún número y no se entendía. Lo que importa es lo
-                        que gastas y lo que te queda. */}
-                    <div className="ea-rot ea-dis">Lo que cuesta tu vida</div>
-                    <div className="ea-fila">
-                      <span style={{ fontSize: 12.5 }}>Lo que gastas al año</span>
-                      <span className="ea-mono">USD {fmt(gastosAnuales)}</span>
-                    </div>
-                    <div className="ea-fila">
-                      <span style={{ fontSize: 12.5 }}>Mantenimiento de lo que tienes</span>
-                      <span className="ea-mono">USD {fmt(mantenimientoAnual)}</span>
-                    </div>
-                    {s.hijos > 0 && (
-                      <div className="ea-fila">
-                        <span style={{ fontSize: 12.5 }}>{s.hijos === 1 ? "Tu hijo" : "Tus " + s.hijos + " hijos"}</span>
-                        <span className="ea-mono">USD {fmt(costoHijos)}</span>
-                      </div>
-                    )}
-                    <div className="ea-fila">
-                      <span style={{ fontSize: 12.5 }}>Te queda después de impuestos</span>
-                      <span className="ea-mono">USD {fmt(netoDelAno)}</span>
-                    </div>
-                    <div className="ea-fila">
-                      <span className="ea-dis" style={{ fontSize: 12 }}>Se lleva</span>
-                      <span className="ea-mono" style={{ color: pesoTren > 0.95 ? "var(--rojo)" : pesoTren > 0.75 ? "var(--cobre)" : "var(--verde)" }}>
-                        {Math.round(pesoTren * 100)}% de lo que entra
-                      </span>
-                    </div>
-                    <div className="ea-itemD" style={{ marginTop: 8 }}>
-                      {pesoTren > 0.95
-                        ? "Gastas más de lo que ganas. Cada año que sigas así se financia vendiendo cartera, y esa es la forma más silenciosa de no llegar nunca."
-                        : pesoTren > 0.75
-                          ? "Te queda algo, pero poco. Gastar un poco más aquí significa dejar de acumular."
-                          : "Tienes margen real para ahorrar. Es exactamente el momento en que la mayoría lo gasta."}
-                    </div>
-                    <div className="ea-itemD" style={{ marginTop: 6 }}>
-                      Para vivir sin trabajar necesitas juntar 25 veces lo que gastas al año: hoy, USD {fmt(gastosAnuales * 25)}.
-                      Cuanto más gastas, más lejos queda.
-                    </div>
-
                     {/* ---- tu gente: quién está y qué cambia en tus números ---- */}
-                    <div className="ea-rot ea-dis" style={{ marginTop: 20 }}>Tu gente</div>
+                    <div className="ea-rot ea-dis">Tu gente</div>
                     {(() => {
                       const pj = GENTE_PAREJA[s.pareja] || GENTE_PAREJA.solo;
                       return (

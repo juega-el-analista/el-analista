@@ -670,7 +670,7 @@ var React = window.React; var { useState, useEffect, useRef, useMemo } = React;
    ============================================================ */
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@400..800&family=Geist:wght@400..800&family=Geist+Mono:wght@400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@400..800&family=Inter:opsz,wght@14..32,400..800&display=swap');
 
 .ea-root{
   /* Las tres voces del juego, en un solo sitio. Antes eran Archivo Narrow
@@ -2018,14 +2018,15 @@ const CSS_TT = `
    verdad. Todo va bajo .ea-root.ea-tt, un pelo más fuerte que la capa de
    colores traducidos, para que mande el diseño y no la traducción. */
 .ea-root.ea-tt{
-  --f-dis:'Geist',system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-txt:'Geist',system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-num:'Geist Mono',ui-monospace,Consolas,monospace;
+  --f-dis:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-txt:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
   --k0:#FFFFFF; --k1:#FFFFFF; --k2:#F6F8FA; --k3:#EEF2F6; --kl:#D9DFE7; --kl2:#C2CCD8;
   --x0:#0B1220; --x1:#3B4656; --x2:#6A7686;
   --amb:#F08C00; --ambT:#B35F00; --amb2:#FFA020; --ambS:rgba(240,140,0,0.1);
   --sube:#0E9654; --baja:#D0342A; --cian:#0884A6; --oro:#B07C00;
   background-color:var(--k0); color:var(--x0); font-family:var(--f-txt);
+  font-optical-sizing:auto; font-variant-numeric:tabular-nums lining-nums; font-feature-settings:"tnum" 1,"lnum" 1;
   background-image:
     linear-gradient(rgba(16,24,40,0.045) 1px,transparent 1px),
     linear-gradient(90deg,rgba(16,24,40,0.045) 1px,transparent 1px),
@@ -2081,11 +2082,25 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-reloj{color:var(--x2);font-family:var(--f-num)}
 .ea-root.ea-tt .ea-reloj > .ea-dis:first-child{color:var(--ambT);font-family:var(--f-num);font-weight:600}
 .ea-root.ea-tt .ea-patK{color:var(--x2);font-family:var(--f-num);letter-spacing:.14em}
-.ea-root.ea-tt .ea-plata{font-family:var(--f-num);font-weight:600;color:var(--sube);font-size:32px;letter-spacing:-.03em}
+.ea-root.ea-tt .ea-plata{font-family:var(--f-num);font-weight:600;color:var(--sube);font-size:32px;letter-spacing:-.02em}
 .ea-root.ea-tt .ea-plata.neg{color:var(--baja)}
 .ea-root.ea-tt .ea-signos{color:var(--x1)}
 .ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
 .ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
+.ea-root.ea-tt .ea-pat{width:228px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-patDelta{font:600 12px var(--f-num);letter-spacing:0;margin-top:1px;white-space:nowrap}
+.ea-root.ea-tt .ea-patDelta.sube{color:var(--sube)} .ea-root.ea-tt .ea-patDelta.baja{color:var(--baja)} .ea-root.ea-tt .ea-patDelta.igual{color:var(--x2)}
+.ea-root.ea-tt .ea-patCuando{color:var(--x2);font-weight:500}
+.ea-root.ea-tt .ea-patCurva{display:flex;align-items:flex-end;gap:4px;margin-top:5px}
+.ea-root.ea-tt .ea-patCurva .ea-spark{flex:1;min-width:0;width:100%;height:auto;margin:0}
+.ea-root.ea-tt .ea-patEjeI,.ea-root.ea-tt .ea-patEjeD{font:500 9.5px/1 var(--f-num);color:var(--x2);letter-spacing:.02em}
+.ea-root.ea-tt .ea-pat .ea-reparto{margin-top:6px;min-width:0}
+.ea-root.ea-tt .ea-pat .ea-repartoL{justify-content:space-between;font-size:11.5px;color:var(--x2);margin-top:4px}
+.ea-root.ea-tt .ea-pat .ea-repartoL b,.ea-root.ea-tt .ea-pat .ea-signos b{color:var(--x0);font-weight:600}
+.ea-root.ea-tt .ea-pat .ea-punto2{width:8px;height:8px;border-radius:2px}
+.ea-root.ea-tt .ea-pat .ea-punto2.ef{background:var(--cian)} .ea-root.ea-tt .ea-pat .ea-punto2.ca{background:var(--amb)}
+.ea-root.ea-tt .ea-pat .ea-signos{font-size:11.5px;color:var(--x2);margin-top:3px}
+.ea-root.ea-tt .ea-pat .ea-signos .mal,.ea-root.ea-tt .ea-pat .ea-signos .mal b{color:var(--baja)}
 .ea-root.ea-tt .ea-stats{border-top:1px dashed var(--kl)}
 .ea-root.ea-tt .ea-xpTop{color:var(--x1);font-family:var(--f-num);font-size:11px;letter-spacing:.06em}
 .ea-root.ea-tt .ea-xpSig{color:var(--x2)}
@@ -2239,7 +2254,7 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-anuncio{background:radial-gradient(70vw 50vh at 50% 40%,rgba(14,150,84,0.06),transparent 70%),var(--k0)}
 .ea-root.ea-tt .ea-anuncioK{color:var(--ambT);font-family:var(--f-num);font-weight:600;letter-spacing:.3em}
 .ea-root.ea-tt .ea-anuncioL{color:var(--x2);font-family:var(--f-num);letter-spacing:.08em}
-.ea-root.ea-tt .ea-anuncioN{color:var(--x0);font-family:var(--f-num);font-weight:600;letter-spacing:-.04em}
+.ea-root.ea-tt .ea-anuncioN{color:var(--x0);font-family:var(--f-num);font-weight:600;letter-spacing:-.025em}
 .ea-root.ea-tt .ea-anuncioU{color:var(--ambT);font-family:var(--f-num)}
 .ea-root.ea-tt .ea-rodillos{color:var(--sube)}
 .ea-root.ea-tt .ea-rodSep{opacity:.8;color:var(--sube)}
@@ -2296,7 +2311,7 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-vidaEf span{font-family:var(--f-num);font-weight:600;border-radius:2px}
 .ea-root.ea-tt .ea-golpeK{font-family:var(--f-num);letter-spacing:.12em}
 
-/* ---- tipografía: Geist para leer, Geist Mono para cifras y rótulos ---- */
+/* ---- tipografía: Inter para todo, con cifras tabulares (mismo ancho) y sin monoespaciada ---- */
 .ea-root.ea-tt{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   font-feature-settings:"ss01","cv11";text-rendering:optimizeLegibility}
 .ea-root.ea-tt :is(.ea-h1,.ea-memoTit,.ea-nombre,.ea-vidaT,.ea-jnombre,.ea-final,.ea-finTit,.ea-titularV,.ea-cifraV,.ea-nuevoT,.ea-guiaT,.ea-anuncioEscT,.ea-claseT,.ea-opcionN){
@@ -2307,7 +2322,7 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-op{font-weight:550;letter-spacing:-.005em}
 .ea-root.ea-tt :is(.ea-memoHead,.ea-tab,.ea-xpTop,.ea-anilloK,.ea-patK,.ea-cifraK,.ea-titularK,.ea-modalT,.ea-heroK,.ea-bolsa,.ea-cinta,.ea-jtag,.ea-anuncioK){
   font-family:var(--f-num);font-weight:500;letter-spacing:.06em}
-.ea-root.ea-tt :is(.ea-plata,.ea-anuncioN,.ea-titularV.ea-mono,.ea-anilloN){font-family:var(--f-num);font-weight:600;letter-spacing:-.04em}
+.ea-root.ea-tt :is(.ea-plata,.ea-anuncioN,.ea-titularV.ea-mono,.ea-anilloN){font-family:var(--f-num);font-weight:600;letter-spacing:-.02em}
 .ea-root.ea-tt :is(.ea-btn,.ea-btnO,.ea-btnJugar,.ea-jugarYa,.ea-comprar,.ea-guiaB,.ea-aplicar){font-family:var(--f-num);font-weight:600;letter-spacing:.06em}
 .ea-root.ea-tt .ea-dis:not(.ea-h1):not(.ea-memoTit):not(.ea-nombre){font-weight:600}
 
@@ -2348,7 +2363,7 @@ const CSS_TT = `
 .ea-tt .ea-nota{border:1px solid #D9DFE7;border-top:3px solid #F08C00;border-radius:3px;padding:12px 14px;display:flex;flex-direction:column;
   justify-content:center;background:#F8F9FB}
 .ea-tt .ea-notaK{font:500 10.5px var(--f-num);letter-spacing:.14em;text-transform:uppercase;color:#6A7686}
-.ea-tt .ea-notaN{font:700 56px/1 var(--f-num);letter-spacing:-.04em;color:#0B1220;margin:6px 0 4px}
+.ea-tt .ea-notaN{font:700 56px/1 var(--f-num);letter-spacing:-.03em;color:#0B1220;margin:6px 0 4px}
 .ea-tt .ea-notaT{font:600 14px var(--f-txt);color:#B35F00}
 .ea-tt .ea-notaX{font-size:13.5px;color:#3B4656;margin:12px 0 6px}
 .ea-tt .ea-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));border:1px solid #D9DFE7;border-radius:3px;overflow:hidden}
@@ -2467,14 +2482,15 @@ const CSS_TT_NOCHE = `
    verdad. Todo va bajo .ea-root.ea-tt, un pelo más fuerte que la capa de
    colores traducidos, para que mande el diseño y no la traducción. */
 .ea-root.ea-tt{
-  --f-dis:'Geist',system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-txt:'Geist',system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-num:'Geist Mono',ui-monospace,Consolas,monospace;
+  --f-dis:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-txt:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
   --k0:#0B0F15; --k1:#0B0F15; --k2:#10161E; --k3:#18202A; --kl:#243142; --kl2:#33445A;
   --x0:#E8EDF3; --x1:#B0BCC9; --x2:#7F8D9C;
   --amb:#FF9F1C; --ambT:#FFB84D; --amb2:#FFB84D; --ambS:rgba(255,159,28,0.1);
   --sube:#20D67F; --baja:#FF5449; --cian:#3DD6F5; --oro:#FFC940;
   background-color:var(--k0); color:var(--x0); font-family:var(--f-txt);
+  font-optical-sizing:auto; font-variant-numeric:tabular-nums lining-nums; font-feature-settings:"tnum" 1,"lnum" 1;
   background-image:
     linear-gradient(rgba(255,159,28,0.035) 1px,transparent 1px),
     linear-gradient(90deg,rgba(255,159,28,0.035) 1px,transparent 1px),
@@ -2530,11 +2546,25 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-reloj{color:var(--x2);font-family:var(--f-num)}
 .ea-root.ea-tt .ea-reloj > .ea-dis:first-child{color:var(--ambT);font-family:var(--f-num);font-weight:600}
 .ea-root.ea-tt .ea-patK{color:var(--x2);font-family:var(--f-num);letter-spacing:.14em}
-.ea-root.ea-tt .ea-plata{font-family:var(--f-num);font-weight:600;color:var(--sube);font-size:32px;letter-spacing:-.03em}
+.ea-root.ea-tt .ea-plata{font-family:var(--f-num);font-weight:600;color:var(--sube);font-size:32px;letter-spacing:-.02em}
 .ea-root.ea-tt .ea-plata.neg{color:var(--baja)}
 .ea-root.ea-tt .ea-signos{color:var(--x1)}
 .ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
 .ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
+.ea-root.ea-tt .ea-pat{width:228px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-patDelta{font:600 12px var(--f-num);letter-spacing:0;margin-top:1px;white-space:nowrap}
+.ea-root.ea-tt .ea-patDelta.sube{color:var(--sube)} .ea-root.ea-tt .ea-patDelta.baja{color:var(--baja)} .ea-root.ea-tt .ea-patDelta.igual{color:var(--x2)}
+.ea-root.ea-tt .ea-patCuando{color:var(--x2);font-weight:500}
+.ea-root.ea-tt .ea-patCurva{display:flex;align-items:flex-end;gap:4px;margin-top:5px}
+.ea-root.ea-tt .ea-patCurva .ea-spark{flex:1;min-width:0;width:100%;height:auto;margin:0}
+.ea-root.ea-tt .ea-patEjeI,.ea-root.ea-tt .ea-patEjeD{font:500 9.5px/1 var(--f-num);color:var(--x2);letter-spacing:.02em}
+.ea-root.ea-tt .ea-pat .ea-reparto{margin-top:6px;min-width:0}
+.ea-root.ea-tt .ea-pat .ea-repartoL{justify-content:space-between;font-size:11.5px;color:var(--x2);margin-top:4px}
+.ea-root.ea-tt .ea-pat .ea-repartoL b,.ea-root.ea-tt .ea-pat .ea-signos b{color:var(--x0);font-weight:600}
+.ea-root.ea-tt .ea-pat .ea-punto2{width:8px;height:8px;border-radius:2px}
+.ea-root.ea-tt .ea-pat .ea-punto2.ef{background:var(--cian)} .ea-root.ea-tt .ea-pat .ea-punto2.ca{background:var(--amb)}
+.ea-root.ea-tt .ea-pat .ea-signos{font-size:11.5px;color:var(--x2);margin-top:3px}
+.ea-root.ea-tt .ea-pat .ea-signos .mal,.ea-root.ea-tt .ea-pat .ea-signos .mal b{color:var(--baja)}
 .ea-root.ea-tt .ea-stats{border-top:1px dashed var(--kl)}
 .ea-root.ea-tt .ea-xpTop{color:var(--x1);font-family:var(--f-num);font-size:11px;letter-spacing:.06em}
 .ea-root.ea-tt .ea-xpSig{color:var(--x2)}
@@ -2688,7 +2718,7 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-anuncio{background:radial-gradient(70vw 50vh at 50% 40%,rgba(32,214,127,0.06),transparent 70%),var(--k0)}
 .ea-root.ea-tt .ea-anuncioK{color:var(--ambT);font-family:var(--f-num);font-weight:600;letter-spacing:.3em}
 .ea-root.ea-tt .ea-anuncioL{color:var(--x2);font-family:var(--f-num);letter-spacing:.08em}
-.ea-root.ea-tt .ea-anuncioN{color:var(--x0);font-family:var(--f-num);font-weight:600;letter-spacing:-.04em}
+.ea-root.ea-tt .ea-anuncioN{color:var(--x0);font-family:var(--f-num);font-weight:600;letter-spacing:-.025em}
 .ea-root.ea-tt .ea-anuncioU{color:var(--ambT);font-family:var(--f-num)}
 .ea-root.ea-tt .ea-rodillos{color:var(--sube)}
 .ea-root.ea-tt .ea-rodSep{opacity:.8;color:var(--sube)}
@@ -2745,7 +2775,7 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-vidaEf span{font-family:var(--f-num);font-weight:600;border-radius:2px}
 .ea-root.ea-tt .ea-golpeK{font-family:var(--f-num);letter-spacing:.12em}
 
-/* ---- tipografía: Geist para leer, Geist Mono para cifras y rótulos ---- */
+/* ---- tipografía: Inter para todo, con cifras tabulares (mismo ancho) y sin monoespaciada ---- */
 .ea-root.ea-tt{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   font-feature-settings:"ss01","cv11";text-rendering:optimizeLegibility}
 .ea-root.ea-tt :is(.ea-h1,.ea-memoTit,.ea-nombre,.ea-vidaT,.ea-jnombre,.ea-final,.ea-finTit,.ea-titularV,.ea-cifraV,.ea-nuevoT,.ea-guiaT,.ea-anuncioEscT,.ea-claseT,.ea-opcionN){
@@ -2756,7 +2786,7 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-op{font-weight:550;letter-spacing:-.005em}
 .ea-root.ea-tt :is(.ea-memoHead,.ea-tab,.ea-xpTop,.ea-anilloK,.ea-patK,.ea-cifraK,.ea-titularK,.ea-modalT,.ea-heroK,.ea-bolsa,.ea-cinta,.ea-jtag,.ea-anuncioK){
   font-family:var(--f-num);font-weight:500;letter-spacing:.06em}
-.ea-root.ea-tt :is(.ea-plata,.ea-anuncioN,.ea-titularV.ea-mono,.ea-anilloN){font-family:var(--f-num);font-weight:600;letter-spacing:-.04em}
+.ea-root.ea-tt :is(.ea-plata,.ea-anuncioN,.ea-titularV.ea-mono,.ea-anilloN){font-family:var(--f-num);font-weight:600;letter-spacing:-.02em}
 .ea-root.ea-tt :is(.ea-btn,.ea-btnO,.ea-btnJugar,.ea-jugarYa,.ea-comprar,.ea-guiaB,.ea-aplicar){font-family:var(--f-num);font-weight:600;letter-spacing:.06em}
 .ea-root.ea-tt .ea-dis:not(.ea-h1):not(.ea-memoTit):not(.ea-nombre){font-weight:600}
 
@@ -2797,7 +2827,7 @@ const CSS_TT_NOCHE = `
 .ea-tt .ea-nota{border:1px solid #243142;border-top:3px solid #FF9F1C;border-radius:3px;padding:12px 14px;display:flex;flex-direction:column;
   justify-content:center;background:#0E141C}
 .ea-tt .ea-notaK{font:500 10.5px var(--f-num);letter-spacing:.14em;text-transform:uppercase;color:#7F8D9C}
-.ea-tt .ea-notaN{font:700 56px/1 var(--f-num);letter-spacing:-.04em;color:#E8EDF3;margin:6px 0 4px}
+.ea-tt .ea-notaN{font:700 56px/1 var(--f-num);letter-spacing:-.03em;color:#E8EDF3;margin:6px 0 4px}
 .ea-tt .ea-notaT{font:600 14px var(--f-txt);color:#FFB84D}
 .ea-tt .ea-notaX{font-size:13.5px;color:#B0BCC9;margin:12px 0 6px}
 .ea-tt .ea-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));border:1px solid #243142;border-radius:3px;overflow:hidden}
@@ -54670,7 +54700,7 @@ function AvatarMentor({
       fontWeight: "600",
       letterSpacing: "-1.5",
       fill: "#FFFFFF",
-      fontFamily: "Geist, 'IBM Plex Sans', system-ui, sans-serif"
+      fontFamily: "Inter, 'IBM Plex Sans', system-ui, sans-serif"
     }, ini)));
   }
   if (id === "tusk") return marco("#1B2433", /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("g", {
@@ -58728,7 +58758,7 @@ function EscenaCarrera({
       y: "111",
       textAnchor: "middle",
       fill: "#F0A020",
-      fontFamily: "Geist, system-ui, sans-serif",
+      fontFamily: "Inter, system-ui, sans-serif",
       fontWeight: "800",
       fontSize: "15"
     }, texto(cargo, "", 22).toUpperCase()), /*#__PURE__*/React.createElement("g", {
@@ -58921,7 +58951,7 @@ function EscenaCarrera({
     y: "263",
     textAnchor: "middle",
     fill: "#E8443A",
-    fontFamily: "Geist, system-ui, sans-serif",
+    fontFamily: "Inter, system-ui, sans-serif",
     fontWeight: "800",
     fontSize: "17",
     transform: "rotate(-6 305 258)"
@@ -59363,7 +59393,7 @@ function EscenaSusto({
       y: "24",
       textAnchor: "end",
       fill: "#D94436",
-      fontFamily: "Geist, system-ui, sans-serif",
+      fontFamily: "Inter, system-ui, sans-serif",
       fontWeight: "800",
       fontSize: "16"
     }, ["−18%", "−22%", "−31%"][i]))), /*#__PURE__*/React.createElement("rect", {
@@ -59445,7 +59475,7 @@ function EscenaSusto({
     y: "56",
     textAnchor: "middle",
     fill: "#1B2433",
-    fontFamily: "Geist, system-ui, sans-serif",
+    fontFamily: "Inter, system-ui, sans-serif",
     fontWeight: "800",
     fontSize: "13"
   }, "\xABTu banco\xBB"), /*#__PURE__*/React.createElement("text", {
@@ -59453,7 +59483,7 @@ function EscenaSusto({
     y: "76",
     textAnchor: "middle",
     fill: "#9A8CF2",
-    fontFamily: "Geist, system-ui, sans-serif",
+    fontFamily: "Inter, system-ui, sans-serif",
     fontSize: "11"
   }, "n\xFAmero oculto"), /*#__PURE__*/React.createElement("circle", {
     cx: "34",
@@ -63995,15 +64025,108 @@ function IcoLinea({
   }));
 }
 
+/* ---- tu patrimonio, para que se entienda de un vistazo ----
+   Antes: la cifra, una curva sin fechas, una barra cuyos puntos no eran
+   del mismo color que sus tramos y «20,4 k al año» sin decir qué era.
+   Ahora cada cosa dice lo que es: cuánto subió o bajó en el año, la curva
+   con su año de inicio y «hoy», dónde está el dinero en filas con monto y
+   porcentaje, y el sueldo con su nombre. */
+function PanelPatrimonio({
+  s,
+  patrimonio,
+  late,
+  verReparto,
+  sueldo
+}) {
+  const histo = (Array.isArray(s.histo) ? s.histo : []).map(x => numero(x, 0));
+  const ano = 2026 + numero(s.turno, 0);
+  /* lo que va del año; si el año recién empieza y aún no se movió, el
+     cambio del año que cerró, que es lo que el jugador quiere saber */
+  const n = histo.length;
+  const recien = n >= 2 && Math.abs(patrimonio - histo[n - 1]) < 1;
+  const previo = recien ? histo[n - 2] : n ? histo[n - 1] : null;
+  const fin = recien ? histo[n - 1] : patrimonio;
+  const delta = previo === null ? 0 : fin - previo;
+  const anoDelta = recien ? 2026 + numero(s.turno, 0) - 1 : 2026 + numero(s.turno, 0);
+  const pct = previo !== null && Math.abs(previo) >= 1 ? delta / Math.abs(previo) * 100 : null;
+  const tono = Math.abs(delta) < 1 ? "igual" : delta > 0 ? "sube" : "baja";
+  const serie = histo.concat(patrimonio).slice(-24);
+  const anoIni = ano - (serie.length - 2);
+  const cash = Math.max(0, numero(s.cash, 0)),
+    cart = Math.max(0, numero(s.cartera, 0));
+  const liq = cash + cart;
+  const pEf = liq > 0 ? cash / liq * 100 : 100;
+  const pctTxt = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(".", ",") + " %";
+  return /*#__PURE__*/React.createElement("div", {
+    className: "ea-pat"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ea-patK ea-dis"
+  }, "Tu patrimonio"), /*#__PURE__*/React.createElement("div", {
+    className: "ea-plata ea-mono" + (patrimonio < 0 ? " neg" : "") + (late ? " late" : "")
+  }, /*#__PURE__*/React.createElement(Destello, {
+    v: Math.round(patrimonio)
+  }, "USD ", /*#__PURE__*/React.createElement(Cifra, {
+    v: patrimonio
+  }))), previo !== null && /*#__PURE__*/React.createElement("div", {
+    className: "ea-patDelta " + tono
+  }, tono === "sube" ? "▲ " : tono === "baja" ? "▼ " : "", tono === "igual" ? "sin cambios" : (delta > 0 ? "+" : "−") + fmtCorto(Math.abs(delta)), pct !== null && tono !== "igual" && " (" + pctTxt(pct) + ")", /*#__PURE__*/React.createElement("span", {
+    className: "ea-patCuando"
+  }, " en ", anoDelta)), serie.length >= 2 && /*#__PURE__*/React.createElement("div", {
+    className: "ea-patCurva"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "ea-patEjeI"
+  }, anoIni), /*#__PURE__*/React.createElement(MiniCurva, {
+    histo: histo,
+    actual: patrimonio,
+    ancho: 196,
+    alto: 26
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "ea-patEjeD"
+  }, "hoy")), verReparto && /*#__PURE__*/React.createElement("div", {
+    className: "ea-reparto"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ea-repartoBar",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "ea-repEf",
+    style: {
+      width: pEf.toFixed(1) + "%"
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "ea-repCa",
+    style: {
+      width: (100 - pEf).toFixed(1) + "%"
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "ea-repartoL ea-mono"
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
+    className: "ea-punto2 ef"
+  }), "efectivo ", /*#__PURE__*/React.createElement("b", null, fmtCorto(cash))), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
+    className: "ea-punto2 ca"
+  }), "invertido ", /*#__PURE__*/React.createElement("b", null, fmtCorto(cart))))), /*#__PURE__*/React.createElement("div", {
+    className: "ea-mono ea-signos"
+  }, /*#__PURE__*/React.createElement("span", {
+    title: "Sueldo " + fmt(sueldo) + " al año"
+  }, "sueldo ", /*#__PURE__*/React.createElement("b", null, fmtCorto(sueldo)), " al a\xF1o"), s.deuda > 0 && /*#__PURE__*/React.createElement("span", {
+    className: "mal",
+    title: "Debes " + fmt(s.deuda)
+  }, /*#__PURE__*/React.createElement(Icono, {
+    k: "aviso",
+    tam: 13
+  }), "debes ", /*#__PURE__*/React.createElement("b", null, fmtCorto(s.deuda)))));
+}
+
 /* el patrimonio año por año, en miniatura, debajo de la cifra */
 function MiniCurva({
   histo,
-  actual
+  actual,
+  ancho,
+  alto
 }) {
   const serie = (Array.isArray(histo) ? histo : []).map(x => numero(x, 0)).concat(numero(actual, 0)).slice(-24);
   if (serie.length < 2) return null;
-  const AN = 132,
-    AL = 30;
+  const AN = ancho || 132,
+    AL = alto || 30;
   const mn = Math.min.apply(null, serie),
     mx = Math.max.apply(null, serie);
   const rg = mx - mn || 1;
@@ -69430,56 +69553,13 @@ function Motor() {
     className: "ea-reloj"
   }, /*#__PURE__*/React.createElement("div", {
     className: "ea-dis"
-  }, ano, " \xB7 ", edad(s.turno, s.edadIni), " a\xF1os"), /*#__PURE__*/React.createElement("div", {
-    className: "ea-patK ea-dis"
-  }, "Tu patrimonio"), /*#__PURE__*/React.createElement("div", {
-    className: "ea-plata ea-mono" + (patrimonio < 0 ? " neg" : "") + (late ? " late" : "")
-  }, /*#__PURE__*/React.createElement(Destello, {
-    v: Math.round(patrimonio)
-  }, "USD ", /*#__PURE__*/React.createElement(Cifra, {
-    v: patrimonio
-  }))), /*#__PURE__*/React.createElement(MiniCurva, {
-    histo: s.histo,
-    actual: patrimonio
-  }), abierto(s, "cartera") && (() => {
-    const liq = Math.max(0, s.cash) + Math.max(0, s.cartera);
-    const pEf = liq > 0 ? Math.max(0, s.cash) / liq * 100 : 100;
-    return /*#__PURE__*/React.createElement("div", {
-      className: "ea-reparto"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "ea-repartoBar",
-      "aria-hidden": "true"
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "ea-repEf",
-      style: {
-        width: pEf.toFixed(1) + "%"
-      }
-    }), /*#__PURE__*/React.createElement("span", {
-      className: "ea-repCa",
-      style: {
-        width: (100 - pEf).toFixed(1) + "%"
-      }
-    })), /*#__PURE__*/React.createElement("div", {
-      className: "ea-repartoL ea-mono"
-    }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
-      className: "ea-punto2 ef"
-    }), "a mano ", fmtCorto(s.cash)), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
-      className: "ea-punto2 ca"
-    }), "invertido ", fmtCorto(s.cartera))));
-  })(), /*#__PURE__*/React.createElement("div", {
-    className: "ea-mono ea-signos"
-  }, /*#__PURE__*/React.createElement("span", {
-    title: "Sueldo " + fmt(salarioAnual(s)) + " al año"
-  }, /*#__PURE__*/React.createElement(Icono, {
-    k: "moneda",
-    tam: 13
-  }), fmtCorto(salarioAnual(s)), " al a\xF1o"), s.deuda > 0 && /*#__PURE__*/React.createElement("span", {
-    className: "mal",
-    title: "Debes " + fmt(s.deuda)
-  }, /*#__PURE__*/React.createElement(Icono, {
-    k: "aviso",
-    tam: 13
-  }), "debes ", fmtCorto(s.deuda)))), /*#__PURE__*/React.createElement("div", {
+  }, ano, " \xB7 ", edad(s.turno, s.edadIni), " a\xF1os"), /*#__PURE__*/React.createElement(PanelPatrimonio, {
+    s: s,
+    patrimonio: patrimonio,
+    late: late,
+    verReparto: abierto(s, "cartera"),
+    sueldo: salarioAnual(s)
+  })), /*#__PURE__*/React.createElement("div", {
     className: "ea-stats"
   }, /*#__PURE__*/React.createElement("div", {
     className: "ea-xp",
@@ -69652,9 +69732,7 @@ function Motor() {
     }
   }, "USD ", fmt(patrimonio)), /*#__PURE__*/React.createElement("div", {
     className: "ea-titularL"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "ea-mono"
-  }, "cubre ", Math.round(cobertura * 100), "% de tus gastos"), s.deuda > 0 && /*#__PURE__*/React.createElement("span", {
+  }, s.deuda > 0 && /*#__PURE__*/React.createElement("span", {
     className: "ea-mono",
     style: {
       color: "#C4756A"
@@ -69662,22 +69740,6 @@ function Motor() {
   }, "debes ", fmt(s.deuda)))), /*#__PURE__*/React.createElement("div", {
     className: "ea-plegs"
   }, /*#__PURE__*/React.createElement(Plegable, {
-    titulo: "Tus atributos",
-    resumen: "criterio " + Math.round(s.cri)
-  }, /*#__PURE__*/React.createElement(Stat, {
-    k: "cri",
-    v: s.cri
-  }), /*#__PURE__*/React.createElement(Stat, {
-    k: "red",
-    v: s.red
-  }), /*#__PURE__*/React.createElement(Stat, {
-    k: "rep",
-    v: s.rep
-  }), /*#__PURE__*/React.createElement(Stat, {
-    k: "ene",
-    v: s.ene,
-    ene: true
-  })), /*#__PURE__*/React.createElement(Plegable, {
     titulo: "Qui\xE9n eres",
     resumen: cargoDe(s)
   }, /*#__PURE__*/React.createElement("div", {
@@ -69842,62 +69904,7 @@ function Motor() {
     }
   }, "Cubre tus gastos"), /*#__PURE__*/React.createElement("span", {
     className: "ea-mono"
-  }, Math.round(cobertura * 100), "%"))), /*#__PURE__*/React.createElement(Plegable, {
-    titulo: "C\xF3mo vas a vivir este a\xF1o",
-    resumen: RITMO(s.ritmo).n.toLowerCase() + " · " + NIVEL_GASTO(s.nivelGasto).n.toLowerCase()
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "ea-itemD",
-    style: {
-      marginBottom: 9
-    }
-  }, "Las dos palancas que m\xE1s pesan a lo largo de una carrera entera, y las \xFAnicas que decides t\xFA todos los a\xF1os. Cambian al cerrar el a\xF1o."), /*#__PURE__*/React.createElement("div", {
-    className: "ea-campoK ea-dis"
-  }, "Ritmo de trabajo"), /*#__PURE__*/React.createElement("div", {
-    className: "ea-generos"
-  }, RITMOS.map(x => /*#__PURE__*/React.createElement("button", {
-    key: x.id,
-    className: "ea-mini" + (s.ritmo === x.id ? " on" : ""),
-    style: {
-      marginTop: 0
-    },
-    onClick: () => ponerRitmo(x.id)
-  }, x.n))), /*#__PURE__*/React.createElement("div", {
-    className: "ea-itemD",
-    style: {
-      marginTop: 6
-    }
-  }, RITMO(s.ritmo).d), /*#__PURE__*/React.createElement("div", {
-    className: "ea-etqs"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "ea-etq" + (RITMO(s.ritmo).car > 0 ? " act" : "")
-  }, "carrera ", RITMO(s.ritmo).car >= 0 ? "+" : "", RITMO(s.ritmo).car, " al a\xF1o"), /*#__PURE__*/React.createElement("span", {
-    className: "ea-etq cost"
-  }, "energ\xEDa ", RITMO(s.ritmo).ene, " al a\xF1o")), /*#__PURE__*/React.createElement("div", {
-    className: "ea-campoK ea-dis",
-    style: {
-      marginTop: 16
-    }
-  }, "Tren de vida"), /*#__PURE__*/React.createElement("div", {
-    className: "ea-generos"
-  }, GASTOS.map(x => /*#__PURE__*/React.createElement("button", {
-    key: x.id,
-    className: "ea-mini" + (s.nivelGasto === x.id ? " on" : ""),
-    style: {
-      marginTop: 0
-    },
-    onClick: () => ponerGasto(x.id)
-  }, x.n))), /*#__PURE__*/React.createElement("div", {
-    className: "ea-itemD",
-    style: {
-      marginTop: 6
-    }
-  }, NIVEL_GASTO(s.nivelGasto).d), /*#__PURE__*/React.createElement("div", {
-    className: "ea-etqs"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "ea-etq" + (NIVEL_GASTO(s.nivelGasto).f < 1 ? " act" : NIVEL_GASTO(s.nivelGasto).f > 1 ? " cost" : "")
-  }, "gasto ", NIVEL_GASTO(s.nivelGasto).f === 1 ? "normal" : (NIVEL_GASTO(s.nivelGasto).f > 1 ? "+" : "−") + Math.abs(Math.round((NIVEL_GASTO(s.nivelGasto).f - 1) * 100)) + "%"), /*#__PURE__*/React.createElement("span", {
-    className: "ea-etq"
-  }, "o sea USD ", fmt(gastosAnuales), " al a\xF1o"))), (() => {
+  }, Math.round(cobertura * 100), "%"))), (() => {
     const eHoy = edad(s.turno, s.edadIni);
     const meta = metaDeEdad(eHoy);
     const sueldo = salarioAnual(s);
@@ -70429,65 +70436,6 @@ function Motor() {
     onClick: () => invertirEn(k, 0.25)
   }, "Un cuarto")))))), tab === "expediente" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "ea-rot ea-dis"
-  }, "Lo que cuesta tu vida"), /*#__PURE__*/React.createElement("div", {
-    className: "ea-fila"
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 12.5
-    }
-  }, "Lo que gastas al a\xF1o"), /*#__PURE__*/React.createElement("span", {
-    className: "ea-mono"
-  }, "USD ", fmt(gastosAnuales))), /*#__PURE__*/React.createElement("div", {
-    className: "ea-fila"
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 12.5
-    }
-  }, "Mantenimiento de lo que tienes"), /*#__PURE__*/React.createElement("span", {
-    className: "ea-mono"
-  }, "USD ", fmt(mantenimientoAnual))), s.hijos > 0 && /*#__PURE__*/React.createElement("div", {
-    className: "ea-fila"
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 12.5
-    }
-  }, s.hijos === 1 ? "Tu hijo" : "Tus " + s.hijos + " hijos"), /*#__PURE__*/React.createElement("span", {
-    className: "ea-mono"
-  }, "USD ", fmt(costoHijos))), /*#__PURE__*/React.createElement("div", {
-    className: "ea-fila"
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 12.5
-    }
-  }, "Te queda despu\xE9s de impuestos"), /*#__PURE__*/React.createElement("span", {
-    className: "ea-mono"
-  }, "USD ", fmt(netoDelAno))), /*#__PURE__*/React.createElement("div", {
-    className: "ea-fila"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "ea-dis",
-    style: {
-      fontSize: 12
-    }
-  }, "Se lleva"), /*#__PURE__*/React.createElement("span", {
-    className: "ea-mono",
-    style: {
-      color: pesoTren > 0.95 ? "var(--rojo)" : pesoTren > 0.75 ? "var(--cobre)" : "var(--verde)"
-    }
-  }, Math.round(pesoTren * 100), "% de lo que entra")), /*#__PURE__*/React.createElement("div", {
-    className: "ea-itemD",
-    style: {
-      marginTop: 8
-    }
-  }, pesoTren > 0.95 ? "Gastas más de lo que ganas. Cada año que sigas así se financia vendiendo cartera, y esa es la forma más silenciosa de no llegar nunca." : pesoTren > 0.75 ? "Te queda algo, pero poco. Gastar un poco más aquí significa dejar de acumular." : "Tienes margen real para ahorrar. Es exactamente el momento en que la mayoría lo gasta."), /*#__PURE__*/React.createElement("div", {
-    className: "ea-itemD",
-    style: {
-      marginTop: 6
-    }
-  }, "Para vivir sin trabajar necesitas juntar 25 veces lo que gastas al a\xF1o: hoy, USD ", fmt(gastosAnuales * 25), ". Cuanto m\xE1s gastas, m\xE1s lejos queda."), /*#__PURE__*/React.createElement("div", {
-    className: "ea-rot ea-dis",
-    style: {
-      marginTop: 20
-    }
   }, "Tu gente"), (() => {
     const pj = GENTE_PAREJA[s.pareja] || GENTE_PAREJA.solo;
     return /*#__PURE__*/React.createElement("div", {
