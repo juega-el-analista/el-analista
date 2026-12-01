@@ -1589,6 +1589,29 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-vidaT{font-family:var(--f-dis);font-weight:700;letter-spacing:-.01em}
 .ea-root.ea-tt .ea-vidaEf span{font-family:var(--f-num);font-weight:600;border-radius:2px}
 .ea-root.ea-tt .ea-golpeK{font-family:var(--f-num);letter-spacing:.12em}
+/* ---- las cinemáticas: el dibujo arriba y el texto abajo, en su panel ----
+   Antes el texto iba encima del dibujo con un velo y no se leía. */
+.ea-root.ea-tt :is(.ea-golpeCine,.ea-vidaCine,.ea-susto){aspect-ratio:auto;display:flex;flex-direction:column;background:var(--k1);border-radius:4px;border:1px solid var(--kl);max-height:calc(100vh - 32px)}
+.ea-root.ea-tt :is(.ea-golpeCine,.ea-vidaCine,.ea-susto) > svg{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9;flex:0 1 auto;min-height:0;display:block}
+.ea-root.ea-tt :is(.ea-golpeTxt,.ea-sustoTxt){position:relative;left:auto;right:auto;bottom:auto;background:var(--k1);color:var(--x0);padding:16px 18px 18px;border-top:3px solid var(--amb);flex:none}
+.ea-root.ea-tt .ea-golpeK{color:var(--ambT);font-size:11.5px;line-height:1.4}
+.ea-root.ea-tt .ea-golpeN{font-family:var(--f-num);font-weight:700;letter-spacing:-.02em}
+.ea-root.ea-tt .ea-golpeCine.sube .ea-golpeN{color:var(--sube)} .ea-root.ea-tt .ea-golpeCine.baja .ea-golpeN{color:var(--baja)}
+.ea-root.ea-tt .ea-vidaT{color:var(--x0);font-size:clamp(24px,5.5vw,40px)}
+.ea-root.ea-tt .ea-vidaEf span{background:var(--k2);border:1px solid var(--kl);color:var(--x1)}
+.ea-root.ea-tt .ea-animoFila{background:var(--k2);border:1px solid var(--kl);border-radius:4px}
+.ea-root.ea-tt .ea-animoFila span{color:var(--x1)}
+.ea-root.ea-tt .ea-animoFila span.on{background:var(--amb);color:#000;opacity:1}
+.ea-root.ea-tt .ea-animoFila span .ea-icoL{margin:0;vertical-align:0;color:inherit}
+.ea-root.ea-tt .ea-animoFila b{color:var(--x0);font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-animoEf{color:var(--x1);opacity:1}
+.ea-root.ea-tt .ea-sustoT{color:var(--x0);font-family:var(--f-dis);font-weight:700}
+.ea-root.ea-tt .ea-sustoN{color:var(--baja);font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-sustoReloj{background:var(--k3)} .ea-root.ea-tt .ea-sustoReloj div{background:var(--baja)}
+.ea-root.ea-tt .ea-sustoOps .ea-op.ea-sustoOp{background:var(--amb);color:#000;border:1px solid var(--amb);border-radius:3px;box-shadow:none;font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-sustoOps .ea-op.ea-sustoOp.v1{background:var(--k2);color:var(--x0);border-color:var(--kl2)}
+.ea-root.ea-tt .ea-sustoOps .ea-op.ea-sustoOp.v2{background:transparent;color:var(--x0);border-color:var(--kl2)}
+
 
 /* ---- tipografía: Inter para todo, con cifras tabulares (mismo ancho) y sin monoespaciada ---- */
 .ea-root.ea-tt{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
@@ -2080,6 +2103,29 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-vidaT{font-family:var(--f-dis);font-weight:700;letter-spacing:-.01em}
 .ea-root.ea-tt .ea-vidaEf span{font-family:var(--f-num);font-weight:600;border-radius:2px}
 .ea-root.ea-tt .ea-golpeK{font-family:var(--f-num);letter-spacing:.12em}
+/* ---- las cinemáticas: el dibujo arriba y el texto abajo, en su panel ----
+   Antes el texto iba encima del dibujo con un velo y no se leía. */
+.ea-root.ea-tt :is(.ea-golpeCine,.ea-vidaCine,.ea-susto){aspect-ratio:auto;display:flex;flex-direction:column;background:var(--k1);border-radius:4px;border:1px solid var(--kl);max-height:calc(100vh - 32px)}
+.ea-root.ea-tt :is(.ea-golpeCine,.ea-vidaCine,.ea-susto) > svg{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9;flex:0 1 auto;min-height:0;display:block}
+.ea-root.ea-tt :is(.ea-golpeTxt,.ea-sustoTxt){position:relative;left:auto;right:auto;bottom:auto;background:var(--k1);color:var(--x0);padding:16px 18px 18px;border-top:3px solid var(--amb);flex:none}
+.ea-root.ea-tt .ea-golpeK{color:var(--ambT);font-size:11.5px;line-height:1.4}
+.ea-root.ea-tt .ea-golpeN{font-family:var(--f-num);font-weight:700;letter-spacing:-.02em}
+.ea-root.ea-tt .ea-golpeCine.sube .ea-golpeN{color:var(--sube)} .ea-root.ea-tt .ea-golpeCine.baja .ea-golpeN{color:var(--baja)}
+.ea-root.ea-tt .ea-vidaT{color:var(--x0);font-size:clamp(24px,5.5vw,40px)}
+.ea-root.ea-tt .ea-vidaEf span{background:var(--k2);border:1px solid var(--kl);color:var(--x1)}
+.ea-root.ea-tt .ea-animoFila{background:var(--k2);border:1px solid var(--kl);border-radius:4px}
+.ea-root.ea-tt .ea-animoFila span{color:var(--x1)}
+.ea-root.ea-tt .ea-animoFila span.on{background:var(--amb);color:#000;opacity:1}
+.ea-root.ea-tt .ea-animoFila span .ea-icoL{margin:0;vertical-align:0;color:inherit}
+.ea-root.ea-tt .ea-animoFila b{color:var(--x0);font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-animoEf{color:var(--x1);opacity:1}
+.ea-root.ea-tt .ea-sustoT{color:var(--x0);font-family:var(--f-dis);font-weight:700}
+.ea-root.ea-tt .ea-sustoN{color:var(--baja);font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-sustoReloj{background:var(--k3)} .ea-root.ea-tt .ea-sustoReloj div{background:var(--baja)}
+.ea-root.ea-tt .ea-sustoOps .ea-op.ea-sustoOp{background:var(--amb);color:#000;border:1px solid var(--amb);border-radius:3px;box-shadow:none;font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-sustoOps .ea-op.ea-sustoOp.v1{background:var(--k2);color:var(--x0);border-color:var(--kl2)}
+.ea-root.ea-tt .ea-sustoOps .ea-op.ea-sustoOp.v2{background:transparent;color:var(--x0);border-color:var(--kl2)}
+
 
 /* ---- tipografía: Inter para todo, con cifras tabulares (mismo ancho) y sin monoespaciada ---- */
 .ea-root.ea-tt{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
@@ -2908,7 +2954,7 @@ const CSS4 = `
 .ea-golpeCapa{position:fixed;inset:0;z-index:80;background:var(--tinta);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .ea-golpeCine{position:relative;width:100%;max-width:720px;aspect-ratio:16/10;border-radius:22px;overflow:hidden;cursor:pointer;animation:ea-golpeEntra .35s ease-out}
 @keyframes ea-golpeEntra{from{transform:scale(.96);opacity:0}}
-.ea-golpeCine svg{position:absolute;inset:0;width:100%;height:100%}
+.ea-golpeCine > svg{position:absolute;inset:0;width:100%;height:100%}
 .ea-golpeCine.baja{animation:ea-golpeEntra .35s ease-out,ea-golpeSacude .5s .3s}
 @keyframes ea-golpeSacude{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .ea-golpeSalta{animation:ea-golpeSalta .55s ease-in-out infinite alternate}
@@ -2932,7 +2978,7 @@ const CSS4 = `
 .ea-quieto .ea-golpeBillete,.ea-quieto .ea-golpeGota{display:none}
 /* los sustos con reloj */
 .ea-susto{position:relative;width:100%;max-width:720px;aspect-ratio:16/10;border-radius:22px;overflow:hidden;animation:ea-golpeEntra .35s ease-out}
-.ea-susto svg{position:absolute;inset:0;width:100%;height:100%}
+.ea-susto > svg{position:absolute;inset:0;width:100%;height:100%}
 .ea-sustoTxt{position:absolute;left:0;right:0;bottom:0;padding:56px 16px 16px;text-align:center;color:var(--crema);background:linear-gradient(transparent,rgba(20,16,32,.94))}
 .ea-sustoT{font:800 clamp(20px,5vw,32px) 'Bricolage Grotesque',sans-serif;line-height:1.1;margin:4px 0 8px}
 .ea-sustoN{font:800 13px 'Bricolage Grotesque',sans-serif;color:#F2A08E;margin-bottom:6px}
@@ -2952,7 +2998,7 @@ const CSS4 = `
 @keyframes ea-sustoVibra{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 /* los momentos de la vida */
 .ea-vidaCine{position:relative;width:100%;max-width:720px;aspect-ratio:16/10;border-radius:22px;overflow:hidden;cursor:pointer;animation:ea-golpeEntra .45s ease-out}
-.ea-vidaCine svg{position:absolute;inset:0;width:100%;height:100%}
+.ea-vidaCine > svg{position:absolute;inset:0;width:100%;height:100%}
 .ea-vidaT{font:800 clamp(28px,7vw,50px) 'Bricolage Grotesque',sans-serif;line-height:1.05;margin:4px 0 8px}
 .ea-vidaEf{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .ea-vidaEf span{font:700 12.5px Nunito,sans-serif;background:rgba(255,244,220,.14);padding:5px 10px;border-radius:999px}
@@ -53492,25 +53538,18 @@ const golpeDe = (cierre, ano) => {
 };
 /* tú, en tu sala, con los brazos arriba o el ánimo por el piso */
 function TuEnLaSala({ sube }) {
-  const piel = "#EDC3A0", ropa = "#2F7BE5", pelo = "#1B2433";
+  const piel = "#EDC3A0", ropa = "#2F7BE5";
   return (
     <g transform={`translate(${sube ? 230 : 190} ${sube ? 120 : 150}) scale(1.25)`}>
       <g className={sube ? "ea-golpeSalta" : "ea-golpeAgacha"}>
-        <g stroke={ropa} strokeWidth="18" strokeLinecap="round" fill="none">
-          {sube ? <g><path d="M-36 104 L-64 46" /><path d="M36 104 L64 46" /></g> : <g><path d="M-38 106 L-30 150" /><path d="M38 106 L30 150" /></g>}
+        <g stroke={ropa} strokeWidth="17" strokeLinecap="round" fill="none">
+          {sube ? <g><path d="M-36 106 L-62 50" /><path d="M36 106 L62 50" /></g> : <g><path d="M-38 108 L-31 150" /><path d="M38 108 L31 150" /></g>}
         </g>
         {sube
-          ? <g fill={piel}><circle cx="-66" cy="40" r="10" /><circle cx="66" cy="40" r="10" /></g>
-          : <g fill={piel}><circle cx="-29" cy="156" r="9" /><circle cx="29" cy="156" r="9" /></g>}
-        <path d="M-44 170 Q-46 96 0 92 Q46 96 44 170 Z" fill={ropa} /><path d="M0 92 Q46 96 44 170 L0 170 Z" fill="#0B1220" opacity=".08" />
-        <path d="M-12 92 L0 106 L12 92 Z" fill="#FFFFFF" />
-        <rect x="-9" y="70" width="18" height="26" rx="8" fill={piel} />
-        <g transform={sube ? "" : "rotate(14 0 70) translate(0 8)"}>
-          <ellipse cx="0" cy="42" rx="30" ry="34" fill={piel} />
-          <path d="M-29 40 Q-32 6 2 3 Q31 5 29 34 Q25 20 8 18 Q-6 25 -21 21 Q-27 28 -29 40 Z" fill={pelo} />
-          {!sube && <path d="M-10 50 q-4 7 0 10 q4 -3 0 -10 Z" fill="#7FB2E0" />}
-          <ellipse cx="27" cy="46" rx="4" ry="7" fill={piel} />
-        </g>
+          ? <g fill={piel}><circle cx="-64" cy="42" r="9.5" /><circle cx="64" cy="42" r="9.5" /></g>
+          : <g fill={piel}><circle cx="-30" cy="158" r="8.5" /><circle cx="30" cy="158" r="8.5" /></g>}
+        <PersonaVida x={0} y={0} piel={piel} pelo="corto" colorPelo="#1B2433" ropa={ropa} brazos="no"
+          cara={sube ? "feliz" : "triste"} lagrima={!sube} />
       </g>
     </g>
   );
@@ -53570,6 +53609,9 @@ function GolpeDinero({ golpe, antes, despues, onFin }) {
         <svg viewBox="0 0 720 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <SalaGolpe sube={golpe.sube} />
           <TuEnLaSala sube={golpe.sube} />
+          {/* el cojín delante: estás sentado en el sillón, no flotando */}
+          <rect x="0" y="330" width="390" height="120" fill={golpe.sube ? "#F3E3CF" : "#3B2F7A"} />
+          <rect x="30" y="290" width="320" height="56" rx="18" fill={golpe.sube ? "#D9542F" : "#3B2F7A"} />
           {golpe.sube && (
             <g>
               {[60, 150, 250, 330, 420, 520, 610, 680].map((x, i) => (
@@ -53604,28 +53646,103 @@ function GolpeDinero({ golpe, antes, despues, onFin }) {
    de verdad cambió en tu partida y el golpe en el ánimo.
    ============================================================ */
 const MESES_VIDA = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-const VIDA_BOCA = { feliz: "M-9 12 Q0 22 9 12", triste: "M-8 17 Q0 10 8 17" };
-function PersonaVida({ x, y, s = 1, piel, pelo, colorPelo, ropa, falda, velo, cara = "feliz", lagrima, corbata }) {
-  /* Estilo editorial: sin carita de caricatura. La emoción la cuentan la
-     postura (la cabeza baja cuando es un mal momento) y la escena. */
-  const giro = cara === "triste" ? -8 : 0;
+/* ---- las personas de las escenas (César, 1-dic-2026: «unas personas
+   mejores hechas») ----
+   Ilustración plana con volumen: pelo con forma, orejas, cuello con
+   sombra, saco con solapas, brazos y rasgos mínimos (ojos, cejas y boca
+   discretos, sin carita de caricatura). Todas comparten cabeza y cuerpo,
+   así que se ven de la misma mano. Marco local: cabeza en (0,40), hombros
+   en y=95; el cuerpo sigue hacia abajo y lo corta la escena. */
+function CabezaPersona({ piel, pelo, colorPelo, cara = "feliz", lagrima, gorra, mascara }) {
+  const tinta = "#1B2433", labio = "#8E3B2E";
+  const cejas = cara === "triste" ? ["M-12 37 L-5 34.5", "M5 34.5 L12 37"]
+    : cara === "miedo" ? ["M-12 32 Q-8.5 29 -5 32", "M5 32 Q8.5 29 12 32"]
+    : ["M-12 35.5 Q-8.5 33.5 -5 35.5", "M5 35.5 Q8.5 33.5 12 35.5"];
+  const ojoY = cara === "triste" ? 44 : 43;
+  return (
+    <g>
+      {pelo === "largo" && !gorra && <path d="M-29 84 Q-38 12 0 7 Q38 12 29 84 Q31 102 20 98 L20 58 L-20 58 L-20 98 Q-31 102 -29 84 Z" fill={colorPelo} />}
+      <rect x="-8" y="58" width="16" height="40" rx="6" fill={piel} />
+      <path d="M-8 64 Q0 72 8 64 L8 74 Q0 80 -8 74 Z" fill="#0B1220" opacity=".13" />
+      <ellipse cx="-24" cy="44" rx="3.6" ry="6" fill={piel} />
+      <ellipse cx="24" cy="44" rx="3.6" ry="6" fill={piel} />
+      <ellipse cx="0" cy="40" rx="24" ry="28" fill={piel} />
+      <path d="M10 14 Q26 26 23 52 Q20 64 8 68 Q22 56 19 34 Q17 22 10 14 Z" fill="#0B1220" opacity=".07" />
+      {!mascara && (
+        <g>
+          <g stroke={tinta} strokeWidth="2" strokeLinecap="round" fill="none" opacity=".8">
+            <path d={cejas[0]} /><path d={cejas[1]} />
+          </g>
+          {cara === "miedo"
+            ? <g><circle cx="-8.5" cy="43" r="4" fill="#FFFFFF" /><circle cx="8.5" cy="43" r="4" fill="#FFFFFF" /><circle cx="-8.5" cy="43.5" r="2" fill={tinta} /><circle cx="8.5" cy="43.5" r="2" fill={tinta} /></g>
+            : <g fill={tinta}><ellipse cx="-8.5" cy={ojoY} rx="2.3" ry="2.7" /><ellipse cx="8.5" cy={ojoY} rx="2.3" ry="2.7" /></g>}
+          <path d="M0.5 45 Q3 50.5 -1 51.5" stroke="#0B1220" strokeOpacity=".22" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+          {cara === "miedo"
+            ? <ellipse cx="0" cy="57" rx="3.4" ry="4.2" fill="#5A2A22" />
+            : <path d={cara === "triste" ? "M-5 57.5 Q0 53.5 5 57.5" : "M-6.5 54 Q0 59.5 6.5 54"} stroke={labio} strokeWidth="2.1" fill="none" strokeLinecap="round" />}
+          {cara === "feliz" && <g fill="#F2866B" opacity=".28"><ellipse cx="-14" cy="51" rx="4.5" ry="2.6" /><ellipse cx="14" cy="51" rx="4.5" ry="2.6" /></g>}
+          {lagrima && <path d="M-11 48 q-3.5 6 0 9 q3.5 -3 0 -9 Z" fill="#7FB2E0" />}
+        </g>
+      )}
+      {mascara && <path d="M-25 44 Q0 38 25 44 L23 64 Q0 76 -23 64 Z" fill="#0F141C" />}
+      {pelo === "corto" && !gorra && (
+        <g>
+          <path d="M-25 44 Q-30 6 2 5 Q30 6 26 42 Q25 24 16 18 Q8 25 -6 22 Q-16 21 -20 28 Q-24 34 -25 44 Z" fill={colorPelo} />
+          <path d="M-14 13 Q-2 7 12 11" stroke="#FFFFFF" strokeOpacity=".16" strokeWidth="3" fill="none" strokeLinecap="round" />
+        </g>
+      )}
+      {pelo === "largo" && !gorra && (
+        <g>
+          <path d="M-25 44 Q-27 8 2 6 Q28 8 25 40 Q22 20 6 16 Q-6 30 -25 44 Z" fill={colorPelo} />
+          <path d="M-10 12 Q2 8 14 13" stroke="#FFFFFF" strokeOpacity=".14" strokeWidth="3" fill="none" strokeLinecap="round" />
+        </g>
+      )}
+      {gorra && <g><path d="M-26 30 Q-25 2 0 2 Q25 2 26 30 Z" fill={gorra} /><path d="M-26 28 L50 30 Q44 36 26 35 L-26 34 Z" fill={gorra} /><path d="M-26 32 L50 30" stroke="#0B1220" strokeOpacity=".25" strokeWidth="2" /></g>}
+    </g>
+  );
+}
+function CuerpoPersona({ ropa, corbata, falda, brazos = "si", piel = "#EDC3A0" }) {
+  const brazo = (lado) => (
+    <g key={lado} transform={lado < 0 ? undefined : "scale(-1 1)"}>
+      <circle cx="-43" cy="200" r="8" fill={piel} />
+      <path d="M-44 112 Q-53 150 -50 194 L-36 194 Q-37 150 -32 120 Z" fill={ropa} />
+      <path d="M-44 112 Q-53 150 -50 194 L-36 194 Q-37 150 -32 120 Z" fill="#0B1220" opacity=".13" />
+    </g>
+  );
+  const losBrazos = brazos !== "no" && <g>{brazos !== "der" && brazo(-1)}{brazos !== "izq" && brazo(1)}</g>;
+  if (falda) {
+    return (
+      <g>
+        <path d="M-30 97 Q0 91 30 97 L34 130 L-34 130 Z" fill={ropa} />
+        <path d={"M-34 128 L34 128 L66 " + falda + " L-66 " + falda + " Z"} fill={ropa} />
+        <path d={"M0 91 Q24 92 30 97 L34 128 L66 " + falda + " L0 " + falda + " Z"} fill="#0B1220" opacity=".07" />
+        <path d="M-34 128 Q0 136 34 128" stroke="#0B1220" strokeOpacity=".08" strokeWidth="3" fill="none" />
+        {losBrazos}
+      </g>
+    );
+  }
+  return (
+    <g>
+      {losBrazos}
+      <path d="M-48 330 L-45 120 Q-43 100 -22 95 L22 95 Q43 100 45 120 L48 330 Z" fill={ropa} />
+      <path d="M0 95 L22 95 Q43 100 45 120 L48 330 L0 330 Z" fill="#0B1220" opacity=".09" />
+      <path d="M-11 95 L0 117 L11 95 Z" fill="#F8FAFC" />
+      {corbata && <g><path d="M-4 98 L4 98 L3 103 L-3 103 Z" fill={corbata} /><path d="M-3 102 L3 102 L6 130 L0 139 L-6 130 Z" fill={corbata} /></g>}
+      <g fill="#0B1220" opacity=".14"><path d="M-11 95 L0 117 L-7 134 L-21 99 Z" /><path d="M11 95 L0 117 L7 134 L21 99 Z" /></g>
+    </g>
+  );
+}
+function PersonaVida({ x, y, s = 1, piel, pelo, colorPelo, ropa, falda, velo, cara = "feliz", lagrima, corbata, brazos }) {
+  /* La emoción la cuentan los rasgos y la postura: la cabeza baja un poco
+     cuando es un mal momento. */
+  const giro = cara === "triste" ? -7 : 0;
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      {falda
-        ? <g><path d={`M-40 96 Q0 86 40 96 L66 ${falda} L-66 ${falda} Z`} fill={ropa} /><path d={`M0 90 Q24 90 40 96 L66 ${falda} L0 ${falda} Z`} fill="#0B1220" opacity=".07" /></g>
-        : <g><path d="M-46 170 Q-46 96 0 92 Q46 96 46 170 Z" fill={ropa} /><path d="M0 92 Q46 96 46 170 L0 170 Z" fill="#0B1220" opacity=".08" /></g>}
-      {corbata && <g><path d="M-14 94 L0 112 L14 94 Z" fill="#F8FAFC" /><path d="M-4 98 L4 98 L7 134 L0 144 L-7 134 Z" fill={corbata} /></g>}
-      <rect x="-9" y="68" width="18" height="28" rx="7" fill={piel} />
-      <rect x="-9" y="68" width="18" height="10" fill="#0B1220" opacity=".12" />
+      <CuerpoPersona ropa={ropa} corbata={corbata} falda={falda} brazos={brazos} piel={piel} />
       <g transform={`rotate(${giro} 0 70)`}>
-        {pelo === "largo" && <path d="M-31 78 Q-39 8 0 4 Q39 8 31 78 Q27 36 20 26 Q2 30 -18 24 Q-27 34 -31 78 Z" fill={colorPelo} />}
-        <ellipse cx="0" cy="42" rx="28" ry="33" fill={piel} />
-        <ellipse cx="27" cy="46" rx="4" ry="7" fill={piel} />
-        <path d="M14 14 Q30 28 26 60 Q22 72 8 75 Q26 62 22 34 Q20 22 14 14 Z" fill="#0B1220" opacity=".06" />
-        {pelo === "corto" && <path d="M-29 40 Q-32 6 2 3 Q31 5 29 34 Q25 20 8 18 Q-6 25 -21 21 Q-27 28 -29 40 Z" fill={colorPelo} />}
-        {lagrima && <path d="M-10 50 q-4 7 0 10 q4 -3 0 -10 Z" fill="#7FB2E0" />}
+        <CabezaPersona piel={piel} pelo={pelo} colorPelo={colorPelo} cara={cara} lagrima={lagrima} />
       </g>
-      {velo && <path d="M-36 30 Q0 -6 36 30 L48 150 Q0 160 -48 150 Z" fill="#FFFFFF" opacity=".5" />}
+      {velo && <path d="M-34 26 Q0 -8 34 26 L48 150 Q0 160 -48 150 Z" fill="#FFFFFF" opacity=".5" />}
     </g>
   );
 }
@@ -53726,7 +53843,7 @@ function EscenaCarrera({ tipo, genero, cargo }) {
         <g className="ea-vidaAplaude"><PersonaVida x={570} y={170} piel="#8A5A3C" pelo="corto" colorPelo="#1B2433" ropa="#22B573" /></g>
         <g stroke="#1B2433" strokeWidth="23" strokeLinecap="round"><path d="M313 285 L277 210" /><path d="M407 285 L443 210" /></g>
         <g fill={L.tu.piel}><circle cx="276" cy="208" r="13" /><circle cx="444" cy="208" r="13" /></g>
-        <PersonaVida x={360} y={150} s={1.3} {...L.tu} ropa="#1B2433" corbata="#F0A020" />
+        <PersonaVida x={360} y={150} s={1.3} {...L.tu} ropa="#1B2433" corbata="#F0A020" brazos="no" />
         {[50, 130, 210, 290, 430, 510, 590, 670].map((x, i) => (
           <rect key={x} className="ea-vidaPetalo" x={x} y="0" width="10" height="16" rx="2" fill={["#F0A020", "#F2664B", "#9A8CF2", "#22B573"][i % 4]} style={{ animationDelay: (i * 0.3) + "s" }} />
         ))}
@@ -53758,7 +53875,7 @@ function EscenaCarrera({ tipo, genero, cargo }) {
       <rect x="300" y="250" width="6" height="90" fill="#6E4630" /><rect x="250" y="236" width="110" height="40" rx="6" fill="#F8FAFC" />
       <text x="305" y="263" textAnchor="middle" fill="#E8443A" fontFamily="Inter, system-ui, sans-serif" fontWeight="800" fontSize="17" transform="rotate(-6 305 258)">¡VENDIDA!</text>
       <path d="M213 285 L259 244" stroke="#2F7BE5" strokeWidth="22" strokeLinecap="round" />
-      <PersonaVida x={170} y={160} s={1.2} {...L.tu} ropa="#2F7BE5" />
+      <PersonaVida x={170} y={160} s={1.2} {...L.tu} ropa="#2F7BE5" brazos="izq" />
       <g className="ea-vidaLlave">
         <circle cx="262" cy="232" r="12" fill="none" stroke="#F0A020" strokeWidth="6" /><path d="M272 240 L296 262 M286 252 L280 258 M292 258 L286 264" stroke="#F0A020" strokeWidth="6" strokeLinecap="round" />
       </g>
@@ -53867,18 +53984,8 @@ const sustoPosible = (st) => SUSTOS.filter((e) => st.vistos.indexOf(e.id) < 0
 function PersonaSusto({ x, y, s = 1, piel = "#EDC3A0", pelo = "corto", colorPelo = "#1B2433", ropa, cara = "miedo", gorra, mascara }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M-46 170 Q-46 96 0 92 Q46 96 46 170 Z" fill={ropa} />
-      <path d="M0 92 Q46 96 46 170 L0 170 Z" fill="#0B1220" opacity=".1" />
-      <rect x="-9" y="68" width="18" height="28" rx="7" fill={piel} />
-      <rect x="-9" y="68" width="18" height="10" fill="#0B1220" opacity=".14" />
-      {pelo === "largo" && <path d="M-31 78 Q-39 8 0 4 Q39 8 31 78 Q27 36 20 26 Q2 30 -18 24 Q-27 34 -31 78 Z" fill={colorPelo} />}
-      <ellipse cx="0" cy="42" rx="28" ry="33" fill={piel} />
-      <ellipse cx="27" cy="46" rx="4" ry="7" fill={piel} />
-      <path d="M14 14 Q30 28 26 60 Q22 72 8 75 Q26 62 22 34 Q20 22 14 14 Z" fill="#0B1220" opacity=".07" />
-      {pelo === "corto" && !gorra && <path d="M-29 40 Q-32 6 2 3 Q31 5 29 34 Q25 20 8 18 Q-6 25 -21 21 Q-27 28 -29 40 Z" fill={colorPelo} />}
-      {gorra && <g><path d="M-31 32 Q-30 0 0 0 Q30 0 31 32 Z" fill={gorra} /><path d="M-31 30 L56 32 Q50 38 31 37 L-31 36 Z" fill={gorra} /><path d="M-31 34 L56 32" stroke="#0B1220" strokeOpacity=".25" strokeWidth="2" /></g>}
-      {mascara && <path d="M-29 46 Q0 40 29 46 L27 68 Q0 80 -27 68 Z" fill="#0F141C" />}
-      {cara === "miedo" && <path d="M-30 18 q-6 8 -1 12 q5 -4 1 -12 Z" fill="#7FB2E0" />}
+      <CuerpoPersona ropa={ropa} piel={piel} />
+      <CabezaPersona piel={piel} pelo={pelo} colorPelo={colorPelo} cara={cara} gorra={gorra} mascara={mascara} />
     </g>
   );
 }
