@@ -1527,6 +1527,9 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-luz.roja{background:rgba(208,52,42,0.08);border-color:var(--baja);color:var(--x0)}
 .ea-root.ea-tt .ea-expl{color:var(--x1);border-left-color:var(--amb)}
 .ea-root.ea-tt .ea-celda{background:var(--k2);border-color:var(--kl)}
+.ea-root.ea-tt .ea-celdas .ea-celda{border:1px solid var(--kl2);font:800 34px/1 var(--f-num);display:flex;align-items:center;justify-content:center}
+.ea-root.ea-tt .ea-celda.tuX{color:var(--amb)} .ea-root.ea-tt .ea-celda.suO{color:var(--x0)}
+.ea-root.ea-tt .ea-celda.gana{background:rgba(14,150,84,.14);border-color:var(--sube)}
 .ea-root.ea-tt .ea-opTag{font-family:var(--f-txt);color:var(--x2)}
 
 /* ---- el cierre del año: la cifra grande, como un precio en pantalla ---- */
@@ -1731,6 +1734,11 @@ const CSS_TT = `
 /* en pantallas angostas, centrados sobre la línea naranja del borde de la tarjeta */
 @media (max-width:1219px){.ea-root.ea-tt .ea-boostsCol{left:-13px;top:62px;gap:8px}.ea-root.ea-tt .ea-boostCirc{width:28px;height:28px}.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{width:14px;height:14px;position:static;transform:none}}
 .ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #F08C00,0 3px 10px rgba(16,24,40,.08)}
+/* cuatro en línea: las tuyas en naranja y las del rival en negro (César, 1-dic-2026) */
+.ea-root.ea-tt .ea-hueco{background:var(--k3);border:1px solid var(--kl2)}
+.ea-root.ea-tt .ea-hueco.mia{background:var(--amb);border-color:#C77400}
+.ea-root.ea-tt .ea-hueco.suya{background:#0B1220;border-color:#0B1220}
+.ea-root.ea-tt .ea-hueco.gana{box-shadow:0 0 0 3px var(--sube) inset}
 .ea-root.ea-tt .ea-boostCirc > span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:0}
 .ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex;margin:0;vertical-align:0;color:inherit}
 /* el anillo usa «.ea-boostCirc svg» (absoluto y girado): el ícono no */
@@ -2041,6 +2049,9 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-luz.roja{background:rgba(255,84,73,0.08);border-color:var(--baja);color:var(--x0)}
 .ea-root.ea-tt .ea-expl{color:var(--x1);border-left-color:var(--amb)}
 .ea-root.ea-tt .ea-celda{background:var(--k2);border-color:var(--kl)}
+.ea-root.ea-tt .ea-celdas .ea-celda{border:1px solid var(--kl2);font:800 34px/1 var(--f-num);display:flex;align-items:center;justify-content:center}
+.ea-root.ea-tt .ea-celda.tuX{color:var(--amb)} .ea-root.ea-tt .ea-celda.suO{color:var(--x0)}
+.ea-root.ea-tt .ea-celda.gana{background:rgba(14,150,84,.14);border-color:var(--sube)}
 .ea-root.ea-tt .ea-opTag{font-family:var(--f-txt);color:var(--x2)}
 
 /* ---- el cierre del año: la cifra grande, como un precio en pantalla ---- */
@@ -2245,6 +2256,11 @@ const CSS_TT_NOCHE = `
 /* en pantallas angostas, centrados sobre la línea naranja del borde de la tarjeta */
 @media (max-width:1219px){.ea-root.ea-tt .ea-boostsCol{left:-13px;top:62px;gap:8px}.ea-root.ea-tt .ea-boostCirc{width:28px;height:28px}.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{width:14px;height:14px;position:static;transform:none}}
 .ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #FF9F1C,0 3px 10px rgba(0,0,0,.4)}
+/* cuatro en línea: las tuyas en naranja y las del rival en negro, con borde claro para verlas en el fondo oscuro */
+.ea-root.ea-tt .ea-hueco{background:var(--k3);border:1px solid var(--kl2)}
+.ea-root.ea-tt .ea-hueco.mia{background:var(--amb);border-color:var(--amb)}
+.ea-root.ea-tt .ea-hueco.suya{background:#000000;border:2px solid #7F8D9C}
+.ea-root.ea-tt .ea-hueco.gana{box-shadow:0 0 0 3px var(--sube) inset}
 .ea-root.ea-tt .ea-boostCirc > span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:0}
 .ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex;margin:0;vertical-align:0;color:inherit}
 /* el anillo usa «.ea-boostCirc svg» (absoluto y girado): el ícono no */
@@ -52832,10 +52848,10 @@ function JuegoTresRaya({ ayuda, onFin }) {
 
   return (
     <div className="ea-jw">
-      <div className="ea-jinfo ea-dis"><span>Tú juegas con X</span><span>Lectura de la contraparte {Math.round(100 - torpeza * 100)}</span></div>
+      <div className="ea-jinfo ea-dis"><span>Tú juegas con X (naranja), el rival con O (negro)</span><span>Lectura de la contraparte {Math.round(100 - torpeza * 100)}</span></div>
       <div className="ea-celdas">
         {b.map((v, i) => (
-          <div key={i} className={"ea-celda" + (linea.indexOf(i) >= 0 ? " gana" : "")}
+          <div key={i} className={"ea-celda" + (v === "X" ? " tuX" : v === "O" ? " suO" : "") + (linea.indexOf(i) >= 0 ? " gana" : "")}
             {...pulsable(() => tocar(i), "Casilla " + (i + 1) + (v ? ", ocupada por " + v : ", libre"), !!v)}>{v}</div>
         ))}
       </div>
@@ -55793,7 +55809,7 @@ function JuegoCuatro({ ayuda, onFin }) {
 
   return (
     <div className="ea-jw">
-      <div className="ea-jinfo ea-dis"><span>Tus fichas en cobre</span><span>Lectura de la contraparte {Math.round(100 - torpeza * 100)}</span></div>
+      <div className="ea-jinfo ea-dis"><span>Tus fichas en naranja, las del rival en negro</span><span>Lectura de la contraparte {Math.round(100 - torpeza * 100)}</span></div>
       <div className="ea-pista4">
         {Array.from({ length: COLS }, (_, c) => (
           <div className="ea-col4" key={c} {...pulsable(() => jugar(c), "Soltar ficha en la columna " + (c + 1))}>
