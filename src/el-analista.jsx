@@ -1739,6 +1739,9 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-hueco.mia{background:var(--amb);border-color:#C77400}
 .ea-root.ea-tt .ea-hueco.suya{background:#0B1220;border-color:#0B1220}
 .ea-root.ea-tt .ea-hueco.gana{box-shadow:0 0 0 3px var(--sube) inset}
+/* precisión: la vara que se detiene en el verde, en negro (César, 1-dic-2026) */
+.ea-root.ea-tt .ea-pcursor{width:4px;margin-left:-2px;background:#0B1220;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.ea-root.ea-tt .ea-pzona{background:rgba(14,150,84,.22);border-color:var(--sube)}
 .ea-root.ea-tt .ea-boostCirc > span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:0}
 .ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex;margin:0;vertical-align:0;color:inherit}
 /* el anillo usa «.ea-boostCirc svg» (absoluto y girado): el ícono no */
@@ -2261,6 +2264,9 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-hueco.mia{background:var(--amb);border-color:var(--amb)}
 .ea-root.ea-tt .ea-hueco.suya{background:#000000;border:2px solid #7F8D9C}
 .ea-root.ea-tt .ea-hueco.gana{box-shadow:0 0 0 3px var(--sube) inset}
+/* precisión: la vara en negro con borde claro para verla en el fondo oscuro */
+.ea-root.ea-tt .ea-pcursor{width:4px;margin-left:-2px;background:#000000;box-shadow:0 0 0 1.5px #B0BCC9}
+.ea-root.ea-tt .ea-pzona{background:rgba(32,214,127,.22);border-color:var(--sube)}
 .ea-root.ea-tt .ea-boostCirc > span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:0}
 .ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex;margin:0;vertical-align:0;color:inherit}
 /* el anillo usa «.ea-boostCirc svg» (absoluto y girado): el ícono no */
