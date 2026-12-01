@@ -1703,8 +1703,11 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-boostIco .ea-icoL{margin-right:2px}
 .ea-root.ea-tt .ea-boostIco:hover:not(:disabled){border-color:#F08C00;background:rgba(240,140,0,0.1)}
 .ea-root.ea-tt .ea-boostIco.vence{border-color:#F08C00;color:#B35F00;background:rgba(240,140,0,0.1)}
-.ea-root.ea-tt .ea-boostCirc{background:#FFFFFF;color:#3B4656;box-shadow:0 0 0 1px #D9DFE7,0 3px 10px rgba(16,24,40,.08)}
-.ea-root.ea-tt .ea-boostPista{stroke:#E6EAF0} .ea-root.ea-tt .ea-boostArco{stroke:#F08C00}
+.ea-root.ea-tt .ea-boostCirc{background:#FFF4E0;color:#B35F00;box-shadow:0 0 0 1px rgba(240,140,0,.35),0 3px 10px rgba(16,24,40,.08)}
+.ea-root.ea-tt .ea-boostPista{stroke:rgba(240,140,0,.18)} .ea-root.ea-tt .ea-boostArco{stroke:#F08C00}
+/* en pantallas angostas, dentro del margen izquierdo de la tarjeta (no sobre el borde) */
+@media (max-width:1219px){.ea-root.ea-tt .ea-boostsCol{left:6px;top:62px;gap:7px}.ea-root.ea-tt .ea-boostCirc{width:28px;height:28px}.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{width:14px;height:14px}
+  .ea-root.ea-tt .ea-conBoosts > .ea-memo,.ea-root.ea-tt .ea-conBoosts > * > .ea-memo{padding-left:44px}}
 .ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #F08C00,0 3px 10px rgba(16,24,40,.08)}
 .ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex}
 
@@ -2189,8 +2192,11 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-boostIco .ea-icoL{margin-right:2px}
 .ea-root.ea-tt .ea-boostIco:hover:not(:disabled){border-color:#FF9F1C;background:rgba(255,159,28,0.1)}
 .ea-root.ea-tt .ea-boostIco.vence{border-color:#FF9F1C;color:#FFB84D;background:rgba(255,159,28,0.1)}
-.ea-root.ea-tt .ea-boostCirc{background:#0E141C;color:#B0BCC9;box-shadow:0 0 0 1px #243142,0 3px 10px rgba(0,0,0,.4)}
-.ea-root.ea-tt .ea-boostPista{stroke:#243142} .ea-root.ea-tt .ea-boostArco{stroke:#FF9F1C}
+.ea-root.ea-tt .ea-boostCirc{background:rgba(255,159,28,.12);color:#FFB84D;box-shadow:0 0 0 1px rgba(255,159,28,.4),0 3px 10px rgba(0,0,0,.4)}
+.ea-root.ea-tt .ea-boostPista{stroke:rgba(255,159,28,.18)} .ea-root.ea-tt .ea-boostArco{stroke:#FF9F1C}
+/* en pantallas angostas, dentro del margen izquierdo de la tarjeta (no sobre el borde) */
+@media (max-width:1219px){.ea-root.ea-tt .ea-boostsCol{left:6px;top:62px;gap:7px}.ea-root.ea-tt .ea-boostCirc{width:28px;height:28px}.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{width:14px;height:14px}
+  .ea-root.ea-tt .ea-conBoosts > .ea-memo,.ea-root.ea-tt .ea-conBoosts > * > .ea-memo{padding-left:44px}}
 .ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #FF9F1C,0 3px 10px rgba(0,0,0,.4)}
 .ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex}
 
