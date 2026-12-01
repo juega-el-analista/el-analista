@@ -58739,6 +58739,21 @@ function Motor() {
     guardarEscena(st, lista);
   };
 
+  /* Guardar apenas compras, levantas un fondo, inviertes o mueves la
+     cartera (César, 1-dic-2026). Antes eso solo quedaba guardado al pasar
+     a la siguiente escena: si cerrabas o recargabas antes, al volver el
+     fondo o el boost no estaban y había que hacerlo de nuevo. */
+  const guardarYa = useRef(false);
+  const setSGuardar = (fn) => { guardarYa.current = true; setS(fn); };
+  useEffect(() => {
+    if (!guardarYa.current) return;
+    guardarYa.current = false;
+    const pend = Array.isArray(cola) ? cola : [];
+    if (fase === "evento" || fase === "minijuego") guardarEscena(s, (ev ? [ev] : []).concat(pend));
+    else if (fase === "resultado") guardarEscena(s, pend);
+    else if (fase === "cierre") persistir({ ...s, cola: [] }, true);
+  }, [s]);
+
   /* Guarda el estado tal como está ahora más la cola pendiente, por id.
      La cola no se mete en el estado de React: solo viaja al guardado. */
   const guardarEscena = (st, pendientes) => {
@@ -58903,7 +58918,7 @@ function Motor() {
   };
 
   /* aplica pesos nuevos y reparto nuevo, cobrando lo que cuesta moverse */
-  const aplicarCartera = (nuevos, obj) => setS((st) => {
+  const aplicarCartera = (nuevos, obj) => setSGuardar((st) => {
     const act = { ...(st.pesos || PERFILES[0].w) };
     act.efectivo = Math.max(0, 1 - invertidoDe(act));
     const dst = { ...nuevos, efectivo: Math.max(0, 1 - invertidoDe(nuevos)) };
@@ -58945,7 +58960,7 @@ function Motor() {
   });
 
   /* un boost: se paga ahora y dura sus años desde este */
-  const comprarBoost = (b) => setS((st) => {
+  const comprarBoost = (b) => setSGuardar((st) => {
     const precio = precioBoost(b, st);
     if (!b || st.cash + st.cartera < precio || boostActivo(st, b.id)) return st;
     const r = cobrar(st, precio);
@@ -58957,7 +58972,7 @@ function Motor() {
     };
   });
 
-  const comprarPerk = (p) => setS((st) => {
+  const comprarPerk = (p) => setSGuardar((st) => {
     if (st.cash + st.cartera < p.c || tiene(st, p.id)) return st;
     const r = cobrar(st, p.c);
     const n = { ...st, cash: r.cash, cartera: r.cartera, perks: st.perks.concat(p.id) };
@@ -58981,7 +58996,7 @@ function Motor() {
     if (c.id === "boda" && s.pareja === "noviazgo") setMomento(momentoDe("boda", s, [{ k: "cash", v: -c.c }]));
   };
 
-  const aplicarCompra = (c, sor) => setS((st) => {
+  const aplicarCompra = (c, sor) => setSGuardar((st) => {
     if (st.cash + st.cartera < c.c || st.bienes.indexOf(c.id) >= 0) return st;
     if (!puedeComprar(c, st)) return st;
     const r = cobrar(st, c.c);
@@ -59011,7 +59026,7 @@ function Motor() {
     return n;
   });
 
-  const levantarFondo = (t) => setS((st) => {
+  const levantarFondo = (t) => setSGuardar((st) => {
     const pct = tipoRama(st) === "pe" ? 0.01 : 0.02;
     const gp = t.m * pct;
     if (st.cash + st.cartera < gp || st.fondo) return st;
@@ -59025,7 +59040,7 @@ function Motor() {
 
   /* levantar la siguiente generación: más grande, con el historial que
      ya tienes y sin límite superior */
-  const levantarSiguiente = () => setS((st) => {
+  const levantarSiguiente = () => setSGuardar((st) => {
     if (!puedeSiguienteFondo(st)) return st;
     const f = st.fondo;
     const nuevoTam = clamp(numero(f.tam, 0) * SALTO_FONDO, 0, TOPE_PLATA);
@@ -59046,7 +59061,7 @@ function Motor() {
     };
   });
 
-  const invertirEn = (idx, mult) => setS((st) => {
+  const invertirEn = (idx, mult) => setSGuardar((st) => {
     const f = st.fondo;
     if (!f || !Array.isArray(f.oferta) || !f.oferta.length) return st;
     const i = entero(idx, -1, 0, f.oferta.length - 1);
