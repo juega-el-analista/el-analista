@@ -2087,8 +2087,9 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-signos{color:var(--x1)}
 .ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
 .ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
-.ea-root.ea-tt .ea-pat{width:224px;max-width:100%;margin-left:auto;text-align:right}
-.ea-root.ea-tt .ea-patCurva{position:relative;margin:6px 0 0}
+.ea-root.ea-tt .ea-pat{width:184px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-pat .ea-plata{font-size:26px;line-height:1.15}
+.ea-root.ea-tt .ea-patCurva{position:relative;margin:3px 0 0}
 .ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
 .ea-root.ea-tt .ea-patCurva.tt-sube{color:var(--sube)} .ea-root.ea-tt .ea-patCurva.tt-baja{color:var(--baja)} .ea-root.ea-tt .ea-patCurva.tt-igual{color:var(--x2)}
 .ea-root.ea-tt .ea-patRef{stroke:var(--x2);stroke-width:1;stroke-dasharray:2 3;opacity:.55}
@@ -2100,18 +2101,18 @@ const CSS_TT = `
 @keyframes ea-patTrazo{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes ea-patAparece{from{opacity:0}to{opacity:1}}
 @keyframes ea-patLatido{0%{transform:scale(.5);opacity:.45}100%{transform:scale(1.6);opacity:0}}
-.ea-root.ea-tt .ea-patTag{display:flex;justify-content:space-between;align-items:baseline;height:14px;font:600 11px/14px var(--f-num);letter-spacing:0;color:currentColor;white-space:nowrap}
-.ea-root.ea-tt .ea-patTag em{font-style:normal;font-weight:500;font-size:10.5px;color:var(--x2);letter-spacing:.04em}
-.ea-root.ea-tt .ea-patRep{margin-top:7px}
+.ea-root.ea-tt .ea-patTag{display:flex;justify-content:space-between;align-items:baseline;height:13px;font:600 10.5px/13px var(--f-num);letter-spacing:0;color:currentColor;white-space:nowrap}
+.ea-root.ea-tt .ea-patTag em{font-style:normal;font-weight:500;font-size:10px;color:var(--x2);letter-spacing:.04em}
+.ea-root.ea-tt .ea-patRep{margin-top:5px}
 .ea-root.ea-tt .ea-patBarra{display:flex;gap:2px;height:6px}
 .ea-root.ea-tt .ea-patBarra span{display:block;border-radius:2px;min-width:2px;transition:width .6s cubic-bezier(.2,.8,.3,1)}
 .ea-root.ea-tt .ea-patBarra .ef,.ea-root.ea-tt .ea-patLey i.ef{background:var(--cian)}
 .ea-root.ea-tt .ea-patBarra .ca,.ea-root.ea-tt .ea-patLey i.ca{background:var(--amb)}
-.ea-root.ea-tt .ea-patLey{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:11.5px;color:var(--x2)}
+.ea-root.ea-tt .ea-patLey{display:flex;justify-content:space-between;gap:6px;margin-top:4px;font-size:10.5px;color:var(--x2)}
 .ea-root.ea-tt .ea-patLey span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .ea-root.ea-tt .ea-patLey i{width:8px;height:8px;border-radius:2px;display:inline-block}
 .ea-root.ea-tt .ea-patLey b,.ea-root.ea-tt .ea-patSueldo b{color:var(--x0);font-weight:600}
-.ea-root.ea-tt .ea-patSueldo{font-size:11.5px;color:var(--x2);margin-top:4px}
+.ea-root.ea-tt .ea-patSueldo{font-size:10.5px;color:var(--x2);margin-top:3px}
 .ea-root.ea-tt .ea-patSueldo .mal,.ea-root.ea-tt .ea-patSueldo .mal b{color:var(--baja)}
 .ea-quieto .ea-patLinea,.ea-quieto .ea-patArea,.ea-quieto .ea-patHalo{animation:none}
 .ea-root.ea-tt .ea-stats{border-top:1px dashed var(--kl)}
@@ -2568,8 +2569,9 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-signos{color:var(--x1)}
 .ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
 .ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
-.ea-root.ea-tt .ea-pat{width:224px;max-width:100%;margin-left:auto;text-align:right}
-.ea-root.ea-tt .ea-patCurva{position:relative;margin:6px 0 0}
+.ea-root.ea-tt .ea-pat{width:184px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-pat .ea-plata{font-size:26px;line-height:1.15}
+.ea-root.ea-tt .ea-patCurva{position:relative;margin:3px 0 0}
 .ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
 .ea-root.ea-tt .ea-patCurva.tt-sube{color:var(--sube)} .ea-root.ea-tt .ea-patCurva.tt-baja{color:var(--baja)} .ea-root.ea-tt .ea-patCurva.tt-igual{color:var(--x2)}
 .ea-root.ea-tt .ea-patRef{stroke:var(--x2);stroke-width:1;stroke-dasharray:2 3;opacity:.55}
@@ -2581,18 +2583,18 @@ const CSS_TT_NOCHE = `
 @keyframes ea-patTrazo{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes ea-patAparece{from{opacity:0}to{opacity:1}}
 @keyframes ea-patLatido{0%{transform:scale(.5);opacity:.45}100%{transform:scale(1.6);opacity:0}}
-.ea-root.ea-tt .ea-patTag{display:flex;justify-content:space-between;align-items:baseline;height:14px;font:600 11px/14px var(--f-num);letter-spacing:0;color:currentColor;white-space:nowrap}
-.ea-root.ea-tt .ea-patTag em{font-style:normal;font-weight:500;font-size:10.5px;color:var(--x2);letter-spacing:.04em}
-.ea-root.ea-tt .ea-patRep{margin-top:7px}
+.ea-root.ea-tt .ea-patTag{display:flex;justify-content:space-between;align-items:baseline;height:13px;font:600 10.5px/13px var(--f-num);letter-spacing:0;color:currentColor;white-space:nowrap}
+.ea-root.ea-tt .ea-patTag em{font-style:normal;font-weight:500;font-size:10px;color:var(--x2);letter-spacing:.04em}
+.ea-root.ea-tt .ea-patRep{margin-top:5px}
 .ea-root.ea-tt .ea-patBarra{display:flex;gap:2px;height:6px}
 .ea-root.ea-tt .ea-patBarra span{display:block;border-radius:2px;min-width:2px;transition:width .6s cubic-bezier(.2,.8,.3,1)}
 .ea-root.ea-tt .ea-patBarra .ef,.ea-root.ea-tt .ea-patLey i.ef{background:var(--cian)}
 .ea-root.ea-tt .ea-patBarra .ca,.ea-root.ea-tt .ea-patLey i.ca{background:var(--amb)}
-.ea-root.ea-tt .ea-patLey{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:11.5px;color:var(--x2)}
+.ea-root.ea-tt .ea-patLey{display:flex;justify-content:space-between;gap:6px;margin-top:4px;font-size:10.5px;color:var(--x2)}
 .ea-root.ea-tt .ea-patLey span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .ea-root.ea-tt .ea-patLey i{width:8px;height:8px;border-radius:2px;display:inline-block}
 .ea-root.ea-tt .ea-patLey b,.ea-root.ea-tt .ea-patSueldo b{color:var(--x0);font-weight:600}
-.ea-root.ea-tt .ea-patSueldo{font-size:11.5px;color:var(--x2);margin-top:4px}
+.ea-root.ea-tt .ea-patSueldo{font-size:10.5px;color:var(--x2);margin-top:3px}
 .ea-root.ea-tt .ea-patSueldo .mal,.ea-root.ea-tt .ea-patSueldo .mal b{color:var(--baja)}
 .ea-quieto .ea-patLinea,.ea-quieto .ea-patArea,.ea-quieto .ea-patHalo{animation:none}
 .ea-root.ea-tt .ea-stats{border-top:1px dashed var(--kl)}
@@ -64110,9 +64112,9 @@ function CurvaPatrimonio({
   desde
 }) {
   if (!serie || serie.length < 2) return null;
-  const AN = 224,
-    AL = 32,
-    PAD = 4;
+  const AN = 184,
+    AL = 22,
+    PAD = 3;
   const ini = serie[0],
     fin = serie[serie.length - 1];
   const mn = Math.min.apply(null, serie),
@@ -64120,7 +64122,7 @@ function CurvaPatrimonio({
   const rg = mx - mn;
   const x = i => PAD + i / (serie.length - 1) * (AN - PAD * 2 - 4);
   /* curva plana (la partida recién empieza): la línea va al medio */
-  const y = v => rg < 1 ? AL / 2 + 6 : PAD + (1 - (v - mn) / rg) * (AL - PAD * 2);
+  const y = v => rg < 1 ? AL / 2 : PAD + (1 - (v - mn) / rg) * (AL - PAD * 2);
   const pts = serie.map((v, i) => [x(i), y(v)]);
   const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
   const ult = pts[pts.length - 1];
