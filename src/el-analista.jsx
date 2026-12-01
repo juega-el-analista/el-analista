@@ -1705,11 +1705,13 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-boostIco.vence{border-color:#F08C00;color:#B35F00;background:rgba(240,140,0,0.1)}
 .ea-root.ea-tt .ea-boostCirc{background:#FFF4E0;color:#B35F00;box-shadow:0 0 0 1px rgba(240,140,0,.35),0 3px 10px rgba(16,24,40,.08)}
 .ea-root.ea-tt .ea-boostPista{stroke:rgba(240,140,0,.18)} .ea-root.ea-tt .ea-boostArco{stroke:#F08C00}
-/* en pantallas angostas, dentro del margen izquierdo de la tarjeta (no sobre el borde) */
-@media (max-width:1219px){.ea-root.ea-tt .ea-boostsCol{left:6px;top:62px;gap:7px}.ea-root.ea-tt .ea-boostCirc{width:28px;height:28px}.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{width:14px;height:14px}
-  .ea-root.ea-tt .ea-conBoosts > .ea-memo,.ea-root.ea-tt .ea-conBoosts > * > .ea-memo{padding-left:44px}}
+/* en pantallas angostas, centrados sobre la línea naranja del borde de la tarjeta */
+@media (max-width:1219px){.ea-root.ea-tt .ea-boostsCol{left:-13px;top:62px;gap:8px}.ea-root.ea-tt .ea-boostCirc{width:28px;height:28px}.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{width:14px;height:14px;position:static;transform:none}}
 .ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #F08C00,0 3px 10px rgba(16,24,40,.08)}
-.ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex}
+.ea-root.ea-tt .ea-boostCirc > span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:0}
+.ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex;margin:0;vertical-align:0;color:inherit}
+/* el anillo usa «.ea-boostCirc svg» (absoluto y girado): el ícono no */
+.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{position:static;inset:auto;transform:none;width:17px;height:17px}
 
 /* ---- la respuesta en los minijuegos: verde la correcta, rojo la tuya si fallaste ---- */
 .ea-root.ea-tt .ea-op.ok{background:rgba(14,150,84,.12);border-color:#0E9654;color:#0B1220;box-shadow:inset 4px 0 0 #0E9654;opacity:1}
@@ -2194,11 +2196,13 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-boostIco.vence{border-color:#FF9F1C;color:#FFB84D;background:rgba(255,159,28,0.1)}
 .ea-root.ea-tt .ea-boostCirc{background:rgba(255,159,28,.12);color:#FFB84D;box-shadow:0 0 0 1px rgba(255,159,28,.4),0 3px 10px rgba(0,0,0,.4)}
 .ea-root.ea-tt .ea-boostPista{stroke:rgba(255,159,28,.18)} .ea-root.ea-tt .ea-boostArco{stroke:#FF9F1C}
-/* en pantallas angostas, dentro del margen izquierdo de la tarjeta (no sobre el borde) */
-@media (max-width:1219px){.ea-root.ea-tt .ea-boostsCol{left:6px;top:62px;gap:7px}.ea-root.ea-tt .ea-boostCirc{width:28px;height:28px}.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{width:14px;height:14px}
-  .ea-root.ea-tt .ea-conBoosts > .ea-memo,.ea-root.ea-tt .ea-conBoosts > * > .ea-memo{padding-left:44px}}
+/* en pantallas angostas, centrados sobre la línea naranja del borde de la tarjeta */
+@media (max-width:1219px){.ea-root.ea-tt .ea-boostsCol{left:-13px;top:62px;gap:8px}.ea-root.ea-tt .ea-boostCirc{width:28px;height:28px}.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{width:14px;height:14px;position:static;transform:none}}
 .ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #FF9F1C,0 3px 10px rgba(0,0,0,.4)}
-.ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex}
+.ea-root.ea-tt .ea-boostCirc > span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:0}
+.ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex;margin:0;vertical-align:0;color:inherit}
+/* el anillo usa «.ea-boostCirc svg» (absoluto y girado): el ícono no */
+.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{position:static;inset:auto;transform:none;width:17px;height:17px}
 
 /* ---- la respuesta en los minijuegos: verde la correcta, rojo la tuya si fallaste ---- */
 .ea-root.ea-tt .ea-op.ok{background:rgba(32,214,127,.12);border-color:#20D67F;color:#E8EDF3;box-shadow:inset 4px 0 0 #20D67F;opacity:1}
