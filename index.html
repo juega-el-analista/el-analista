@@ -2088,6 +2088,10 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
 .ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
 .ea-root.ea-tt .ea-pat{width:184px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-placaCab{flex-basis:100%;display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-bottom:-6px}
+.ea-root.ea-tt .ea-placaFecha{display:flex;align-items:center;gap:12px;font:600 12px var(--f-num);color:var(--x1);letter-spacing:.02em;white-space:nowrap}
+.ea-root.ea-tt .ea-placaFecha span{display:inline-flex;align-items:center;gap:5px}
+.ea-root.ea-tt .ea-placaAno{color:var(--ambT);text-transform:uppercase;letter-spacing:.08em}
 .ea-root.ea-tt .ea-pat .ea-plata{font-size:26px;line-height:1.15}
 .ea-root.ea-tt .ea-patCurva{position:relative;margin:3px 0 0}
 .ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
@@ -2570,6 +2574,10 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
 .ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
 .ea-root.ea-tt .ea-pat{width:184px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-placaCab{flex-basis:100%;display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-bottom:-6px}
+.ea-root.ea-tt .ea-placaFecha{display:flex;align-items:center;gap:12px;font:600 12px var(--f-num);color:var(--x1);letter-spacing:.02em;white-space:nowrap}
+.ea-root.ea-tt .ea-placaFecha span{display:inline-flex;align-items:center;gap:5px}
+.ea-root.ea-tt .ea-placaAno{color:var(--ambT);text-transform:uppercase;letter-spacing:.08em}
 .ea-root.ea-tt .ea-pat .ea-plata{font-size:26px;line-height:1.15}
 .ea-root.ea-tt .ea-patCurva{position:relative;margin:3px 0 0}
 .ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
@@ -64128,13 +64136,9 @@ function CurvaPatrimonio({
   const ult = pts[pts.length - 1];
   const dif = fin - ini;
   const tono = Math.abs(dif) < 1 ? "igual" : dif > 0 ? "sube" : "baja";
-  const pct = Math.abs(ini) >= 1 && Math.abs(dif / ini) < 9.995 ? dif / Math.abs(ini) * 100 : null;
-  const txt = tono === "igual" ? "sin cambios" : (dif > 0 ? "▲ " : "▼ ") + (pct !== null ? Math.abs(pct).toFixed(1).replace(".", ",") + " %" : (dif > 0 ? "+" : "−") + fmtCorto(Math.abs(dif)));
   return /*#__PURE__*/React.createElement("div", {
     className: "ea-patCurva tt-" + tono
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "ea-patTag ea-mono"
-  }, /*#__PURE__*/React.createElement("em", null, "desde ", desde), /*#__PURE__*/React.createElement("span", null, txt)), /*#__PURE__*/React.createElement("svg", {
+  }, /*#__PURE__*/React.createElement("svg", {
     viewBox: "0 0 " + AN + " " + AL,
     "aria-hidden": "true",
     focusable: "false"
@@ -69582,9 +69586,18 @@ function Motor() {
     controles: controlesTT
   }), /*#__PURE__*/React.createElement("div", {
     className: "ea-placa"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ea-placaCab"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "ea-nombre ea-dis"
   }, s.nombre ? s.nombre : cargoDe(s)), /*#__PURE__*/React.createElement("div", {
+    className: "ea-placaFecha ea-dis"
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(Bandera, {
+    id: nacion.id,
+    alto: 11
+  }), nacion.n), /*#__PURE__*/React.createElement("span", {
+    className: "ea-placaAno"
+  }, ano, " \xB7 ", edad(s.turno, s.edadIni), " a\xF1os"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "ea-sub ea-dis ea-quien"
   }, s.nombre && /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(Icono, {
     k: "escalera",
@@ -69595,10 +69608,7 @@ function Motor() {
   }), s.patron || estudio.n, culturaDe(s) && /*#__PURE__*/React.createElement("em", {
     className: "ea-cultura",
     title: culturaDe(s).d
-  }, culturaDe(s).n)), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(Bandera, {
-    id: nacion.id,
-    alto: 11
-  }), nacion.n)), (() => {
+  }, culturaDe(s).n))), (() => {
     const lv = clamp(numero(s.legado, 0), 0, 100);
     const nv = nivelLegado(lv),
       sg = siguienteNivelLegado(lv);
@@ -69621,9 +69631,7 @@ function Motor() {
     }, "\u2192 ", sg.n, " ", sg.min));
   })()), /*#__PURE__*/React.createElement("div", {
     className: "ea-reloj"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "ea-dis"
-  }, ano, " \xB7 ", edad(s.turno, s.edadIni), " a\xF1os"), /*#__PURE__*/React.createElement(PanelPatrimonio, {
+  }, /*#__PURE__*/React.createElement(PanelPatrimonio, {
     s: s,
     patrimonio: patrimonio,
     late: late,

@@ -1349,6 +1349,10 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
 .ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
 .ea-root.ea-tt .ea-pat{width:184px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-placaCab{flex-basis:100%;display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-bottom:-6px}
+.ea-root.ea-tt .ea-placaFecha{display:flex;align-items:center;gap:12px;font:600 12px var(--f-num);color:var(--x1);letter-spacing:.02em;white-space:nowrap}
+.ea-root.ea-tt .ea-placaFecha span{display:inline-flex;align-items:center;gap:5px}
+.ea-root.ea-tt .ea-placaAno{color:var(--ambT);text-transform:uppercase;letter-spacing:.08em}
 .ea-root.ea-tt .ea-pat .ea-plata{font-size:26px;line-height:1.15}
 .ea-root.ea-tt .ea-patCurva{position:relative;margin:3px 0 0}
 .ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
@@ -1831,6 +1835,10 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
 .ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
 .ea-root.ea-tt .ea-pat{width:184px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-placaCab{flex-basis:100%;display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-bottom:-6px}
+.ea-root.ea-tt .ea-placaFecha{display:flex;align-items:center;gap:12px;font:600 12px var(--f-num);color:var(--x1);letter-spacing:.02em;white-space:nowrap}
+.ea-root.ea-tt .ea-placaFecha span{display:inline-flex;align-items:center;gap:5px}
+.ea-root.ea-tt .ea-placaAno{color:var(--ambT);text-transform:uppercase;letter-spacing:.08em}
 .ea-root.ea-tt .ea-pat .ea-plata{font-size:26px;line-height:1.15}
 .ea-root.ea-tt .ea-patCurva{position:relative;margin:3px 0 0}
 .ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
@@ -56781,12 +56789,8 @@ function CurvaPatrimonio({ serie, desde }) {
   const ult = pts[pts.length - 1];
   const dif = fin - ini;
   const tono = Math.abs(dif) < 1 ? "igual" : dif > 0 ? "sube" : "baja";
-  const pct = Math.abs(ini) >= 1 && Math.abs(dif / ini) < 9.995 ? (dif / Math.abs(ini)) * 100 : null;
-  const txt = tono === "igual" ? "sin cambios"
-    : (dif > 0 ? "▲ " : "▼ ") + (pct !== null ? Math.abs(pct).toFixed(1).replace(".", ",") + " %" : (dif > 0 ? "+" : "−") + fmtCorto(Math.abs(dif)));
   return (
     <div className={"ea-patCurva tt-" + tono}>
-      <div className="ea-patTag ea-mono"><em>desde {desde}</em><span>{txt}</span></div>
       <svg viewBox={"0 0 " + AN + " " + AL} aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="eaPatDeg" x1="0" y1="0" x2="0" y2="1">
@@ -60581,8 +60585,16 @@ function Motor() {
         <div className="ea-wrap">
           <CintaBolsa st={s} patrimonio={patrimonio} sueldo={salarioAnual(s)} edadN={edad(s.turno, s.edadIni)} ano={ano} controles={controlesTT} />
           <div className="ea-placa">
-            <div>
+            {/* Arriba a lo ancho (César, 1-dic-2026): el nombre y, a la
+                derecha, de dónde eres, el año y tu edad. */}
+            <div className="ea-placaCab">
               <div className="ea-nombre ea-dis">{s.nombre ? s.nombre : cargoDe(s)}</div>
+              <div className="ea-placaFecha ea-dis">
+                <span><Bandera id={nacion.id} alto={11} />{nacion.n}</span>
+                <span className="ea-placaAno">{ano} · {edad(s.turno, s.edadIni)} años</span>
+              </div>
+            </div>
+            <div>
               {/* Antes solo se veía la formación y la bandera. Dónde trabajas
                   era invisible, y es lo primero que define tu año. */}
               {/* Era una linea de texto con puntos: «Analista · Mercantil
@@ -60593,7 +60605,6 @@ function Motor() {
                 {s.nombre && <span><Icono k="escalera" tam={12} />{cargoDe(s)}</span>}
                 <span><Icono k="edificio" tam={12} />{s.patron || estudio.n}
                   {culturaDe(s) && <em className="ea-cultura" title={culturaDe(s).d}>{culturaDe(s).n}</em>}</span>
-                <span><Bandera id={nacion.id} alto={11} />{nacion.n}</span>
                 {/* El camino que elegiste no se anuncia en la placa: se
                     descubre entero al final, en «Tu camino». */}
               </div>
@@ -60616,7 +60627,6 @@ function Motor() {
               {/* Sin «año X de Y»: saber cuándo se acaba la partida le quita
                   peso a cada decisión, porque el jugador empieza a contar
                   turnos en vez de vivir el año que tiene delante. */}
-              <div className="ea-dis">{ano} · {edad(s.turno, s.edadIni)} años</div>
               {/* La cifra sin rotulo no se entendia: ponia «USD 6.375» y ya.
                   Ahora dice que es, y el reparto entre lo que tienes a mano
                   y lo que esta invertido se ve en una barra en vez de
