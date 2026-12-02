@@ -1353,6 +1353,21 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-placaFecha{display:flex;align-items:center;gap:12px;font:600 12px var(--f-num);color:var(--x1);letter-spacing:.02em;white-space:nowrap}
 .ea-root.ea-tt .ea-placaFecha span{display:inline-flex;align-items:center;gap:5px}
 .ea-root.ea-tt .ea-placaAno{color:var(--ambT);text-transform:uppercase;letter-spacing:.08em}
+.ea-root.ea-tt .ea-placaTop{flex-basis:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"izq der" "graf graf";align-items:start;gap:10px 16px}
+.ea-root.ea-tt .ea-placaIzq{grid-area:izq;min-width:0}
+.ea-root.ea-tt .ea-placaIzq .ea-quien{margin-top:8px}
+.ea-root.ea-tt .ea-placaIzq .ea-cultura{white-space:nowrap}
+.ea-root.ea-tt .ea-placaDer{grid-area:der;display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-top:6px}
+.ea-root.ea-tt .ea-placaDer .ea-placaFecha{flex-wrap:wrap;justify-content:flex-end;gap:6px 12px}
+.ea-root.ea-tt .ea-placaDer .ea-reloj{margin:0}
+.ea-root.ea-tt .ea-placaDer .ea-reloj{margin-top:14px}
+.ea-root.ea-tt .ea-placaDer .ea-pat{width:auto;min-width:200px}
+.ea-root.ea-tt .ea-placaDer .ea-patK{font-size:13px;letter-spacing:.12em;font-weight:600;color:var(--x1)}
+.ea-root.ea-tt .ea-placaDer .ea-pat .ea-plata{font-size:36px;line-height:1.15;margin-top:2px}
+.ea-root.ea-tt .ea-placaDer .ea-patSueldo{font-size:14px;color:var(--x1);margin-top:6px}
+.ea-root.ea-tt .ea-placaDer .ea-patLey{font-size:13px}
+.ea-root.ea-tt .ea-placaGraf{grid-area:graf;margin:0;justify-self:center;width:100%;max-width:420px}
+.ea-root.ea-tt .ea-patGrande .ea-patCurva{margin:0}
 .ea-root.ea-tt .ea-pat .ea-plata{font-size:26px;line-height:1.15}
 .ea-root.ea-tt .ea-patCurva{position:relative;margin:3px 0 0}
 .ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
@@ -1736,6 +1751,7 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #F08C00,0 3px 10px rgba(16,24,40,.08)}
 /* cuatro en línea: las tuyas en naranja y las del rival en negro (César, 1-dic-2026) */
 .ea-root.ea-tt .ea-hueco{background:var(--k3);border:1px solid var(--kl2)}
+.ea-root.ea-tt .ea-negTope{margin-top:6px;font:500 12px/1.45 var(--f-num);color:var(--ambT)}
 .ea-root.ea-tt .ea-hueco.mia{background:var(--amb);border-color:#C77400}
 .ea-root.ea-tt .ea-hueco.suya{background:#0B1220;border-color:#0B1220}
 .ea-root.ea-tt .ea-hueco.gana{box-shadow:0 0 0 3px var(--sube) inset}
@@ -1878,6 +1894,21 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-placaFecha{display:flex;align-items:center;gap:12px;font:600 12px var(--f-num);color:var(--x1);letter-spacing:.02em;white-space:nowrap}
 .ea-root.ea-tt .ea-placaFecha span{display:inline-flex;align-items:center;gap:5px}
 .ea-root.ea-tt .ea-placaAno{color:var(--ambT);text-transform:uppercase;letter-spacing:.08em}
+.ea-root.ea-tt .ea-placaTop{flex-basis:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"izq der" "graf graf";align-items:start;gap:10px 16px}
+.ea-root.ea-tt .ea-placaIzq{grid-area:izq;min-width:0}
+.ea-root.ea-tt .ea-placaIzq .ea-quien{margin-top:8px}
+.ea-root.ea-tt .ea-placaIzq .ea-cultura{white-space:nowrap}
+.ea-root.ea-tt .ea-placaDer{grid-area:der;display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-top:6px}
+.ea-root.ea-tt .ea-placaDer .ea-placaFecha{flex-wrap:wrap;justify-content:flex-end;gap:6px 12px}
+.ea-root.ea-tt .ea-placaDer .ea-reloj{margin:0}
+.ea-root.ea-tt .ea-placaDer .ea-reloj{margin-top:14px}
+.ea-root.ea-tt .ea-placaDer .ea-pat{width:auto;min-width:200px}
+.ea-root.ea-tt .ea-placaDer .ea-patK{font-size:13px;letter-spacing:.12em;font-weight:600;color:var(--x1)}
+.ea-root.ea-tt .ea-placaDer .ea-pat .ea-plata{font-size:36px;line-height:1.15;margin-top:2px}
+.ea-root.ea-tt .ea-placaDer .ea-patSueldo{font-size:14px;color:var(--x1);margin-top:6px}
+.ea-root.ea-tt .ea-placaDer .ea-patLey{font-size:13px}
+.ea-root.ea-tt .ea-placaGraf{grid-area:graf;margin:0;justify-self:center;width:100%;max-width:420px}
+.ea-root.ea-tt .ea-patGrande .ea-patCurva{margin:0}
 .ea-root.ea-tt .ea-pat .ea-plata{font-size:26px;line-height:1.15}
 .ea-root.ea-tt .ea-patCurva{position:relative;margin:3px 0 0}
 .ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
@@ -2261,6 +2292,7 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #FF9F1C,0 3px 10px rgba(0,0,0,.4)}
 /* cuatro en línea: las tuyas en naranja y las del rival en negro, con borde claro para verlas en el fondo oscuro */
 .ea-root.ea-tt .ea-hueco{background:var(--k3);border:1px solid var(--kl2)}
+.ea-root.ea-tt .ea-negTope{margin-top:6px;font:500 12px/1.45 var(--f-num);color:var(--ambT)}
 .ea-root.ea-tt .ea-hueco.mia{background:var(--amb);border-color:var(--amb)}
 .ea-root.ea-tt .ea-hueco.suya{background:#000000;border:2px solid #7F8D9C}
 .ea-root.ea-tt .ea-hueco.gana{box-shadow:0 0 0 3px var(--sube) inset}
@@ -50235,7 +50267,10 @@ const CONTRATOS = [
   { anos: 4, n: "Cuatro años", mult: 1.09, d: "El punto medio: algo más de sueldo por algo menos de libertad." },
   { anos: 6, n: "Seis años", mult: 1.20, d: "Largo. Pagan mejor porque no te vayas, y no te vas." },
 ];
-const TOPE_MULT = 2.2;
+/* Era 2,2: a mitad de carrera el sueldo dejaba de subir aunque negociaras,
+   y el juego perdía lógica (César, 1-dic-2026). Ahora 10 veces el sueldo
+   base del cargo: negociar siempre puede subirte el sueldo. */
+const TOPE_MULT = 10;
 
 /* El sueldo anual con un multiplicador nuevo: la misma cuenta que
    salarioAnual en el motor, para poder decirlo antes de firmar. */
@@ -53426,7 +53461,15 @@ function DestelloOficina({ look, sub, titulo, onFin }) {
 /* la hoja del contrato: aquí se negocia y se firma */
 function HojaContrato({ ayuda, ctx, look, onFin }) {
   const [c, setC] = useState(() => casoNegociacion(ayuda, Math.random, true));
-  const [pide, setPide] = useState(NEG_ABRE + 12);
+  /* El sueldo tiene techo: TOPE_MULT veces el sueldo base de tu cargo.
+     Antes el «+» seguía subiendo el porcentaje aunque el total ya no se
+     movía (César, 1-dic-2026). Ahora se detiene en el tope y lo dice. */
+  const maxPct = (() => {
+    const a = numero(ctx && ctx.actual, 0), t = numero(ctx && ctx.techo, Infinity);
+    if (!(a > 0) || !isFinite(t)) return NEG_MAX;
+    return clamp(Math.floor((t / a - 1) * 100), 0, NEG_MAX);
+  })();
+  const [pide, setPide] = useState(() => Math.min(NEG_ABRE + 12, maxPct));
   const [anos, setAnos] = useState(3);
   const [firmado, setFirmado] = useState(false);
   const usd = (pct) => "USD " + fmt(sueldoNeg(ctx, pct));
@@ -53471,7 +53514,7 @@ function HojaContrato({ ayuda, ctx, look, onFin }) {
           <div className="ea-termCtl">
             <button className="ea-negPaso" aria-label="Pedir menos" onClick={() => setPide((p) => clamp(p - 2, 0, NEG_MAX))} disabled={pide <= 0}>−</button>
             <div className="ea-monto">{usd(pide)}<small>{pctTxt(pide)}</small></div>
-            <button className="ea-negPaso" aria-label="Pedir más" onClick={() => setPide((p) => clamp(p + 2, 0, NEG_MAX))} disabled={pide >= NEG_MAX}>+</button>
+            <button className="ea-negPaso" aria-label="Pedir más" onClick={() => setPide((p) => clamp(p + 2, 0, maxPct))} disabled={pide >= maxPct}>+</button>
           </div>
         ) : (
           <div className="ea-monto">{c.fin === "levanta" ? "USD " + fmt(ctx.actual) : usd(c.fin === "acuerdo" ? c.cierre : c.oferta)}
@@ -53482,6 +53525,13 @@ function HojaContrato({ ayuda, ctx, look, onFin }) {
           {tachadas.map((o) => <s key={o}>{pctTxt(o)} </s>)}
           <span className="ea-escrito">{pctTxt(enMesa)} = {usd(enMesa)}</span>
         </div>
+        {!c.fin && maxPct < NEG_MAX && (
+          <div className="ea-negTope">
+            {maxPct <= 0
+              ? "Ya cobras el máximo de tu cargo: aunque pidas más, el sueldo no sube. Para ganar más, asciende."
+              : "Tope de tu cargo: " + usd(maxPct) + " (" + pctTxt(maxPct) + "). Más arriba el sueldo ya no sube."}
+          </div>
+        )}
       </div>
       <div className="ea-term">
         <div className="ea-termK">Años de contrato</div>
@@ -56875,7 +56925,9 @@ function IcoLinea({ e, tam, className }) {
    Ahora cada cosa dice lo que es: cuánto subió o bajó en el año, la curva
    con su año de inicio y «hoy», dónde está el dinero en filas con monto y
    porcentaje, y el sueldo con su nombre. */
-function PanelPatrimonio({ s, patrimonio, late, verReparto, sueldo }) {
+/* parte: "cifra" (rótulo, cifra, reparto y sueldo, a la derecha de la placa)
+   o "curva" (solo la gráfica, abajo en el medio). César, 2-dic-2026. */
+function PanelPatrimonio({ s, patrimonio, late, verReparto, sueldo, parte }) {
   const histo = (Array.isArray(s.histo) ? s.histo : []).map((x) => numero(x, 0));
   const ano = 2026 + numero(s.turno, 0);
   const serie = histo.concat(patrimonio).slice(-24);
@@ -56883,13 +56935,14 @@ function PanelPatrimonio({ s, patrimonio, late, verReparto, sueldo }) {
   const cash = Math.max(0, numero(s.cash, 0)), cart = Math.max(0, numero(s.cartera, 0));
   const liq = cash + cart;
   const pEf = liq > 0 ? (cash / liq) * 100 : 100;
+  if (parte === "curva") return <div className="ea-patGrande"><CurvaPatrimonio serie={serie} desde={anoIni} ancho={420} alto={44} /></div>;
   return (
     <div className="ea-pat">
       <div className="ea-patK ea-dis">Tu patrimonio</div>
       <div className={"ea-plata ea-mono" + (patrimonio < 0 ? " neg" : "") + (late ? " late" : "")}>
         <Destello v={Math.round(patrimonio)}>USD <Cifra v={patrimonio} /></Destello>
       </div>
-      <CurvaPatrimonio serie={serie} desde={anoIni} />
+      {parte !== "cifra" && <CurvaPatrimonio serie={serie} desde={anoIni} />}
       {verReparto && (
         <div className="ea-patRep">
           <div className="ea-patBarra" aria-hidden="true">
@@ -56914,9 +56967,9 @@ function PanelPatrimonio({ s, patrimonio, late, verReparto, sueldo }) {
    punteada en el valor de partida, punto vivo al final y, dentro del
    mismo dibujo, cuánto cambió desde el primer año. La línea se vuelve a
    trazar cada vez que cambia la cifra. Mismo tamaño que la curva de antes. */
-function CurvaPatrimonio({ serie, desde }) {
+function CurvaPatrimonio({ serie, desde, ancho, alto }) {
   if (!serie || serie.length < 2) return null;
-  const AN = 184, AL = 22, PAD = 3;
+  const AN = ancho || 184, AL = alto || 22, PAD = 3;
   const ini = serie[0], fin = serie[serie.length - 1];
   const mn = Math.min.apply(null, serie), mx = Math.max.apply(null, serie);
   const rg = mx - mn;
@@ -60739,53 +60792,52 @@ function Motor() {
         <div className="ea-wrap">
           <CintaBolsa st={s} patrimonio={patrimonio} sueldo={salarioAnual(s)} edadN={edad(s.turno, s.edadIni)} ano={ano} controles={controlesTT} />
           <div className="ea-placa">
-            {/* Arriba a lo ancho (César, 1-dic-2026): el nombre y, a la
-                derecha, de dónde eres, el año y tu edad. */}
-            <div className="ea-placaCab">
-              <div className="ea-nombre ea-dis">{s.nombre ? s.nombre : cargoDe(s)}</div>
-              <div className="ea-placaFecha ea-dis">
-                <span><Bandera id={nacion.id} alto={11} />{nacion.n}</span>
-                <span className="ea-placaAno">{ano} · {edad(s.turno, s.edadIni)} años</span>
+            {/* Cabecera (César, 2-dic-2026): a la izquierda el nombre con el
+                cargo, la empresa y el legado justo debajo; a la derecha de
+                dónde eres, el año, tu edad, el patrimonio y el sueldo; abajo,
+                en el medio, la gráfica del patrimonio. */}
+            <div className="ea-placaTop">
+              <div className="ea-placaIzq">
+                <div className="ea-nombre ea-dis">{s.nombre ? s.nombre : cargoDe(s)}</div>
+                {/* Antes solo se veía la formación y la bandera. Dónde trabajas
+                    era invisible, y es lo primero que define tu año. */}
+                {/* Era una linea de texto con puntos: «Analista · Mercantil
+                    Praga · Venezuela». Ahora cada cosa lleva su icono, asi
+                    que se distingue de un vistazo donde trabajas de donde
+                    vives sin tener que leerlo. */}
+                <div className="ea-sub ea-dis ea-quien">
+                  {s.nombre && <span><Icono k="escalera" tam={12} />{cargoDe(s)}</span>}
+                  <span><Icono k="edificio" tam={12} />{s.patron || estudio.n}
+                    {culturaDe(s) && <em className="ea-cultura" title={culturaDe(s).d}>{culturaDe(s).n}</em>}</span>
+                  {/* El camino que elegiste no se anuncia en la placa: se
+                      descubre entero al final, en «Tu camino». */}
+                </div>
+                {/* Tu legado, como la idolatría de El Ídolo: el nivel, el
+                    número y cuánto falta para el que sigue. */}
+                {(() => {
+                  const lv = clamp(numero(s.legado, 0), 0, 100);
+                  const nv = nivelLegado(lv), sg = siguienteNivelLegado(lv);
+                  return (
+                    <div className="ea-legado" title="Tu legado: lo que dejas en tu oficio. Sube quedándote, ascendiendo y ganando reconocimientos; baja si te vas o te despiden.">
+                      <span className="ea-legadoN ea-dis">{nv.n}</span>
+                      <span className="ea-mono">{Math.floor(lv)}/100</span>
+                      <span className="ea-legadoBar" aria-hidden="true"><i style={{ width: lv + "%" }} /></span>
+                      {sg && <span className="ea-legadoSig ea-dis">→ {sg.n} {sg.min}</span>}
+                    </div>
+                  );
+                })()}
               </div>
-            </div>
-            <div>
-              {/* Antes solo se veía la formación y la bandera. Dónde trabajas
-                  era invisible, y es lo primero que define tu año. */}
-              {/* Era una linea de texto con puntos: «Analista · Mercantil
-                  Praga · Venezuela». Ahora cada cosa lleva su icono, asi
-                  que se distingue de un vistazo donde trabajas de donde
-                  vives sin tener que leerlo. */}
-              <div className="ea-sub ea-dis ea-quien">
-                {s.nombre && <span><Icono k="escalera" tam={12} />{cargoDe(s)}</span>}
-                <span><Icono k="edificio" tam={12} />{s.patron || estudio.n}
-                  {culturaDe(s) && <em className="ea-cultura" title={culturaDe(s).d}>{culturaDe(s).n}</em>}</span>
-                {/* El camino que elegiste no se anuncia en la placa: se
-                    descubre entero al final, en «Tu camino». */}
+              <div className="ea-placaDer">
+                <div className="ea-placaFecha ea-dis">
+                  <span><Bandera id={nacion.id} alto={11} />{nacion.n}</span>
+                  <span className="ea-placaAno">{ano} · {edad(s.turno, s.edadIni)} años</span>
+                </div>
+                {/* La cifra sin rotulo no se entendia: ponia «USD 6.375» y ya.
+                    Ahora dice que es, con el sueldo debajo. */}
+                <div className="ea-reloj"><PanelPatrimonio s={s} patrimonio={patrimonio} late={late} verReparto={abierto(s, "cartera")} sueldo={salarioAnual(s)} parte="cifra" /></div>
               </div>
-              {/* Tu legado, como la idolatría de El Ídolo: el nivel, el
-                  número y cuánto falta para el que sigue. */}
-              {(() => {
-                const lv = clamp(numero(s.legado, 0), 0, 100);
-                const nv = nivelLegado(lv), sg = siguienteNivelLegado(lv);
-                return (
-                  <div className="ea-legado" title="Tu legado: lo que dejas en tu oficio. Sube quedándote, ascendiendo y ganando reconocimientos; baja si te vas o te despiden.">
-                    <span className="ea-legadoN ea-dis">{nv.n}</span>
-                    <span className="ea-mono">{Math.floor(lv)}/100</span>
-                    <span className="ea-legadoBar" aria-hidden="true"><i style={{ width: lv + "%" }} /></span>
-                    {sg && <span className="ea-legadoSig ea-dis">→ {sg.n} {sg.min}</span>}
-                  </div>
-                );
-              })()}
-            </div>
-            <div className="ea-reloj">
-              {/* Sin «año X de Y»: saber cuándo se acaba la partida le quita
-                  peso a cada decisión, porque el jugador empieza a contar
-                  turnos en vez de vivir el año que tiene delante. */}
-              {/* La cifra sin rotulo no se entendia: ponia «USD 6.375» y ya.
-                  Ahora dice que es, y el reparto entre lo que tienes a mano
-                  y lo que esta invertido se ve en una barra en vez de
-                  leerse en una linea de texto apretada. */}
-              <PanelPatrimonio s={s} patrimonio={patrimonio} late={late} verReparto={abierto(s, "cartera")} sueldo={salarioAnual(s)} />
+              {/* la gráfica del patrimonio, abajo en el medio */}
+              <div className="ea-reloj ea-placaGraf"><PanelPatrimonio s={s} patrimonio={patrimonio} late={late} verReparto={abierto(s, "cartera")} sueldo={salarioAnual(s)} parte="curva" /></div>
             </div>
 
             {/* ---- la fila de stats, a lo ancho de la placa ----

@@ -2092,6 +2092,21 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-placaFecha{display:flex;align-items:center;gap:12px;font:600 12px var(--f-num);color:var(--x1);letter-spacing:.02em;white-space:nowrap}
 .ea-root.ea-tt .ea-placaFecha span{display:inline-flex;align-items:center;gap:5px}
 .ea-root.ea-tt .ea-placaAno{color:var(--ambT);text-transform:uppercase;letter-spacing:.08em}
+.ea-root.ea-tt .ea-placaTop{flex-basis:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"izq der" "graf graf";align-items:start;gap:10px 16px}
+.ea-root.ea-tt .ea-placaIzq{grid-area:izq;min-width:0}
+.ea-root.ea-tt .ea-placaIzq .ea-quien{margin-top:8px}
+.ea-root.ea-tt .ea-placaIzq .ea-cultura{white-space:nowrap}
+.ea-root.ea-tt .ea-placaDer{grid-area:der;display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-top:6px}
+.ea-root.ea-tt .ea-placaDer .ea-placaFecha{flex-wrap:wrap;justify-content:flex-end;gap:6px 12px}
+.ea-root.ea-tt .ea-placaDer .ea-reloj{margin:0}
+.ea-root.ea-tt .ea-placaDer .ea-reloj{margin-top:14px}
+.ea-root.ea-tt .ea-placaDer .ea-pat{width:auto;min-width:200px}
+.ea-root.ea-tt .ea-placaDer .ea-patK{font-size:13px;letter-spacing:.12em;font-weight:600;color:var(--x1)}
+.ea-root.ea-tt .ea-placaDer .ea-pat .ea-plata{font-size:36px;line-height:1.15;margin-top:2px}
+.ea-root.ea-tt .ea-placaDer .ea-patSueldo{font-size:14px;color:var(--x1);margin-top:6px}
+.ea-root.ea-tt .ea-placaDer .ea-patLey{font-size:13px}
+.ea-root.ea-tt .ea-placaGraf{grid-area:graf;margin:0;justify-self:center;width:100%;max-width:420px}
+.ea-root.ea-tt .ea-patGrande .ea-patCurva{margin:0}
 .ea-root.ea-tt .ea-pat .ea-plata{font-size:26px;line-height:1.15}
 .ea-root.ea-tt .ea-patCurva{position:relative;margin:3px 0 0}
 .ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
@@ -2475,6 +2490,7 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #F08C00,0 3px 10px rgba(16,24,40,.08)}
 /* cuatro en línea: las tuyas en naranja y las del rival en negro (César, 1-dic-2026) */
 .ea-root.ea-tt .ea-hueco{background:var(--k3);border:1px solid var(--kl2)}
+.ea-root.ea-tt .ea-negTope{margin-top:6px;font:500 12px/1.45 var(--f-num);color:var(--ambT)}
 .ea-root.ea-tt .ea-hueco.mia{background:var(--amb);border-color:#C77400}
 .ea-root.ea-tt .ea-hueco.suya{background:#0B1220;border-color:#0B1220}
 .ea-root.ea-tt .ea-hueco.gana{box-shadow:0 0 0 3px var(--sube) inset}
@@ -2617,6 +2633,21 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-placaFecha{display:flex;align-items:center;gap:12px;font:600 12px var(--f-num);color:var(--x1);letter-spacing:.02em;white-space:nowrap}
 .ea-root.ea-tt .ea-placaFecha span{display:inline-flex;align-items:center;gap:5px}
 .ea-root.ea-tt .ea-placaAno{color:var(--ambT);text-transform:uppercase;letter-spacing:.08em}
+.ea-root.ea-tt .ea-placaTop{flex-basis:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"izq der" "graf graf";align-items:start;gap:10px 16px}
+.ea-root.ea-tt .ea-placaIzq{grid-area:izq;min-width:0}
+.ea-root.ea-tt .ea-placaIzq .ea-quien{margin-top:8px}
+.ea-root.ea-tt .ea-placaIzq .ea-cultura{white-space:nowrap}
+.ea-root.ea-tt .ea-placaDer{grid-area:der;display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-top:6px}
+.ea-root.ea-tt .ea-placaDer .ea-placaFecha{flex-wrap:wrap;justify-content:flex-end;gap:6px 12px}
+.ea-root.ea-tt .ea-placaDer .ea-reloj{margin:0}
+.ea-root.ea-tt .ea-placaDer .ea-reloj{margin-top:14px}
+.ea-root.ea-tt .ea-placaDer .ea-pat{width:auto;min-width:200px}
+.ea-root.ea-tt .ea-placaDer .ea-patK{font-size:13px;letter-spacing:.12em;font-weight:600;color:var(--x1)}
+.ea-root.ea-tt .ea-placaDer .ea-pat .ea-plata{font-size:36px;line-height:1.15;margin-top:2px}
+.ea-root.ea-tt .ea-placaDer .ea-patSueldo{font-size:14px;color:var(--x1);margin-top:6px}
+.ea-root.ea-tt .ea-placaDer .ea-patLey{font-size:13px}
+.ea-root.ea-tt .ea-placaGraf{grid-area:graf;margin:0;justify-self:center;width:100%;max-width:420px}
+.ea-root.ea-tt .ea-patGrande .ea-patCurva{margin:0}
 .ea-root.ea-tt .ea-pat .ea-plata{font-size:26px;line-height:1.15}
 .ea-root.ea-tt .ea-patCurva{position:relative;margin:3px 0 0}
 .ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
@@ -3000,6 +3031,7 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #FF9F1C,0 3px 10px rgba(0,0,0,.4)}
 /* cuatro en línea: las tuyas en naranja y las del rival en negro, con borde claro para verlas en el fondo oscuro */
 .ea-root.ea-tt .ea-hueco{background:var(--k3);border:1px solid var(--kl2)}
+.ea-root.ea-tt .ea-negTope{margin-top:6px;font:500 12px/1.45 var(--f-num);color:var(--ambT)}
 .ea-root.ea-tt .ea-hueco.mia{background:var(--amb);border-color:var(--amb)}
 .ea-root.ea-tt .ea-hueco.suya{background:#000000;border:2px solid #7F8D9C}
 .ea-root.ea-tt .ea-hueco.gana{box-shadow:0 0 0 3px var(--sube) inset}
@@ -52738,7 +52770,10 @@ const CONTRATOS = [{
   mult: 1.20,
   d: "Largo. Pagan mejor porque no te vayas, y no te vas."
 }];
-const TOPE_MULT = 2.2;
+/* Era 2,2: a mitad de carrera el sueldo dejaba de subir aunque negociaras,
+   y el juego perdía lógica (César, 1-dic-2026). Ahora 10 veces el sueldo
+   base del cargo: negociar siempre puede subirte el sueldo. */
+const TOPE_MULT = 10;
 
 /* El sueldo anual con un multiplicador nuevo: la misma cuenta que
    salarioAnual en el motor, para poder decirlo antes de firmar. */
@@ -57763,7 +57798,16 @@ function HojaContrato({
   onFin
 }) {
   const [c, setC] = useState(() => casoNegociacion(ayuda, Math.random, true));
-  const [pide, setPide] = useState(NEG_ABRE + 12);
+  /* El sueldo tiene techo: TOPE_MULT veces el sueldo base de tu cargo.
+     Antes el «+» seguía subiendo el porcentaje aunque el total ya no se
+     movía (César, 1-dic-2026). Ahora se detiene en el tope y lo dice. */
+  const maxPct = (() => {
+    const a = numero(ctx && ctx.actual, 0),
+      t = numero(ctx && ctx.techo, Infinity);
+    if (!(a > 0) || !isFinite(t)) return NEG_MAX;
+    return clamp(Math.floor((t / a - 1) * 100), 0, NEG_MAX);
+  })();
+  const [pide, setPide] = useState(() => Math.min(NEG_ABRE + 12, maxPct));
   const [anos, setAnos] = useState(3);
   const [firmado, setFirmado] = useState(false);
   const usd = pct => "USD " + fmt(sueldoNeg(ctx, pct));
@@ -57830,8 +57874,8 @@ function HojaContrato({
   }, usd(pide), /*#__PURE__*/React.createElement("small", null, pctTxt(pide))), /*#__PURE__*/React.createElement("button", {
     className: "ea-negPaso",
     "aria-label": "Pedir m\xE1s",
-    onClick: () => setPide(p => clamp(p + 2, 0, NEG_MAX)),
-    disabled: pide >= NEG_MAX
+    onClick: () => setPide(p => clamp(p + 2, 0, maxPct)),
+    disabled: pide >= maxPct
   }, "+")) : /*#__PURE__*/React.createElement("div", {
     className: "ea-monto"
   }, c.fin === "levanta" ? "USD " + fmt(ctx.actual) : usd(c.fin === "acuerdo" ? c.cierre : c.oferta), /*#__PURE__*/React.createElement("small", null, c.fin === "levanta" ? "sin aumento" : c.fin === "acuerdo" ? pctTxt(c.cierre) : pctTxt(c.oferta) + " · su última")), /*#__PURE__*/React.createElement("div", {
@@ -57840,7 +57884,9 @@ function HojaContrato({
     key: o
   }, pctTxt(o), " ")), /*#__PURE__*/React.createElement("span", {
     className: "ea-escrito"
-  }, pctTxt(enMesa), " = ", usd(enMesa)))), /*#__PURE__*/React.createElement("div", {
+  }, pctTxt(enMesa), " = ", usd(enMesa))), !c.fin && maxPct < NEG_MAX && /*#__PURE__*/React.createElement("div", {
+    className: "ea-negTope"
+  }, maxPct <= 0 ? "Ya cobras el máximo de tu cargo: aunque pidas más, el sueldo no sube. Para ganar más, asciende." : "Tope de tu cargo: " + usd(maxPct) + " (" + pctTxt(maxPct) + "). Más arriba el sueldo ya no sube.")), /*#__PURE__*/React.createElement("div", {
     className: "ea-term"
   }, /*#__PURE__*/React.createElement("div", {
     className: "ea-termK"
@@ -64255,12 +64301,15 @@ function IcoLinea({
    Ahora cada cosa dice lo que es: cuánto subió o bajó en el año, la curva
    con su año de inicio y «hoy», dónde está el dinero en filas con monto y
    porcentaje, y el sueldo con su nombre. */
+/* parte: "cifra" (rótulo, cifra, reparto y sueldo, a la derecha de la placa)
+   o "curva" (solo la gráfica, abajo en el medio). César, 2-dic-2026. */
 function PanelPatrimonio({
   s,
   patrimonio,
   late,
   verReparto,
-  sueldo
+  sueldo,
+  parte
 }) {
   const histo = (Array.isArray(s.histo) ? s.histo : []).map(x => numero(x, 0));
   const ano = 2026 + numero(s.turno, 0);
@@ -64270,6 +64319,14 @@ function PanelPatrimonio({
     cart = Math.max(0, numero(s.cartera, 0));
   const liq = cash + cart;
   const pEf = liq > 0 ? cash / liq * 100 : 100;
+  if (parte === "curva") return /*#__PURE__*/React.createElement("div", {
+    className: "ea-patGrande"
+  }, /*#__PURE__*/React.createElement(CurvaPatrimonio, {
+    serie: serie,
+    desde: anoIni,
+    ancho: 420,
+    alto: 44
+  }));
   return /*#__PURE__*/React.createElement("div", {
     className: "ea-pat"
   }, /*#__PURE__*/React.createElement("div", {
@@ -64280,7 +64337,7 @@ function PanelPatrimonio({
     v: Math.round(patrimonio)
   }, "USD ", /*#__PURE__*/React.createElement(Cifra, {
     v: patrimonio
-  }))), /*#__PURE__*/React.createElement(CurvaPatrimonio, {
+  }))), parte !== "cifra" && /*#__PURE__*/React.createElement(CurvaPatrimonio, {
     serie: serie,
     desde: anoIni
   }), verReparto && /*#__PURE__*/React.createElement("div", {
@@ -64319,11 +64376,13 @@ function PanelPatrimonio({
    trazar cada vez que cambia la cifra. Mismo tamaño que la curva de antes. */
 function CurvaPatrimonio({
   serie,
-  desde
+  desde,
+  ancho,
+  alto
 }) {
   if (!serie || serie.length < 2) return null;
-  const AN = 184,
-    AL = 22,
+  const AN = ancho || 184,
+    AL = alto || 22,
     PAD = 3;
   const ini = serie[0],
     fin = serie[serie.length - 1];
@@ -69808,17 +69867,12 @@ function Motor() {
   }), /*#__PURE__*/React.createElement("div", {
     className: "ea-placa"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "ea-placaCab"
+    className: "ea-placaTop"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ea-placaIzq"
   }, /*#__PURE__*/React.createElement("div", {
     className: "ea-nombre ea-dis"
   }, s.nombre ? s.nombre : cargoDe(s)), /*#__PURE__*/React.createElement("div", {
-    className: "ea-placaFecha ea-dis"
-  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(Bandera, {
-    id: nacion.id,
-    alto: 11
-  }), nacion.n), /*#__PURE__*/React.createElement("span", {
-    className: "ea-placaAno"
-  }, ano, " \xB7 ", edad(s.turno, s.edadIni), " a\xF1os"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "ea-sub ea-dis ea-quien"
   }, s.nombre && /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(Icono, {
     k: "escalera",
@@ -69851,14 +69905,33 @@ function Motor() {
       className: "ea-legadoSig ea-dis"
     }, "\u2192 ", sg.n, " ", sg.min));
   })()), /*#__PURE__*/React.createElement("div", {
+    className: "ea-placaDer"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ea-placaFecha ea-dis"
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(Bandera, {
+    id: nacion.id,
+    alto: 11
+  }), nacion.n), /*#__PURE__*/React.createElement("span", {
+    className: "ea-placaAno"
+  }, ano, " \xB7 ", edad(s.turno, s.edadIni), " a\xF1os")), /*#__PURE__*/React.createElement("div", {
     className: "ea-reloj"
   }, /*#__PURE__*/React.createElement(PanelPatrimonio, {
     s: s,
     patrimonio: patrimonio,
     late: late,
     verReparto: abierto(s, "cartera"),
-    sueldo: salarioAnual(s)
-  })), /*#__PURE__*/React.createElement("div", {
+    sueldo: salarioAnual(s),
+    parte: "cifra"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "ea-reloj ea-placaGraf"
+  }, /*#__PURE__*/React.createElement(PanelPatrimonio, {
+    s: s,
+    patrimonio: patrimonio,
+    late: late,
+    verReparto: abierto(s, "cartera"),
+    sueldo: salarioAnual(s),
+    parte: "curva"
+  }))), /*#__PURE__*/React.createElement("div", {
     className: "ea-stats"
   }, /*#__PURE__*/React.createElement("div", {
     className: "ea-xp",
