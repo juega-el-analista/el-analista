@@ -1363,7 +1363,7 @@ const CSS_TT = `
 .ea-root.ea-tt .ea-placaDer .ea-reloj{margin-top:14px}
 .ea-root.ea-tt .ea-placaDer .ea-pat{width:auto;min-width:200px}
 .ea-root.ea-tt .ea-placaDer .ea-patK{font-size:13px;letter-spacing:.12em;font-weight:600;color:var(--x1)}
-.ea-root.ea-tt .ea-placaDer .ea-pat .ea-plata{font-size:36px;line-height:1.15;margin-top:2px}
+.ea-root.ea-tt .ea-placaDer .ea-pat .ea-plata{font-size:29px;line-height:1.15;margin-top:2px}
 .ea-root.ea-tt .ea-placaDer .ea-patSueldo{font-size:14px;color:var(--x1);margin-top:6px}
 .ea-root.ea-tt .ea-placaDer .ea-patLey{font-size:13px}
 .ea-root.ea-tt .ea-placaGraf{grid-area:graf;margin:0;justify-self:center;width:100%;max-width:420px}
@@ -1904,7 +1904,7 @@ const CSS_TT_NOCHE = `
 .ea-root.ea-tt .ea-placaDer .ea-reloj{margin-top:14px}
 .ea-root.ea-tt .ea-placaDer .ea-pat{width:auto;min-width:200px}
 .ea-root.ea-tt .ea-placaDer .ea-patK{font-size:13px;letter-spacing:.12em;font-weight:600;color:var(--x1)}
-.ea-root.ea-tt .ea-placaDer .ea-pat .ea-plata{font-size:36px;line-height:1.15;margin-top:2px}
+.ea-root.ea-tt .ea-placaDer .ea-pat .ea-plata{font-size:29px;line-height:1.15;margin-top:2px}
 .ea-root.ea-tt .ea-placaDer .ea-patSueldo{font-size:14px;color:var(--x1);margin-top:6px}
 .ea-root.ea-tt .ea-placaDer .ea-patLey{font-size:13px}
 .ea-root.ea-tt .ea-placaGraf{grid-area:graf;margin:0;justify-self:center;width:100%;max-width:420px}
