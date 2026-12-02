@@ -51405,6 +51405,215 @@ function AvatarMentor({ id, tam }) {
       <path d="M68 36 Q80 46 77 66 Q73 75 64 77 Q76 66 73 48 Q72 41 68 36 Z" fill="#0B1220" opacity=".07" />
     </g>
   );
+  /* Los 18 referentes de carrera, cada uno con su muñequito (César,
+     2-dic-2026): antes eran solo iniciales. Sin cara, como los demás: se
+     reconocen por el peinado, la ropa y el objeto que llevan. */
+  const lentes = (c, g) => <g fill="none" stroke={c} strokeWidth={g || 2}><circle cx="53" cy="56" r="6" /><circle cx="68" cy="56" r="6" /><path d="M59 56 H62" /></g>;
+  const bigote = (c) => <path d="M50 67.5 Q55 63 60 65.5 Q65 63 70 67.5 Q65 69.5 60 67.5 Q55 69.5 50 67.5 Z" fill={c} />;
+  const camisa = (c) => <path d="M52 89 L60 101 L68 89 Z" fill={c || "#F8FAFC"} />;
+  const corbata = (c) => <g>{camisa()}<path d="M58 92 L62 92 L63 108 L60 112 L57 108 Z" fill={c} /></g>;
+  const FIG = {
+    smitty: () => marco("#D7F0E0", (
+      <g>
+        {busto("#F1CFB2", "#5A3A2A", <path d="M53 89 Q60 110 67 89 Q64 97 60 95 Q56 97 53 89 Z" fill="#FFFFFF" />)}
+        <path d="M40 66 Q37 36 60 32 Q83 36 80 66 Q78 56 77 50 Q74 40 60 40 Q46 40 43 50 Q42 56 40 66 Z" fill="#ECEEF2" />
+        <g fill="#DADDE3"><circle cx="40" cy="62" r="4.6" /><circle cx="40" cy="71" r="4.6" /><circle cx="80" cy="62" r="4.6" /><circle cx="80" cy="71" r="4.6" /></g>
+        <g transform="translate(82 68)">
+          <rect width="32" height="24" rx="2" fill="#FFFFFF" />
+          <path d="M5 19 L12 13 L18 16 L27 6" fill="none" stroke="#22B573" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      </g>
+    )),
+    kaynes: () => marco("#FFE0D3", (
+      <g>
+        {busto("#EDC3A0", "#5B6472", corbata("#8A2B2B"))}
+        <path d="M41 54 Q41 36 56 34 Q72 33 78 44 Q70 40 58 42 Q48 44 44 56 Z" fill="#4A3A30" />
+        {bigote("#3A2A20")}
+        <g transform="translate(84 72)" fill="#F0A020" stroke="#B87500" strokeWidth="1.4">
+          <ellipse cx="12" cy="20" rx="12" ry="4" /><ellipse cx="12" cy="14" rx="12" ry="4" /><ellipse cx="12" cy="8" rx="12" ry="4" />
+        </g>
+      </g>
+    )),
+    prebischo: () => marco("#DCE8FA", (
+      <g>
+        {busto("#EDC3A0", "#24314A", corbata("#2F7BE5"))}
+        <path d="M41 63 Q39 50 43 44 L46 60 Z M79 63 Q81 50 77 44 L74 60 Z" fill="#9AA2AE" />
+        {lentes("#1B2433")}
+        <g transform="translate(94 80)">
+          <circle r="15" fill="#2F7BE5" />
+          <path d="M-5 -12 Q3 -11 4 -4 Q8 -1 5 4 Q2 7 0 13 Q-3 6 -3 1 Q-8 -3 -5 -12 Z" fill="#22B573" />
+          <circle r="15" fill="none" stroke="#1B2433" strokeOpacity=".25" strokeWidth="1.5" />
+        </g>
+      </g>
+    )),
+    paciolli: () => marco("#F3E6D3", (
+      <g>
+        {busto("#E2AE88", "#6B4A2E", <path d="M36 112 Q34 86 46 82 Q60 92 74 82 Q86 86 84 112 Q72 96 60 98 Q48 96 36 112 Z" fill="#553A22" />)}
+        <path d="M41 54 Q41 41 48 37 Q60 43 72 37 Q79 41 79 54 Q76 47 72 46 Q60 50 48 46 Q44 47 41 54 Z" fill="#3A2A1C" />
+        <g transform="translate(78 72) rotate(-6)">
+          <rect width="36" height="24" rx="2" fill="#FFFFFF" /><path d="M18 0 V24" stroke="#C9B79A" strokeWidth="1.5" />
+          <path d="M4 7 H15 M4 12 H15 M4 17 H12 M21 7 H32 M21 12 H32 M21 17 H29" stroke="#8C6A4A" strokeWidth="1.6" />
+        </g>
+      </g>
+    )),
+    deloitty: () => marco("#D8E6F5", (
+      <g>
+        {busto("#F1CFB2", "#1F2A3A", <g><path d="M50 88 L60 96 L70 88 L70 93 L60 100 L50 93 Z" fill="#FFFFFF" /><path d="M56 95 L64 95 L62 102 L58 102 Z" fill="#0B1220" /></g>)}
+        <path d="M41 52 Q41 34 60 33 Q79 34 79 50 Q72 40 58 41 Q47 42 41 52 Z" fill="#6B6B6B" />
+        <path d="M41 52 Q41 70 47 74 L47 62 Q45 59 45 52 Z M79 52 Q79 70 73 74 L73 62 Q75 59 75 52 Z" fill="#6B6B6B" />
+        <g transform="translate(92 76)">
+          <path d="M8 8 L18 18" stroke="#5A3A2A" strokeWidth="5" strokeLinecap="round" />
+          <circle r="11" fill="#CFE8FF" fillOpacity=".7" stroke="#1B2433" strokeWidth="3" />
+        </g>
+      </g>
+    )),
+    wedgwud: () => marco("#F9DDD2", (
+      <g>
+        {busto("#F1CFB2", "#2F5D8A", <path d="M54 89 Q60 104 66 89 Z" fill="#FFFFFF" />)}
+        <path d="M41 58 Q39 35 60 33 Q81 35 79 58 Q77 46 72 42 Q60 38 48 42 Q43 46 41 58 Z" fill="#D9DCE2" />
+        <g fill="#C9CDD4"><rect x="36.5" y="55" width="8" height="12" rx="4" /><rect x="75.5" y="55" width="8" height="12" rx="4" /></g>
+        <g transform="translate(88 64)">
+          <path d="M6 0 H18 L17 5 Q26 12 22 26 Q20 32 12 32 Q4 32 2 26 Q-2 12 7 5 Z" fill="#7FA7D6" />
+          <circle cx="12" cy="17" r="4.5" fill="#FFFFFF" /><path d="M3 24 H21" stroke="#FFFFFF" strokeWidth="1.6" />
+        </g>
+      </g>
+    )),
+    slimm: () => marco("#FFEFC7", (
+      <g>
+        {busto("#D9A27E", "#1F2733", corbata("#9AA2AE"))}
+        <path d="M41 52 Q41 33 60 32 Q79 33 79 50 Q72 39 60 39 Q48 39 41 52 Z" fill="#3B3B3B" />
+        <path d="M44 41 Q52 36 62 37" fill="none" stroke="#9AA2AE" strokeWidth="1.5" />
+        {lentes("#0B1220", 3)}
+        {bigote("#7C7C7C")}
+        <g transform="translate(82 72)">
+          <path d="M2 16 Q2 2 15 2 Q28 2 28 16 Z" fill="#F2B632" /><rect x="-2" y="15" width="34" height="5" rx="2.5" fill="#D9961A" />
+          <rect x="13" y="2" width="4" height="13" fill="#D9961A" />
+        </g>
+      </g>
+    )),
+    eiffelo: () => marco("#FDE3D6", (
+      <g>
+        <g fill="#B85A35">
+          <path d="M97 10 L100 10 L101.5 34 L107 70 L114 124 L104 124 Q98.5 104 93 124 L83 124 L90 70 L95.5 34 Z" />
+        </g>
+        <path d="M91 70 H106 M94 48 H103" stroke="#FDE3D6" strokeWidth="2" />
+        {busto("#F1CFB2", "#3A3240", <g>{camisa()}<path d="M53 91 L60 95 L67 91 L67 97 L60 95 L53 97 Z" fill="#0B1220" /></g>)}
+        <path d="M42 50 Q42 35 60 34 Q78 35 78 48 Q70 41 60 41 Q50 41 42 50 Z" fill="#6E5B4E" />
+        <path d="M41 60 Q41 86 60 89 Q79 86 79 60 Q76 73 70 72 Q60 70 50 72 Q44 73 41 60 Z" fill="#8A776A" />
+        {bigote("#6E5B4E")}
+      </g>
+    )),
+    teslo: () => marco("#E6E0FA", (
+      <g>
+        <path d="M98 10 L84 38 L94 38 L88 62 L108 28 L97 28 L104 10 Z" fill="#F2C230" stroke="#C99500" strokeWidth="1.2" strokeLinejoin="round" />
+        {busto("#F1CFB2", "#1B2433", corbata("#5B4BD6"))}
+        <path d="M41 55 Q39 33 59 32 L60 38 L61 32 Q81 33 79 55 Q77 42 67 39 L60 41 L53 39 Q43 42 41 55 Z" fill="#141014" />
+        <path d="M52 67 Q60 63.5 68 67 Q60 66 52 67 Z" fill="#141014" />
+      </g>
+    )),
+    belloso: () => marco("#E3E0EE", (
+      <g>
+        {busto("#EDC3A0", "#1B1830", <g><path d="M48 88 L60 97 L72 88 L72 94 L60 102 L48 94 Z" fill="#FFFFFF" /><path d="M56 97 L64 97 L60 104 Z" fill="#0B1220" /></g>)}
+        <path d="M41 64 Q38 50 42 42 Q44 52 46 62 Z M79 64 Q82 50 78 42 Q76 52 74 62 Z" fill="#E6E6E6" />
+        <path d="M43 48 Q50 40 56 42 Q49 44 45 52 Z" fill="#E6E6E6" />
+        <g transform="translate(80 70) rotate(-10)">
+          <rect x="4" y="4" width="26" height="22" fill="#F4E7C5" />
+          <rect x="0" y="0" width="6" height="30" rx="3" fill="#D9C08A" /><rect x="28" y="0" width="6" height="30" rx="3" fill="#D9C08A" />
+          <path d="M9 10 H25 M9 15 H25 M9 20 H20" stroke="#A88B55" strokeWidth="1.5" />
+        </g>
+      </g>
+    )),
+    ginsbueno: () => marco("#E4E0FA", (
+      <g>
+        {busto("#F1CFB2", "#15121C", <path d="M42 92 Q60 116 78 92 Q72 100 60 100 Q48 100 42 92 Z" fill="#FFFFFF" />)}
+        <circle cx="41" cy="44" r="7.5" fill="#2B2220" />
+        <path d="M41 56 Q41 33 60 32 Q79 33 79 56 Q75 40 60 39 Q45 40 41 56 Z" fill="#2B2220" />
+        {lentes("#0B1220", 3)}
+        <g transform="translate(84 70) rotate(-28 14 12)">
+          <rect x="0" y="0" width="22" height="12" rx="3" fill="#7A4E2D" /><rect x="9" y="12" width="4" height="20" rx="2" fill="#7A4E2D" />
+        </g>
+      </g>
+    )),
+    linkedin: () => marco("#DCE6F2", (
+      <g>
+        {busto("#E2AE88", "#141414", <g>{camisa()}<path d="M53 91 L60 95 L67 91 L67 97 L60 95 L53 97 Z" fill="#0B1220" /></g>)}
+        <path d="M41 50 L41 62 L45 60 L45 48 Z M79 50 L79 62 L75 60 L75 48 Z" fill="#1E1A18" />
+        <path d="M41 60 Q42 86 60 90 Q78 86 79 60 Q77 74 70 76 Q60 80 50 76 Q43 74 41 60 Z" fill="#1E1A18" />
+        <rect x="43" y="2" width="34" height="34" rx="2" fill="#141414" />
+        <rect x="43" y="28" width="34" height="5" fill="#3A3A3A" />
+        <rect x="34" y="34" width="52" height="5" rx="2.5" fill="#141414" />
+      </g>
+    )),
+    drucker: () => marco("#FFE4D6", (
+      <g>
+        {busto("#F1CFB2", "#6B4A3A", corbata("#2F5D8A"))}
+        <path d="M41 62 Q39 46 45 40 Q52 36 58 37 Q48 41 45 50 L45 60 Z M79 62 Q81 46 75 40 L75 60 Z" fill="#E1E3E8" />
+        {lentes("#0B1220", 3.4)}
+        <g transform="translate(84 66) rotate(6)">
+          <rect width="26" height="32" rx="2" fill="#FFFFFF" /><rect x="8" y="-3" width="10" height="6" rx="2" fill="#9AA2AE" />
+          <path d="M5 11 L7.5 13.5 L11 9 M5 19 L7.5 21.5 L11 17 M14 11 H22 M14 19 H22 M5 27 H22" fill="none" stroke="#E9875A" strokeWidth="1.8" strokeLinecap="round" />
+        </g>
+      </g>
+    )),
+    kotorro: () => marco("#E0ECFF", (
+      <g>
+        {busto("#EDC3A0", "#2F5D8A", corbata("#E8443A"))}
+        <path d="M41 54 Q40 34 60 33 Q80 34 79 54 Q76 42 66 40 Q54 39 46 44 Q42 48 41 54 Z" fill="#B9BEC6" />
+        {lentes("#5B6472", 1.6)}
+        <g transform="translate(82 68) rotate(-14 16 14)">
+          <path d="M2 10 L18 2 L18 26 L2 18 Z" fill="#E8443A" /><rect x="-2" y="9" width="6" height="10" rx="1.5" fill="#B8322A" />
+          <path d="M22 8 Q27 14 22 20 M26 4 Q33 14 26 24" fill="none" stroke="#1B2433" strokeWidth="1.8" strokeLinecap="round" />
+        </g>
+      </g>
+    )),
+    sembler: () => marco("#D9F2E4", (
+      <g>
+        {busto("#E2AE88", "#7FB2E5", <path d="M52 89 L60 99 L68 89 L64 89 L60 95 L56 89 Z" fill="#5E95CF" />)}
+        <path d="M39 58 Q35 34 52 30 Q60 26 70 30 Q85 34 81 58 Q78 46 74 43 Q75 49 70 43 Q63 40 56 42 Q50 43 46 48 Q42 51 39 58 Z" fill="#4A3426" />
+        <g fill="#4A3426"><circle cx="44" cy="36" r="6" /><circle cx="54" cy="30" r="6" /><circle cx="66" cy="30" r="6" /><circle cx="76" cy="36" r="6" /></g>
+        <g transform="translate(86 74)">
+          <rect width="20" height="22" rx="3" fill="#FFFFFF" stroke="#1B2433" strokeOpacity=".25" strokeWidth="1.2" />
+          <path d="M20 6 Q28 6 28 12 Q28 18 20 18" fill="none" stroke="#FFFFFF" strokeWidth="3" />
+          <path d="M5 -4 Q8 -8 5 -12 M12 -4 Q15 -8 12 -12" fill="none" stroke="#9AA2AE" strokeWidth="1.5" strokeLinecap="round" />
+        </g>
+      </g>
+    )),
+    lovelaze: () => marco("#ECE6FF", (
+      <g>
+        {busto("#F1CFB2", "#5B4BD6", <path d="M34 106 Q60 92 86 106" fill="none" stroke="#FFFFFF" strokeWidth="3" />)}
+        <path d="M41 58 Q40 33 60 32 Q80 33 79 58 Q76 42 61 39 L60 34 L59 39 Q44 42 41 58 Z" fill="#2B1E1A" />
+        <g fill="#2B1E1A"><circle cx="40" cy="60" r="4.5" /><circle cx="39" cy="68" r="4.5" /><circle cx="80" cy="60" r="4.5" /><circle cx="81" cy="68" r="4.5" /></g>
+        <g transform="translate(82 72) rotate(-8)">
+          <rect width="30" height="20" rx="2" fill="#F4E7C5" />
+          <g fill="#6A5A3A"><rect x="4" y="4" width="2.6" height="4" /><rect x="10" y="4" width="2.6" height="4" /><rect x="19" y="4" width="2.6" height="4" /><rect x="7" y="12" width="2.6" height="4" /><rect x="15" y="12" width="2.6" height="4" /><rect x="23" y="12" width="2.6" height="4" /></g>
+        </g>
+      </g>
+    )),
+    galperrin: () => marco("#FFF1B8", (
+      <g>
+        {busto("#EDC3A0", "#2D5FB0", <path d="M52 89 L60 99 L68 89 L64 89 L60 95 L56 89 Z" fill="#244E93" />)}
+        <path d="M41 52 Q41 34 60 33 Q79 34 79 52 Q74 40 60 40 Q46 40 41 52 Z" fill="#2E2420" />
+        <path d="M42 62 Q44 80 60 80 Q76 80 78 62 Q74 74 60 75 Q46 74 42 62 Z" fill="#2E2420" opacity=".35" />
+        <g transform="translate(80 72)" fill="none" stroke="#1B2433" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M0 2 H6 L10 18 H28 L32 6 H8" fill="#FFE04A" fillOpacity=".8" />
+          <circle cx="13" cy="24" r="2.6" fill="#1B2433" /><circle cx="25" cy="24" r="2.6" fill="#1B2433" />
+        </g>
+      </g>
+    )),
+    puertas: () => marco("#DDF0FF", (
+      <g>
+        {busto("#F1CFB2", "#8E9AAB", <path d="M52 89 L56 95 L60 90 L64 95 L68 89 Z" fill="#FFFFFF" />)}
+        <path d="M41 56 Q39 33 60 32 Q80 33 79 52 Q74 42 66 44 Q56 47 48 44 Q44 48 41 56 Z" fill="#7A5A3A" />
+        {lentes("#5B4BD6", 2.6)}
+        <g transform="translate(82 66)">
+          <rect width="32" height="24" rx="2.5" fill="#E6E9EE" /><rect x="3" y="3" width="26" height="17" rx="1" fill="#2F7BE5" />
+          <path d="M6 7 H18 M6 11 H22 M6 15 H14" stroke="#CFE8FF" strokeWidth="1.6" />
+          <rect x="11" y="24" width="10" height="4" fill="#C9CED6" /><rect x="6" y="28" width="20" height="3" rx="1.5" fill="#C9CED6" />
+        </g>
+      </g>
+    )),
+  };
+  if (FIG[id]) return FIG[id]();
   const mc = MENTORES.find((x) => x.id === id && x.carrera);
   if (mc) {
     const ini = String(mc.n).split(" ").filter((p) => /^[A-ZÁÉÍÓÚ]/.test(p)).map((p) => p.charAt(0)).join("").slice(0, 2).toUpperCase();
