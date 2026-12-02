@@ -51252,7 +51252,7 @@ const MENTORES_CARRERA = {
       peso: { cash: -0.2, car: 0.3, hab: 1.7, red: -0.2, rep: 0.4, ene: -0.3, riesgo: 12 } },
   ],
   der: [
-    { id: "belloso", carrera: "der", n: "Andrés Belloso", k: "cri", aconseja: "Te aconseja leer bien antes de firmar",
+    { id: "belloso", carrera: "der", n: "Andrés Beyo", k: "cri", aconseja: "Te aconseja leer bien antes de firmar",
       icono: "📜", color: "#2A2440", d: "Redactó un código civil que medio continente tomó de modelo; confía en las reglas claras.",
       peso: { cash: 0.2, cashPierde: 1.2, car: 0.4, hab: 1.3, red: 0.2, rep: 0.6, ene: 0.2, riesgo: -14 } },
     { id: "ginsbueno", carrera: "der", n: "Ruth Bader Ginsbueno", k: "rep", aconseja: "Te aconseja defender tu postura",
