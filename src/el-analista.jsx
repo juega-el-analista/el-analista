@@ -54681,8 +54681,233 @@ function PersonaSusto({ x, y, s = 1, piel = "#EDC3A0", pelo = "corto", colorPelo
     </g>
   );
 }
-function EscenaSusto({ tipo, genero, apurado }) {
+/* Los escenarios reutilizables de las decisiones rápidas (3-dic-2026).
+   Cada susto nuevo dice cuál usa y qué cambia en él (escena.fondo,
+   pantalla, cifra, rojo, otro, objeto...), en vez de traer un dibujo
+   propio: sumar uno nuevo es solo datos. */
+const FONDOS_SUSTO = ["calle", "pantallas", "casa", "oficina", "auto", "edificio", "aeropuerto"];
+/* parte un texto en renglones de como mucho n letras, sin cortar palabras */
+const renglones = (txt, n, max) => {
+  const out = [];
+  String(txt || "").split(" ").forEach((p) => {
+    const u = out.length - 1;
+    if (u >= 0 && (out[u] + " " + p).length <= n) out[u] += " " + p;
+    else out.push(p);
+  });
+  return out.slice(0, max || 3);
+};
+function TextoSusto({ x, y, txt, n, tam = 14, color = "#1B2433", peso = 800, max }) {
+  return (
+    <text x={x} y={y} textAnchor="middle" fill={color} fontFamily="Inter, system-ui, sans-serif" fontWeight={peso} fontSize={tam}>
+      {renglones(txt, n, max).map((r, i) => <tspan key={i} x={x} dy={i ? tam * 1.2 : 0}>{r}</tspan>)}
+    </text>
+  );
+}
+/* la otra persona de la escena: el jefe, el policía, el señor que cae */
+function OtroSusto({ otro, x = 470, y = 125, s = 1.3 }) {
+  if (!otro) return null;
+  const look = { piel: otro.piel || "#B9825E", pelo: otro.pelo || "corto", colorPelo: otro.colorPelo || "#2B201A" };
+  if (otro.tendido) {
+    return <g transform={`translate(${x + 40} 372) rotate(-90) scale(.95)`}><PersonaSusto x={0} y={0} s={1} {...look} ropa={otro.ropa || "#7A4E2D"} cara={otro.cara || "triste"} /></g>;
+  }
+  return <PersonaSusto x={x} y={y} s={s} {...look} ropa={otro.ropa || "#7A4E2D"} cara={otro.cara || "feliz"} gorra={otro.gorra} mascara={otro.mascara} />;
+}
+function ObjetoSusto({ objeto, x, y, pantalla }) {
+  if (objeto === "billetera") {
+    return (
+      <g transform={`translate(${x} ${y})`}>
+        <rect width="70" height="46" rx="6" fill="#6E4630" /><rect x="6" y="-10" width="56" height="20" rx="3" fill="#4FA05C" />
+        <text x="34" y="5" textAnchor="middle" fill="#1B4D2A" fontFamily="Inter, system-ui, sans-serif" fontWeight="800" fontSize="12">$100</text>
+        <rect y="20" width="70" height="26" rx="6" fill="#57361F" />
+      </g>
+    );
+  }
+  if (objeto === "papel") {
+    return (
+      <g transform={`translate(${x} ${y}) rotate(-6)`}>
+        <rect width="120" height="150" fill="#FFFDF7" stroke="#C9B8A0" />
+        {[0, 1, 2, 3, 4].map((i) => <rect key={i} x="14" y={22 + i * 16} width={i === 4 ? 50 : 92} height="5" fill="#C9B8A0" />)}
+        <TextoSusto x={60} y={118} txt={pantalla} n={16} tam={11} color="#D94436" max={2} />
+      </g>
+    );
+  }
+  if (objeto === "laptop") {
+    return (
+      <g transform={`translate(${x} ${y})`}>
+        <rect width="230" height="140" rx="10" fill="#1B2433" /><rect x="10" y="10" width="210" height="120" rx="4" fill="#F8FAFC" />
+        <rect x="-20" y="140" width="270" height="14" rx="5" fill="#3A4556" />
+      </g>
+    );
+  }
+  return null;
+}
+function EscenaFondo({ e, tu, apurado }) {
+  const rojo = !!e.rojo;
+  const linea = rojo ? "#D94436" : "#22B573";
+  const tiembla = apurado || e.tiembla ? "ea-sustoTiembla" : "";
+  if (e.fondo === "calle") {
+    const dia = !!e.dia;
+    return (
+      <g>
+        <rect width="720" height="450" fill={dia ? "#8FD0F5" : "#1E1846"} /><rect y="200" width="720" height="100" fill={dia ? "#BFE3F7" : "#1B2433"} />
+        <g fill={dia ? "#C9B8F0" : "#141032"}><rect x="20" y="60" width="120" height="240" /><rect x="170" y="110" width="90" height="190" /><rect x="560" y="40" width="150" height="260" /></g>
+        <g fill={dia ? "#F8FAFC" : "#F0A020"} opacity=".7"><rect x="40" y="90" width="16" height="20" /><rect x="90" y="140" width="16" height="20" /><rect x="590" y="80" width="16" height="20" /><rect x="640" y="150" width="16" height="20" /></g>
+        {dia && <circle cx="640" cy="40" r="26" fill="#F7C548" />}
+        <rect y="300" width="720" height="150" fill={dia ? "#B8B2C8" : "#3B2F7A"} /><rect y="300" width="720" height="10" fill={dia ? "#9C95AE" : "#2B2260"} />
+        <g className={tiembla}><PersonaSusto x={e.otro && e.otro.tendido ? 200 : 240} y={130} s={1.25} {...tu} ropa="#2F7BE5" cara={e.otro && e.otro.tendido ? "miedo" : "feliz"} /></g>
+        <OtroSusto otro={e.otro} x={e.otro && e.otro.tendido ? 330 : 470} />
+        <ObjetoSusto objeto={e.objeto} x={420} y={370} />
+      </g>
+    );
+  }
+  if (e.fondo === "pantallas") {
+    const pts = rojo ? "12,22 40,30 62,26 90,58 118,52 146,96 168,104" : "12,104 40,96 62,100 90,64 118,70 146,26 168,16";
+    return (
+      <g>
+        <rect width="720" height="450" fill="#1B2433" />
+        {[0, 1, 2].map((i) => (
+          <g key={i} transform={`translate(${70 + i * 200} 50)`}>
+            <rect width="180" height="120" rx="8" fill="#141032" />
+            {i === 1 && e.pantalla
+              ? <TextoSusto x={90} y={e.cifra ? 74 : 54} txt={e.cifra || e.pantalla} n={14} tam={e.cifra ? 40 : 18} color={linea} />
+              : <polyline className="ea-sustoParpadea" points={pts} fill="none" stroke={linea} strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />}
+          </g>
+        ))}
+        <rect y="300" width="720" height="150" fill="#3B2F7A" /><rect x="80" y="290" width="560" height="22" rx="6" fill="#6E4630" />
+        <g className={tiembla}><PersonaSusto x={360} y={130} s={1.3} {...tu} ropa="#1B2433" cara={rojo ? "miedo" : "feliz"} /></g>
+      </g>
+    );
+  }
+  if (e.fondo === "casa") {
+    const laptop = e.objeto === "laptop";
+    return (
+      <g>
+        <rect width="720" height="450" fill="#E8F1FB" /><rect y="300" width="720" height="150" fill="#F3E3CF" />
+        <rect x="470" y="50" width="200" height="170" rx="12" fill="#1E1846" /><circle cx="620" cy="95" r="18" fill="#F8FAFC" opacity=".8" />
+        <g className={tiembla}><PersonaSusto x={210} y={130} s={1.25} {...tu} ropa="#22B573" cara="miedo" /></g>
+        {laptop ? (
+          <g><rect x="300" y="300" width="330" height="18" rx="5" fill="#6E4630" /><ObjetoSusto objeto="laptop" x={350} y={146} />
+            <TextoSusto x={465} y={200} txt={e.pantalla} n={18} tam={16} color="#1B2433" /></g>
+        ) : (
+          <g transform="translate(350 120)"><g className="ea-sustoVibra">
+            <rect width="140" height="230" rx="16" fill="#1B2433" /><rect x="8" y="14" width="124" height="202" rx="8" fill="#F8FAFC" />
+            <TextoSusto x={70} y={64} txt={e.pantalla} n={14} tam={14} />
+            <circle cx="40" cy="180" r="17" fill="#D94436" /><circle cx="100" cy="180" r="17" fill="#22B573" />
+          </g></g>
+        )}
+      </g>
+    );
+  }
+  if (e.fondo === "oficina") {
+    const laptop = e.objeto === "laptop";
+    return (
+      <g>
+        <rect width="720" height="450" fill="#DCE4EE" />
+        <g className={e.tiembla ? "ea-sustoTiembla" : ""}>
+          <rect x="30" y="40" width="300" height="190" rx="6" fill="#8FD0F5" />
+          <g fill="#5B6B85"><rect x="45" y="130" width="40" height="100" /><rect x="95" y="100" width="50" height="130" /><rect x="160" y="150" width="35" height="80" /><rect x="210" y="90" width="55" height="140" /><rect x="275" y="140" width="40" height="90" /></g>
+          {!laptop && e.pantalla && e.objeto !== "papel" && <g><rect x="470" y="40" width="200" height="60" rx="6" fill="#1B2433" /><TextoSusto x={570} y={78} txt={e.pantalla} n={18} tam={20} color="#F7C548" max={1} /></g>}
+        </g>
+        <rect y="300" width="720" height="150" fill="#A9B4C2" />
+        <g className={tiembla}><PersonaSusto x={laptop ? 150 : 230} y={130} s={1.25} {...tu} ropa="#2F7BE5" cara={rojo || e.tiembla ? "miedo" : "feliz"} /></g>
+        {laptop ? (
+          <g>
+            <rect x="250" y="300" width="420" height="20" rx="5" fill="#6E4630" />
+            <ObjetoSusto objeto="laptop" x={330} y={160} />
+            {e.otro
+              ? <g><rect x="340" y="170" width="210" height="120" fill="#24415E" />
+                  <g transform="translate(445 196) scale(.95)"><CabezaPersona piel="#EDC3A0" pelo="corto" colorPelo="#8A8F98" cara={e.otro.cara || "malo"} /></g>
+                  <rect x="340" y="170" width="210" height="22" fill="#141032" opacity=".85" />
+                  <TextoSusto x={445} y={186} txt={e.pantalla} n={30} tam={12} color="#F8FAFC" peso={600} max={1} /></g>
+              : <g><rect x="340" y="170" width="210" height="120" fill={rojo ? "#D94436" : "#F8FAFC"} />
+                  <TextoSusto x={445} y={220} txt={e.pantalla} n={16} tam={17} color={rojo ? "#FFF4DC" : "#1B2433"} /></g>}
+          </g>
+        ) : (
+          <g>
+            <rect x="80" y="300" width="560" height="20" rx="5" fill="#6E4630" />
+            <ObjetoSusto objeto={e.objeto} x={300} y={150} pantalla={e.pantalla} />
+            <OtroSusto otro={e.otro} x={500} />
+          </g>
+        )}
+      </g>
+    );
+  }
+  if (e.fondo === "auto") {
+    const auto = (x, color, giro) => (
+      <g transform={`translate(${x} 250) rotate(${giro || 0})`}>
+        <path d="M0 60 L20 20 Q30 0 60 0 L150 0 Q175 0 190 25 L230 40 Q250 45 250 60 L250 85 L0 85 Z" fill={color} />
+        <path d="M45 25 Q55 8 70 8 L140 8 Q160 8 172 28 Z" fill="#BFE3F7" />
+        <circle cx="55" cy="88" r="22" fill="#141032" /><circle cx="195" cy="88" r="22" fill="#141032" />
+      </g>
+    );
+    return (
+      <g>
+        <rect width="720" height="450" fill="#F2B880" /><circle cx="560" cy="120" r="50" fill="#F7C548" />
+        <g fill="#C97B4A"><path d="M0 230 L120 120 L250 230 Z" /><path d="M200 230 L340 100 L480 230 Z" /></g>
+        <rect y="230" width="720" height="220" fill="#4A4A5A" /><g fill="#F7C548">{[0, 1, 2, 3, 4].map((i) => <rect key={i} x={20 + i * 160} y="380" width="90" height="10" />)}</g>
+        {auto(e.choque ? 290 : 40, "#2F7BE5")}
+        {e.choque && <g>{auto(40, "#7A4E2D", -4)}<path d="M276 262 L291 240 L298 264 L316 248 L308 274" fill="none" stroke="#D94436" strokeWidth="6" strokeLinejoin="round" /></g>}
+        <g className={tiembla}><PersonaSusto x={e.choque ? 600 : 330} y={110} s={1.15} {...tu} ropa="#22B573" cara="miedo" /></g>
+        {!e.choque && <OtroSusto otro={e.otro} x={520} y={110} s={1.2} />}
+      </g>
+    );
+  }
+  if (e.fondo === "edificio" && e.ascensor) {
+    return (
+      <g>
+        <rect width="720" height="450" fill="#B8BFC9" />
+        {[0, 1, 2, 3].map((i) => <rect key={i} x={40 + i * 170} y="20" width="150" height="410" fill="#C9D0D8" stroke="#A3ABB5" strokeWidth="3" />)}
+        <rect x="290" y="30" width="140" height="56" rx="6" fill="#141032" />
+        <TextoSusto x={360} y={70} txt={"▲ " + (e.pantalla || "")} n={10} tam={28} color="#F7C548" max={1} />
+        <rect y="380" width="720" height="70" fill="#7E8794" />
+        <g className={tiembla}><PersonaSusto x={240} y={150} s={1.25} {...tu} ropa="#2F7BE5" /></g>
+        <OtroSusto otro={e.otro} x={480} y={140} s={1.3} />
+      </g>
+    );
+  }
+  if (e.fondo === "edificio") {
+    const fila = rojo;
+    return (
+      <g>
+        <rect width="720" height="450" fill={rojo ? "#2B2260" : "#8FD0F5"} />
+        <rect x="150" y="30" width="420" height="280" fill="#E8E0D0" /><rect x="130" y="20" width="460" height="30" fill="#C9B8A0" />
+        {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={175 + i * 80} y="60" width="30" height="240" fill="#D6CBB6" />)}
+        <rect x="260" y="80" width="200" height="54" rx="4" fill={rojo ? "#D94436" : "#1B2433"} />
+        <TextoSusto x={360} y={118} txt={e.pantalla} n={12} tam={30} color="#FFF4DC" max={1} />
+        <rect x="320" y="200" width="80" height="110" fill="#6E4630" />
+        <rect y="300" width="720" height="150" fill="#9C95AE" />
+        {fila && [0, 1, 2, 3].map((i) => <PersonaSusto key={i} x={440 + i * 70} y={190} s={0.8} piel={["#EDC3A0", "#8A5A3C", "#C48A64", "#EDC3A0"][i]} ropa={["#7A4E2D", "#5B2C83", "#24415E", "#C0392B"][i]} cara="miedo" />)}
+        <g className={tiembla}><PersonaSusto x={180} y={150} s={1.15} {...tu} ropa="#22B573" cara={rojo ? "miedo" : "feliz"} /></g>
+        {!fila && <OtroSusto otro={e.otro} x={540} y={150} s={1.15} />}
+      </g>
+    );
+  }
+  if (e.fondo === "aeropuerto") {
+    return (
+      <g>
+        <rect width="720" height="450" fill="#DCE4EE" />
+        <rect x="20" y="30" width="420" height="230" rx="8" fill="#8FD0F5" />
+        <g transform="translate(120 110)" fill="#F8FAFC">
+          <path d="M0 40 L200 30 Q230 30 230 45 Q230 60 200 60 L0 55 Z" /><path d="M90 45 L50 -10 L75 -10 L140 45 Z" /><path d="M90 50 L50 100 L75 100 L140 50 Z" /><path d="M10 45 L-10 10 L10 10 L35 45 Z" />
+        </g>
+        <rect x="470" y="40" width="220" height="80" rx="6" fill="#141032" />
+        <TextoSusto x={580} y={74} txt={e.pantalla} n={12} tam={17} color="#F7C548" />
+        <rect y="300" width="720" height="150" fill="#C9C2B4" /><rect x="430" y="250" width="260" height="70" rx="6" fill="#5B6B85" />
+        <g className={tiembla}><PersonaSusto x={240} y={130} s={1.25} {...tu} ropa="#2F7BE5" /></g>
+        <OtroSusto otro={e.otro} x={560} y={110} s={1.2} />
+      </g>
+    );
+  }
+  return null;
+}
+function EscenaSusto({ tipo, escena, genero, apurado }) {
   const tu = genero === "f" ? LOOK_LARGO : LOOK_CORTO;
+  if (escena && FONDOS_SUSTO.indexOf(escena.fondo) >= 0) {
+    try {
+      const g = EscenaFondo({ e: escena, tu, apurado });
+      if (g) return g;
+    } catch (err) { /* sin el dibujo nuevo, el de siempre */ }
+  }
   if (tipo === "asalto") {
     return (
       <g>
@@ -54745,7 +54970,7 @@ function SustoRapido({ ev, ano, genero, onElegir, onTarde }) {
     <div className="ea-golpeCapa">
       <div className="ea-susto">
         <svg viewBox="0 0 720 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <EscenaSusto tipo={ev.susto} genero={genero} apurado={t < total / 2} />
+          <EscenaSusto tipo={ev.susto} escena={ev.escena} genero={genero} apurado={t < total / 2} />
         </svg>
         <div className="ea-sustoTxt">
           <div className="ea-golpeK">{ev.k} · {ano}</div>

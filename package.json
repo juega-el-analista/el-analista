@@ -37,7 +37,8 @@
     "contrato": "node pruebas/contrato.js",
     "boosts": "node pruebas/boosts.js",
     "gala": "node pruebas/gala.js",
-    "legado": "node pruebas/legado.js"
+    "legado": "node pruebas/legado.js",
+    "sustos": "node pruebas/sustos.js"
   },
   "devDependencies": {
     "@babel/core": "^7",
