@@ -5835,6 +5835,86 @@ const HUELLAS = {
 const POR_RAMA = "Por el camino que elegiste";
 
 const CONSECUENCIAS = [
+  /* ---------- lo que vuelve de las decisiones rápidas (3-dic-2026) ---------- */
+  { id: 7801, min: 0, max: 6, t: "La demanda colectiva llega a un acuerdo",
+    x: "Tres años después, los liquidadores de la plataforma que congeló tus retiros ofrecen devolver una parte.",
+    o: [
+      { t: "Aceptar lo que ofrecen", d: { cash: 4000, animo: 1, msg: "Te devuelven dos tercios de lo que perdiste. No es todo, y es más de lo que esperabas." } },
+      { t: "Seguir peleando por el total", azar: { esc: [
+        { p: 40, r: "Ganan el juicio", nivel: "exito", d: { cash: 7000, red: 2, msg: "El juez les da la razón. Recuperas todo, con intereses y con años de trámite encima." } },
+        { p: 60, r: "Se cae el acuerdo", nivel: "fallo", d: { cash: 1500, ene: -6, msg: "El acuerdo se cae y terminan cobrando menos que la primera oferta." } },
+      ] } },
+    ] },
+  { id: 7802, min: 0, max: 6, t: "La auditoría encuentra tu firma",
+    x: "Una auditoría revisa los papeles de hace unos años. Hay un documento con tu firma y una fecha que no cuadra.",
+    o: [
+      { t: "Contar la verdad: te presionaron", d: { rep: -3, cri: 4, msg: "Cuentas cómo fue. Te sancionan con una nota en tu carpeta, y te creen." } },
+      { t: "Sostener que todo estaba bien", azar: { esc: [
+        { p: 50, r: "Lo archivan", nivel: "exito", d: { cri: 1, msg: "No encuentran nada más y archivan el caso. Te queda el estómago apretado." } },
+        { p: 50, r: "Encuentran más", nivel: "fallo", d: { rep: -10, car: -6, animo: -2, msg: "Encuentran los correos. Mentir te sale mucho más caro que lo que firmaste." } },
+      ] } },
+    ] },
+  { id: 7803, min: 0, max: 6, t: "Tu jefe no olvida que firmaste",
+    x: "El jefe al que le firmaste aquel papel ahora es director. Te llama a su oficina.",
+    o: [
+      { t: "Cobrarte el favor con un ascenso", d: { car: 6, rep: -1, msg: "Te asciende. Nadie dice por qué, y tú tampoco." } },
+      { t: "Pedirle que no te vuelva a poner en esa", d: { rep: 3, cri: 2, msg: "Te mira largo y asiente. Desde ese día, los papeles raros los firma otro." } },
+    ] },
+  { id: 7804, min: 0, max: 6, t: "El área de cumplimiento cierra el caso",
+    x: "La grabación sirvió: tu jefe salió de la firma. Su puesto está vacío.",
+    o: [
+      { t: "Postular a su puesto", d: { car: 7, rep: 3, red: -3, msg: "Te lo dan. Algunos te ven como quien denunció; otros, como quien hizo lo correcto." } },
+      { t: "Quedarte donde estás", d: { rep: 3, red: 3, msg: "Dejas que otro ocupe la silla. Tu equipo te respeta más por eso." } },
+    ] },
+  { id: 7806, min: 0, max: 6, t: "La colega que sacaste del edificio",
+    x: "La colega a la que sacaste de la mano en el terremoto ahora dirige un área, y no se olvidó.",
+    o: [
+      { t: "Pedirle que te lleve a su equipo", d: { car: 5, red: 3, msg: "Te lleva sin dudarlo. Hay deudas que se pagan con gusto." } },
+      { t: "Solo celebrarla", d: { red: 6, animo: 1, msg: "Brindan por el piso 14. Tienes una aliada para siempre." } },
+    ] },
+  { id: 7807, min: 0, max: 6, t: "Los que te secuestraron los datos vuelven",
+    x: "Los mismos de hace dos años vuelven a entrar a los sistemas. Saben que la otra vez pagaron.",
+    o: [
+      { t: "Pagar otra vez", d: { cash: -6000, rep: -4, animo: -1, msg: "Pagas de nuevo. Ahora eres un cliente fijo." } },
+      { t: "Esta vez, respaldos y policía", d: { cash: -2500, rep: 3, ene: -10, cri: 3, msg: "Cortas todo y no pagas. Una semana dura, y no vuelven más." } },
+    ] },
+  { id: 7808, min: 0, max: 6, t: "La comisión de valores te llama",
+    x: "Están investigando quién vendió justo antes de aquella caída. Tu nombre está en la lista.",
+    o: [
+      { t: "Contar quién te avisó", d: { cash: -2000, rep: -3, red: -8, msg: "Devuelves lo que ganaste y una multa chica. Tu amigo no te vuelve a hablar." } },
+      { t: "Negarlo todo", azar: { esc: [
+        { p: 50, r: "Archivan", nivel: "exito", d: { msg: "No encuentran el mensaje y archivan el caso." } },
+        { p: 50, r: "Encuentran el mensaje", nivel: "fallo", d: { cash: -10000, rep: -12, animo: -2, msg: "Encuentran el mensaje. La multa es tres veces lo que ganaste y sale en el diario. Mentir fue peor que vender." } },
+      ] } },
+    ] },
+  { id: 7809, min: 0, max: 6, t: "La empresa de tu amigo vale 20 veces más",
+    x: "La empresa en la que pusiste plata aquella noche acaba de cerrar una ronda enorme. Tu pedacito vale 20 veces lo que pagaste.",
+    o: [
+      { t: "Vender tu parte ahora", d: { cash: 40000, animo: 2, msg: "Vendes tu parte a un fondo. Una de las mejores decisiones de tu vida empezó a las 11:58 de la noche." } },
+      { t: "Quedarte hasta que salga a bolsa", azar: { esc: [
+        { p: 50, r: "Sale a bolsa", nivel: "exito", d: { cash: 90000, animo: 2, msg: "Sale a bolsa y vale todavía más. Tu amigo te nombra en el discurso." } },
+        { p: 50, r: "Se desinfla", nivel: "fallo", d: { cash: 12000, msg: "El mercado se enfría y la empresa vale la mitad que antes. Igual ganaste, menos de lo que pudiste." } },
+      ] } },
+    ] },
+  { id: 7810, min: 0, max: 6, t: "La empresa de tu amigo cierra",
+    x: "Tu amigo te llama: se acabó la plata y la empresa cierra. Lo que pusiste se perdió.",
+    o: [
+      { t: "Ayudarlo a cerrar en orden", d: { red: 5, animo: -1, msg: "Le ayudas con los papeles y con el ánimo. Perdiste plata y ganaste un amigo para siempre." } },
+      { t: "Pedirle explicaciones", d: { red: -6, cri: 2, msg: "Le pides los números de cómo se gastó todo. Tiene razones, y tú, una amistad menos." } },
+    ] },
+  { id: 7811, min: 0, max: 6, t: "El dueño de la billetera te invita a almorzar",
+    x: "El dueño de la billetera que devolviste resulta ser dueño de una cadena de farmacias. Quiere conocerte.",
+    o: [
+      { t: "Contarle a qué te dedicas", d: { red: 6, car: 3, msg: "Te escucha con atención. A la semana te recomienda con medio directorio." } },
+      { t: "Disfrutar el almuerzo y nada más", d: { red: 3, animo: 1, msg: "Hablan de todo menos de trabajo. Se despide diciendo que la gente honesta escasea." } },
+    ] },
+  { id: 7812, min: 0, max: 6, t: "El señor al que le salvaste la vida",
+    x: "El señor al que le hiciste RCP a la salida del metro te encontró. Viene con su familia.",
+    o: [
+      { t: "Aceptar su invitación a cenar", d: { red: 5, animo: 2, msg: "Sus nietos te miran como a un superhéroe. Esa noche entiendes para qué sirve todo lo demás." } },
+      { t: "Pedirle que done a la escuela de RCP", d: { rep: 4, animo: 1, msg: "Dona para que cien personas más aprendan. Una parte de esas vidas también será tuya." } },
+    ] },
+
   /* ---------- el headhunter ---------- */
   { id: 7101, min: 0, max: 6, por: HUELLAS.saltaste, t: "Seis meses en la firma nueva y nadie te conoce",
     x: "Seis meses en la firma nueva. Aquí nadie te conoce y el primer cliente que te asignen lo decide todo.",
@@ -48989,7 +49069,10 @@ const anotarArbol = (id) => {
    dinero de las escenas se multiplica por tu cargo (ESCALA), y aquí eso
    hacía que el texto dijera 5.000 y te cobrara 7.500: estas no escalan. */
 const PLATA_FIJA = [7330, 7331, 7333, 7334, 7350, 7351, 7352, 7353, 7356, 7357, 7358, 7359,
-  7360, 7361, 7362, 7363, 7364, 7366, 7367];
+  7360, 7361, 7362, 7363, 7364, 7366, 7367,
+  /* la billetera y el vuelo sobrevendido: 2.000 dólares son 2.000
+     dólares para un pasante y para un socio */
+  9885, 9887];
 
 /* las escenas de las que cuelga un árbol, y desde qué año salen seguro */
 /* Cada raíz puede tener versiones: se juega UNA de ellas por partida,
@@ -50499,6 +50582,8 @@ const IDS_APERTURA = APERTURAS.map((a) => a.id);
    tenía su propia constructora.)
    ============================================================ */
 const SOLO_EMPLEADO = [
+  7803,  /* tu jefe te debe una (la fecha atrasada) */
+  7804,  /* el puesto de tu jefe queda libre */
   7,     /* te llama un headhunter */
   20,    /* un colega se cuelga de tu trabajo ante el comité */
   21,    /* llega el bono (te lo da tu firma) */
@@ -50541,7 +50626,11 @@ const esDeEmpleado = (e) => !!e && SOLO_EMPLEADO.indexOf(e.id) >= 0;
 /* Una consecuencia que pasa dentro de tu firma (tu jefe, tu equipo, su
    comité) no te sigue cuando te cambias de firma. Las de esta lista sí:
    le pasan a la persona, no a la firma. */
-const SIGUEN_AL_JUGADOR = [8104];   /* la sanción es pública */
+const SIGUEN_AL_JUGADOR = [8104,   /* la sanción es pública */
+  /* lo que dejan las decisiones rápidas y le pasa a la persona: la
+     demanda colectiva, la auditoría, la comisión de valores, la ronda
+     del amigo, la billetera y el señor de la RCP */
+  7801, 7802, 7808, 7809, 7810, 7811, 7812];
 const esDeLaFirmaAnterior = (id, st) => {
   if (IDS_CONSEC.indexOf(id) < 0 || SIGUEN_AL_JUGADOR.indexOf(id) >= 0) return false;
   try { return esDeEmpleado(escenaDeId(id, st)); } catch (e) { return false; }
@@ -54256,11 +54345,333 @@ const SUSTOS = [
     ],
     porTi: { t: "Dudaste demasiado", d: { cash: -6500, animo: -2, msg: "El «banco» insiste hasta que le lees el código. Era una estafa." } },
   },
+
+  /* ---------------------------------------------------------------
+     MÁS DECISIONES RÁPIDAS, BUENAS Y MALAS (3-dic-2026)
+     «Basate en cosas que hayan pasado en la vida real, busca
+     influencia de otros juegos. Ve más allá» (Alessandro). Cada una
+     viene de un caso real, con nombres inventados. De otros juegos:
+     - Telltale (The Walking Dead): un tercio deja algo que vuelve
+       años después (luego, ids 7801-7812 en CONSECUENCIAS).
+     - Mass Effect: en las buenas (bueno: true) no decidir no castiga,
+       solo pierdes la oportunidad.
+     - Detroit y Until Dawn: el reloj se acorta cuanto más urgente es.
+     Se dibujan con escenarios reutilizables (escena.fondo), no con un
+     dibujo propio cada una. Condiciones: cartera, conJefe y familia.
+     --------------------------------------------------------------- */
+
+  /* El secuestro virtual: miles de llamadas al año en México y en
+     Argentina. Nadie está secuestrado; el miedo hace el resto. */
+  {
+    id: 9870, min: 0, max: 6, susto: "secuestro", seg: 7, familia: true,
+    escena: { fondo: "casa", pantalla: "Número desconocido", objeto: "celular" },
+    k: "Un mediodía, en plena reunión", t: "«Tenemos a alguien de tu familia. No cuelgues»",
+    x: "Gritos de fondo, una voz que no deja pensar y una cifra para transferir ya.",
+    o: [
+      { t: "Pagar lo que piden", d: { cash: -5000, animo: -2, msg: "Transfieres temblando. Media hora después tu familia te llama desde la casa, tranquila: nadie tenía a nadie. Era un secuestro virtual." } },
+      { t: "Seguirle el juego y escribirle a tu familia", d: { cri: 4, animo: 1, msg: "Mientras el tipo grita, escribes por otro teléfono: están todos bien. Cuelgas. Se llama secuestro virtual y no le vuelve a funcionar contigo." } },
+      { t: "Colgar y llamar a la policía", d: { ene: -6, animo: -1, msg: "Cuelgas con el corazón a mil. La policía te explica que es un fraude común. Tu familia estaba bien, pero la hora que pasaste no te la devuelve nadie." } },
+    ],
+    porTi: { t: "Te bloqueaste", d: { cash: -4000, animo: -2, msg: "No cuelgas ni piensas: le dictas los datos de tu tarjeta mientras te grita. Tu familia estaba bien; tu plata, no." } },
+  },
+  /* La corrida bancaria: el corralito de 2001 y Silicon Valley Bank,
+     que en 2023 perdió 42.000 millones de dólares en un solo día. */
+  {
+    id: 9871, min: 0, max: 6, susto: "corrida", seg: 6,
+    escena: { fondo: "edificio", pantalla: "BANCO", rojo: true, otro: { cara: "miedo" } },
+    k: "Un jueves por la noche, en las noticias", t: "«Tu banco podría no abrir mañana»",
+    x: "Corre el rumor y la fila ya da la vuelta a la cuadra.",
+    o: [
+      { t: "Hacer la fila toda la noche", d: { ene: -15, animo: -1, msg: "Sacas tus ahorros a las 9:03. A las 11 cierran las ventanillas. La espalda tarda una semana en perdonarte." } },
+      { t: "Pasar todo a otro banco desde la app", azar: { s: "cri", esc: [
+        { p: 70, r: "La transferencia entra", nivel: "exito", d: { cri: 3, msg: "La transferencia entra justo antes de que congelen todo. Nunca un clic valió tanto." } },
+        { p: 30, r: "La app se cae", nivel: "fallo", d: { cash: -3000, animo: -1, msg: "La app se cae porque todos intentan lo mismo. Recuperas casi todo meses después, menos lo que no estaba asegurado." } },
+      ] } },
+      { t: "Confiar en que el gobierno lo garantiza", azar: { esc: [
+        { p: 55, r: "Garantizan todo", nivel: "exito", d: { cri: 2, msg: "El domingo garantizan todos los depósitos. No perdiste nada, ni siquiera el sueño." } },
+        { p: 45, r: "Garantizan hasta un tope", nivel: "fallo", d: { cash: -6000, animo: -2, msg: "Garantizan hasta un tope. Lo que pasaba de ahí quedó atrapado por años." } },
+      ] } },
+    ],
+    porTi: { t: "Pensaste que no podía pasar", d: { cash: -6000, animo: -2, msg: "Te dormiste pensando que era un rumor. Amaneció con el banco cerrado." } },
+  },
+  /* El jefe falso por videollamada: en Hong Kong, en 2024, un empleado
+     transfirió 25 millones de dólares a una reunión donde todos, menos
+     él, eran videos hechos con inteligencia artificial. */
+  {
+    id: 9872, min: 0, max: 6, susto: "videollamada", seg: 6, conJefe: true,
+    escena: { fondo: "oficina", pantalla: "Videollamada · Tu jefe", objeto: "laptop", otro: { cara: "malo", ropa: "#1B2433" } },
+    k: "Viernes, 5:40 de la tarde", t: "Tu jefe, por video: «Transfiere ya al proveedor»",
+    x: "Tiene su cara, su voz y su apuro. Dice que el cliente se cae si no pagas hoy.",
+    o: [
+      { t: "Transferir: es tu jefe", d: { rep: -8, car: -6, animo: -2, luego: [{ id: 7802, en: 2 }], msg: "Era un video falso hecho con inteligencia artificial. La plata era de la firma, y la firma no olvida." } },
+      { t: "Cortar y llamarlo a su celular", d: { cri: 4, rep: 4, msg: "Tu jefe contesta desde el gimnasio: no te había llamado. Era un video falso. El lunes te ponen de ejemplo en toda la firma." } },
+      { t: "Preguntarle algo que solo él sabría", d: { cri: 3, rep: 5, msg: "«¿Cómo se llama tu perro?» La imagen se congela y la llamada se corta. Le acabas de ganar a una máquina." } },
+    ],
+    porTi: { t: "Dudaste", d: { rep: -4, animo: -1, msg: "Mientras dudas, un colega hace la transferencia por ti. Era un fraude y tu nombre está en el correo." } },
+  },
+  /* La plataforma que congela los retiros: FTX, en noviembre de 2022,
+     pasó de valer 32.000 millones a la quiebra en una semana. */
+  {
+    id: 9873, min: 0, max: 6, susto: "congelan", seg: 6, cartera: 5000,
+    escena: { fondo: "pantallas", pantalla: "RETIROS PAUSADOS", rojo: true },
+    k: "Un domingo, al abrir la app", t: "«Retiros pausados temporalmente»",
+    x: "La aplicación donde tienes parte de tu cartera no deja sacar ni un dólar.",
+    o: [
+      { t: "Vender tu cuenta con descuento", d: { cash: -2500, animo: -1, msg: "Alguien te compra la cuenta por el 60% de lo que vale. Pierdes un buen pedazo, pero sales." } },
+      { t: "Esperar a que reabra", azar: { esc: [
+        { p: 40, r: "Reabre", nivel: "exito", d: { cri: 2, msg: "Reabre a las dos semanas con una disculpa pública. Respiras, y sacas todo ese mismo día." } },
+        { p: 60, r: "No reabre", nivel: "fallo", d: { cash: -8000, animo: -2, msg: "No reabre. La empresa quiebra y te enteras de que usaban tu plata para apostar." } },
+      ] } },
+      { t: "Sumarte a la demanda colectiva", d: { cash: -6000, ene: -6, red: 3, luego: [{ id: 7801, en: 3 }], msg: "Firmas con otros cuatro mil afectados. Por ahora, tu plata está atrapada." } },
+    ],
+    porTi: { t: "No hiciste nada", d: { cash: -7000, animo: -2, msg: "Esperaste a ver qué decían los demás. Cuando quisiste actuar, ya no había nada que sacar." } },
+  },
+  /* La fecha atrasada: Enron, y el escándalo de las opciones con fecha
+     cambiada de 2006, que costó el puesto a decenas de ejecutivos. */
+  {
+    id: 9874, min: 1, max: 6, susto: "fecha", seg: 7, conJefe: true,
+    escena: { fondo: "oficina", pantalla: "Fecha: 30 del mes pasado", objeto: "papel", otro: { cara: "malo" } },
+    k: "Último día del trimestre", t: "«Fírmalo con fecha del mes pasado o mañana no vienes»",
+    x: "Tu jefe necesita que una venta cuente en el trimestre que ya cerró.",
+    o: [
+      { t: "Firmar", d: { cash: 2500, rep: -2, luego: [{ azar: [{ id: 7802, p: 0.5, bueno: false }, { id: 7803, p: 0.5, bueno: true }], en: 3, s: "cri" }], msg: "Firmas. Tu jefe sonríe y el bono del trimestre llega completo. El papel queda en un cajón." } },
+      { t: "Negarte", azar: { s: "rep", esc: [
+        { p: 50, r: "Lo firma él", nivel: "exito", d: { rep: 5, cri: 3, msg: "Tu jefe se lo piensa y lo firma él. No vuelve a pedirte algo así." } },
+        { p: 50, r: "Te sacan del proyecto", nivel: "fallo", d: { car: -5, animo: -1, msg: "Te sacan del proyecto esa misma tarde. Duele, pero tu firma no está en ese papel." } },
+      ] } },
+      { t: "Grabarlo y llamar a cumplimiento", d: { rep: 4, red: -5, luego: [{ id: 7804, en: 2 }], msg: "Le das la grabación al área de cumplimiento. En el pasillo nadie te saluda igual." } },
+    ],
+    porTi: { t: "Lo firmaron por ti", d: { rep: -3, animo: -1, luego: [{ id: 7802, en: 3 }], msg: "Tu jefe usa tu firma escaneada. Ahora estás dentro sin haber decidido nada." } },
+  },
+  /* La coima en el control: según Transparencia Internacional, uno de
+     cada cinco latinoamericanos pagó un soborno en el último año. */
+  {
+    id: 9875, min: 0, max: 6, susto: "coima", seg: 5,
+    escena: { fondo: "auto", otro: { cara: "malo", ropa: "#24415E", gorra: "#24415E" } },
+    k: "Un control en la carretera", t: "«Esto lo arreglamos aquí mismo, ¿o prefiere el trámite?»",
+    x: "Te dice que tienes una luz quemada. Las luces funcionan.",
+    o: [
+      { t: "Pagar para seguir", d: { cash: -400, rep: -1, animo: -1, msg: "Pagas y sigues. Nadie se entera, salvo tú." } },
+      { t: "Pedir la multa por escrito", d: { cash: -150, ene: -6, cri: 2, msg: "Te tiene media hora esperando para castigarte. La multa llega y la pagas en el banco, con recibo." } },
+      { t: "Grabarlo con el celular", azar: { esc: [
+        { p: 60, r: "Te deja ir", nivel: "exito", d: { rep: 4, animo: 1, msg: "Ve la cámara y te deja ir sin multa. Una semana después sale en las noticias un operativo contra esa patrulla." } },
+        { p: 40, r: "Se enoja", nivel: "fallo", d: { cash: -700, ene: -12, animo: -1, msg: "Se enoja y te retiene el auto por una falla inventada. Lo recuperas a los tres días." } },
+      ] } },
+    ],
+    porTi: { t: "Te quedaste callado", d: { cash: -600, animo: -1, msg: "Tu silencio se lee como un sí. Te «ayuda» por un precio más alto." } },
+  },
+  /* El terremoto en la oficina: Chile en 2010, México el 19 de
+     septiembre de 2017. Lo que haces en los primeros segundos queda. */
+  {
+    id: 9876, min: 0, max: 6, susto: "terremoto", seg: 5,
+    escena: { fondo: "oficina", pantalla: "PISO 14", tiembla: true, otro: { cara: "miedo" } },
+    k: "Martes, 11:14 de la mañana, piso 14", t: "Está temblando fuerte",
+    x: "Las ventanas crujen, se caen las carpetas y una colega se queda congelada en su silla.",
+    o: [
+      { t: "Salir por la escalera ya", d: { ene: -6, msg: "Bajas catorce pisos con las piernas temblando. Afuera, la ciudad entera mira el celular." } },
+      { t: "Ayudar a tu colega a salir", d: { rep: 6, red: 5, ene: -10, animo: 1, luego: [{ id: 7806, en: 2 }], msg: "La sacas de la mano. En la calle te abraza y no te suelta. Toda la oficina lo vio." } },
+      { t: "Salvar antes el laptop y el modelo", azar: { esc: [
+        { p: 70, r: "Sales a tiempo", nivel: "parcial", d: { cri: 2, ene: -8, msg: "Sales con el laptop bajo el brazo y polvo en el pelo. El modelo se salvó; tú, por poco." } },
+        { p: 30, r: "Te golpea una repisa", nivel: "fallo", d: { ene: -25, animo: -2, msg: "Una repisa te cae en el hombro mientras desenchufas el cargador. Tres semanas de licencia." } },
+      ] } },
+    ],
+    porTi: { t: "Te quedaste bajo el escritorio", d: { ene: -15, animo: -2, msg: "Te quedas bajo el escritorio sin saber muy bien por qué. Sales entero, pero el miedo te acompaña meses." } },
+  },
+  /* El secuestro de datos: el oleoducto Colonial pagó 4,4 millones de
+     dólares en 2021; Maersk reinstaló 45.000 computadores en 2017. */
+  {
+    id: 9877, min: 2, max: 6, susto: "rescate", seg: 7,
+    escena: { fondo: "oficina", pantalla: "TUS ARCHIVOS ESTÁN CIFRADOS", rojo: true, objeto: "laptop" },
+    k: "Lunes, 7:30 de la mañana", t: "«Paguen en 48 horas o publicamos todo»",
+    x: "Todas las pantallas muestran lo mismo. Los datos de los clientes están en manos de alguien.",
+    o: [
+      { t: "Pagar el rescate", d: { cash: -5000, rep: -3, luego: [{ id: 7807, en: 2 }], msg: "Pagan. Devuelven casi todo... y ya saben que eres de los que pagan." } },
+      { t: "Desconectar todo y usar los respaldos", azar: { s: "cri", esc: [
+        { p: 65, r: "Los respaldos sirven", nivel: "exito", d: { rep: 6, cri: 4, msg: "Los respaldos de anoche funcionan. Tres días sin sistemas y ni un dólar para ellos." } },
+        { p: 35, r: "Los respaldos también caen", nivel: "fallo", d: { cash: -3500, rep: -2, ene: -14, msg: "Los respaldos también estaban infectados. Dos semanas reconstruyendo todo a mano." } },
+      ] } },
+      { t: "Avisar a los clientes y a la policía", d: { cash: -2500, rep: 4, red: 3, msg: "Duele contar que te hackearon. Los clientes valoran enterarse por ti y no por el diario." } },
+    ],
+    porTi: { t: "Se te pasó el plazo", d: { cash: -7000, rep: -5, animo: -1, msg: "Vence el plazo y publican los datos. Los clientes se enteran por la prensa." } },
+  },
+  /* El choque con arreglo en efectivo: el clásico «no llames al
+     seguro», que a veces sale bien y a veces sale carísimo. */
+  {
+    id: 9878, min: 0, max: 6, susto: "choque", seg: 6,
+    escena: { fondo: "auto", choque: true, otro: { cara: "feliz", ropa: "#7A4E2D" } },
+    k: "Un sábado, en un semáforo", t: "«Te pago en efectivo, pero no llames al seguro»",
+    x: "Te chocó por detrás. Tiene un fajo de billetes en la mano y mucho apuro.",
+    o: [
+      { t: "Aceptar el efectivo", azar: { esc: [
+        { p: 55, r: "Alcanzó justo", nivel: "exito", d: { cash: 500, msg: "Los billetes alcanzan para el parachoques y sobra para un almuerzo. Negocio limpio." } },
+        { p: 45, r: "El daño era mayor", nivel: "fallo", d: { cash: -2500, animo: -1, msg: "El taller encuentra el chasis torcido una semana después. Él ya no contesta el teléfono." } },
+      ] } },
+      { t: "Llamar al seguro", d: { ene: -6, cri: 2, msg: "Dos horas de trámite en la orilla del camino. El seguro paga todo y el auto queda como nuevo." } },
+      { t: "Pedirle el doble", azar: { s: "red", esc: [
+        { p: 50, r: "Te lo da", nivel: "exito", d: { cash: 1500, msg: "Lo piensa dos segundos y te da el doble. Tenía más apuro del que mostraba." } },
+        { p: 50, r: "Se va", nivel: "fallo", d: { cash: -2000, animo: -1, msg: "Se ofende, se sube al auto y se va. No alcanzaste a anotar la patente." } },
+      ] } },
+    ],
+    porTi: { t: "Se te fue", d: { cash: -2000, animo: -1, msg: "Mientras dudas, se sube al auto y se va. No alcanzaste a anotar la patente." } },
+  },
+
+  /* --- las buenas, o las que parecen buenas --- */
+
+  /* La acción que sube 300%: GameStop, enero de 2021. Quien vendió en
+     la locura ganó; quien esperó «la luna» volvió casi a cero. */
+  {
+    id: 9879, min: 0, max: 6, susto: "euforia", seg: 6, cartera: 3000, bueno: true,
+    escena: { fondo: "pantallas", pantalla: "+300%", cifra: "+300%" },
+    k: "Un miércoles, a media mañana", t: "Una acción tuya sube 300% en un día",
+    x: "Un foro de internet decidió que esa empresa vale cuatro veces más. Nadie sabe hasta cuándo.",
+    o: [
+      { t: "Vender todo ahora", d: { cash: 4000, cri: 2, msg: "Vendes en plena locura. Al día siguiente cae a la mitad, y tú ya estás afuera." } },
+      { t: "Vender la mitad", d: { cash: 2000, animo: 1, msg: "Te aseguras la mitad y dejas correr el resto. La euforia se desinfla, y te queda la tranquilidad de no haber sido codicioso." } },
+      { t: "Aguantar: esto llega a la luna", azar: { esc: [
+        { p: 25, r: "Sube otro 200%", nivel: "exito", d: { cash: 10000, animo: 2, msg: "Sube otro 200% antes de caer. Sales tarde y con suerte, muchísima suerte." } },
+        { p: 75, r: "Vuelve a donde estaba", nivel: "fallo", d: { animo: -1, msg: "En una semana vuelve a donde estaba. Fuiste rico en papel por un rato." } },
+      ] } },
+    ],
+    porTi: { t: "Llegaste tarde", d: { msg: "Para cuando reaccionas, la acción ya volvió a caer. Fue un buen día, pero para otros." } },
+  },
+  /* El dato del amigo: Martha Stewart vendió sus acciones de ImClone
+     un día antes de una mala noticia, en 2001. Terminó cinco meses
+     presa, y no por la venta: por mentir sobre ella. */
+  {
+    id: 9880, min: 0, max: 6, susto: "dato", seg: 6, cartera: 2000, bueno: true,
+    escena: { fondo: "casa", pantalla: "«Vende todo antes del viernes»", objeto: "celular" },
+    k: "Un martes por la noche, por mensaje", t: "«Vende todo antes del viernes. No preguntes»",
+    x: "Te escribe un amigo que trabaja en la empresa. Tienes acciones de esa empresa.",
+    o: [
+      { t: "Vender esa misma noche", d: { cash: 3000, luego: [{ id: 7808, en: 2 }], msg: "Vendes. El viernes la acción cae 15%, y tú ya no estabas. Demasiado perfecto." } },
+      { t: "Ignorar el mensaje", d: { cash: -800, cri: 2, msg: "Dejas el mensaje en visto. El viernes la acción cae; perdiste algo de plata, y duermes tranquilo." } },
+      { t: "Reportarlo a cumplimiento", d: { rep: 5, red: -4, msg: "Tu amigo deja de hablarte. Meses después cae una red de uso de información privilegiada, y tu nombre no está en ella." } },
+    ],
+    porTi: { t: "Lo pensaste demasiado", d: { cri: 1, msg: "Llegó el viernes mientras lo pensabas. No hiciste nada, que a veces es lo correcto." } },
+  },
+  /* El remate: departamentos que salen a remate judicial por debajo
+     de su valor, y que a veces traen deudas escondidas. */
+  {
+    id: 9881, min: 1, max: 6, susto: "remate", seg: 5, bueno: true,
+    escena: { fondo: "edificio", pantalla: "REMATE", otro: { cara: "feliz", ropa: "#5B2C83" } },
+    k: "Un remate judicial, sala 3", t: "«¡A la una... a las dos...!»",
+    x: "Un departamento sale 30% bajo su valor. Te quedan segundos para levantar la mano.",
+    o: [
+      { t: "Levantar la mano y pujar fuerte", azar: { s: "cri", esc: [
+        { p: 60, r: "Buen negocio", nivel: "exito", d: { cash: 6000, cri: 2, msg: "Te lo adjudican bajo su valor y lo vendes al año. Una de las mejores jugadas de tu vida." } },
+        { p: 40, r: "Venía con deudas", nivel: "fallo", d: { cash: -3000, animo: -1, msg: "Ganas el remate y descubres deudas de gastos comunes que nadie mencionó. Lo vendes al costo, cansado." } },
+      ] } },
+      { t: "Pujar una vez y retirarte", d: { cri: 2, msg: "Un profesional de los remates sube cada vez que tú subes. Te retiras a tiempo." } },
+      { t: "Solo mirar y aprender", d: { cri: 3, msg: "Miras cómo se hace. La próxima vez vas a saber qué preguntar antes." } },
+    ],
+    porTi: { t: "Bajó el martillo", d: { msg: "«¡Vendido!», al señor de la primera fila. Te quedas con las ganas." } },
+  },
+  /* La ronda de un amigo: los primeros inversionistas de Uber pusieron
+     5.000 dólares; la mayoría de las empresas nuevas, en cambio, cierra. */
+  {
+    id: 9882, min: 1, max: 6, susto: "ronda", seg: 8, bueno: true,
+    escena: { fondo: "casa", pantalla: "Ronda semilla · cierra hoy", objeto: "laptop" },
+    k: "Las 11:52 de la noche", t: "«Cierro la ronda a medianoche. ¿Entras?»",
+    x: "Un amigo de la universidad levanta plata para su empresa nueva. Te ofrece una parte pequeña.",
+    o: [
+      { t: "Entrar", d: { cash: -4000, luego: [{ azar: [{ id: 7809, p: 0.25, bueno: true }, { id: 7810, p: 0.75, bueno: false }], en: 4, s: "cri" }], msg: "Transfieres a las 11:58. Ahora eres dueño de un pedacito de un sueño ajeno." } },
+      { t: "Pedirle los números primero", d: { cri: 3, msg: "Te manda una planilla con más optimismo que datos. No entras, y aprendes cómo se mira una empresa nueva." } },
+      { t: "Decirle que no", d: { red: -1, msg: "Le deseas suerte. Lo dices en serio, y él lo sabe." } },
+    ],
+    porTi: { t: "Dieron las doce", d: { msg: "Se hace medianoche. Tu amigo cierra la ronda sin ti." } },
+  },
+  /* El ascensor: la «charla de ascensor» existe por algo. Treinta pisos
+     son unos cuarenta segundos. */
+  {
+    id: 9883, min: 0, max: 6, susto: "ascensor", seg: 6, bueno: true,
+    escena: { fondo: "edificio", ascensor: true, pantalla: "30", otro: { cara: "malo", ropa: "#1B2433" } },
+    k: "Lunes, 8:12, en el ascensor", t: "Sube contigo el dueño de la empresa más grande del país",
+    x: "Treinta pisos. Él mira su celular. Tú tienes una idea para su empresa.",
+    o: [
+      { t: "Contarle tu idea en 30 segundos", chk: { s: "red", dif: 45,
+        ok: { car: 6, rep: 5, red: 6, cash: 2000, msg: "Se baja en el piso 30 y te dice: «Mándame eso». Esa semana te llaman de su oficina." },
+        no: { rep: -1, animo: -1, msg: "Te enredas en el piso 12 y él vuelve a su celular el resto del viaje." } } },
+      { t: "Saludarlo y presentarte", d: { red: 4, msg: "Te da la mano y repite tu nombre. Ya te conoce, que no es poco." } },
+      { t: "Mirar tu celular", d: { ene: 2, msg: "Treinta pisos en silencio. Él se baja, y la oportunidad también." } },
+    ],
+    porTi: { t: "Llegó a su piso", d: { msg: "Se abren las puertas en el piso 30 antes de que te decidas." } },
+  },
+  /* La oferta que vence: las «ofertas que explotan», con plazo de
+     horas o minutos, son una táctica conocida de reclutadores. */
+  {
+    id: 9884, min: 1, max: 5, susto: "oferta", seg: 7, conJefe: true, bueno: true,
+    escena: { fondo: "casa", pantalla: "Headhunter · llamada", objeto: "celular" },
+    k: "Un miércoles, en tu hora de almuerzo", t: "«40% más de sueldo. Necesito tu sí antes de colgar»",
+    x: "Una firma de la competencia te quiere. El headhunter no te da ni una noche para pensarlo.",
+    o: [
+      { t: "Aceptar", mudaFirma: true, d: { sueldo: 1.4, car: 3, red: -2, deja: "saltaste", luego: [{ id: 7101, en: 1 }], msg: "Dices que sí antes de colgar. El lunes empiezas en otra firma, con otra placa y otro sueldo." } },
+      { t: "Usarla para pedir aumento aquí", chk: { s: "rep", dif: 50,
+        ok: { sueldo: 1.15, car: 2, msg: "Tu jefe iguala una parte para no perderte. Te quedas, ganando más." },
+        no: { rep: -3, msg: "Tu jefe te dice que te vayas si quieres. No te vas, pero ya sabe que miras afuera." } } },
+      { t: "Decir que no", d: { rep: 2, deja: "leal", luego: [{ id: 7105, en: 2 }], msg: "Le dices que estás bien donde estás. Alguien en tu firma se entera, y lo anota." } },
+    ],
+    porTi: { t: "El headhunter colgó", d: { msg: "«Te entiendo, se la ofrezco al siguiente», y cuelga." } },
+  },
+  /* La billetera: en un experimento de 2019 en 40 países, se devolvieron
+     más billeteras cuanta más plata tenían adentro. */
+  {
+    id: 9885, min: 0, max: 6, susto: "billetera", seg: 6, bueno: true, plataFija: true,
+    escena: { fondo: "calle", dia: true, objeto: "billetera" },
+    k: "Un viernes, caminando al trabajo", t: "Una billetera con 2.000 dólares en la vereda",
+    x: "Nadie mira. Adentro hay una cédula, tarjetas y un fajo de billetes.",
+    o: [
+      { t: "Buscar al dueño", d: { rep: 3, animo: 1, luego: [{ id: 7811, en: 2 }], msg: "Lo encuentras por la cédula y se la devuelves en su oficina. No se lo puede creer." } },
+      { t: "Quedártela", d: { cash: 2000, animo: -1, msg: "Nadie te vio. Igual piensas en eso cada vez que pasas por esa esquina." } },
+      { t: "Dejarla en la comisaría", d: { cri: 1, msg: "Llenas un formulario y te vas. Nunca sabrás si llegó a su dueño." } },
+    ],
+    porTi: { t: "Alguien fue más rápido", d: { msg: "Un ciclista frena, la levanta y sigue de largo." } },
+  },
+  /* El desmayo en la calle: el «efecto espectador» dice que cuanta más
+     gente mira, menos ayuda. La RCP en los primeros minutos duplica o
+     triplica las chances de sobrevivir. */
+  {
+    id: 9886, min: 0, max: 6, susto: "desmayo", seg: 5, bueno: true,
+    escena: { fondo: "calle", dia: true, otro: { cara: "triste", tendido: true } },
+    k: "A la salida del metro", t: "Un señor cae al suelo frente a ti y no respira",
+    x: "La gente se detiene y mira. Nadie se mueve.",
+    o: [
+      { t: "Hacerle RCP hasta que llegue la ambulancia", d: { ene: -10, rep: 3, animo: 2, luego: [{ id: 7812, en: 1 }], msg: "Treinta compresiones, dos respiraciones, una y otra vez. Cuando llega la ambulancia, respira." } },
+      { t: "Gritar pidiendo un médico", d: { red: 2, animo: 1, msg: "Una enfermera que pasaba toma el control. Tú llamas a la ambulancia. Entre los dos, lo logran." } },
+      { t: "Llamar a la ambulancia", d: { ene: -3, msg: "La ambulancia tarda doce minutos. Llega a tiempo, por poco." } },
+    ],
+    porTi: { t: "Te quedaste mirando", d: { animo: -1, msg: "Te quedas mirando, como todos. Alguien más actúa. Esa noche te cuesta dormir." } },
+  },
+  /* El vuelo sobrevendido: en 2017 sacaron a rastras a un pasajero de
+     un vuelo de United; desde entonces las aerolíneas pagan hasta diez
+     mil dólares por un asiento. */
+  {
+    id: 9887, min: 0, max: 6, susto: "vuelo", seg: 6, bueno: true, plataFija: true,
+    escena: { fondo: "aeropuerto", pantalla: "VUELO SOBREVENDIDO", otro: { cara: "feliz", ropa: "#C0392B" } },
+    k: "Puerta 22, a punto de embarcar", t: "«Pagamos 800 dólares a quien ceda su asiento»",
+    x: "El vuelo está lleno. El de mañana sale a la misma hora.",
+    o: [
+      { t: "Levantar la mano ya", d: { cash: 800, ene: -4, msg: "Llegas un día tarde, con 800 dólares y una noche de hotel pagada." } },
+      { t: "Esperar a que suban la oferta", azar: { esc: [
+        { p: 50, r: "Suben a 2.000", nivel: "exito", d: { cash: 2000, ene: -4, msg: "Nadie se ofrece. Suben a 2.000, y tu mano es la primera." } },
+        { p: 50, r: "Otro se adelanta", nivel: "fallo", d: { msg: "Otro pasajero levanta la mano antes. Te quedas con tu asiento y con las ganas." } },
+      ] } },
+      { t: "Quedarte: tienes una reunión", d: { rep: 1, msg: "Llegas a tiempo a la reunión. Nadie sabrá nunca lo que te costó." } },
+    ],
+    porTi: { t: "Otro se levantó", d: { msg: "Otro pasajero se levanta primero, feliz." } },
+  },
 ];
 const IDS_SUSTO = SUSTOS.map((e) => e.id);
-/* el susto que le puede tocar a esta partida, si toca */
+/* Uno de cada tres turnos trae una decisión con reloj. Era 16%, y con
+   tres sustos se veían 2 o 3 por vida; ahora son 21 y salen unas 6
+   (Alessandro, 3-dic-2026: «súbele un poco el porcentaje»). */
+const SUSTO_PROB = 0.33;
+/* el susto que le puede tocar a esta partida, si toca: solo los que
+   tienen sentido para tu vida */
 const sustoPosible = (st) => SUSTOS.filter((e) => st.vistos.indexOf(e.id) < 0
-  && (!e.cartera || numero(st.cartera, 0) >= e.cartera));
+  && (!e.cartera || numero(st.cartera, 0) >= e.cartera)
+  && (!e.conJefe || !sinJefe(st))
+  && (!e.familia || entero(st.hijos, 0, 0, 8) > 0 || st.pareja === "casado" || st.pareja === "noviazgo")
+  && entero(st.rango, 0, 0, 6) >= numero(e.min, 0) && entero(st.rango, 0, 0, 6) <= numero(e.max, 6));
 
 function PersonaSusto({ x, y, s = 1, piel = "#EDC3A0", pelo = "corto", colorPelo = "#1B2433", ropa, cara = "miedo", gorra, mascara }) {
   return (
@@ -58930,7 +59341,7 @@ function Motor() {
        delante cuando todo lo demás ya está contado. */
     /* un susto, de vez en cuando (una vez cada uno por vida): suma una
        escena corta a la etapa, con su reloj */
-    if (st.turno >= 2 && azar() < 0.16) {
+    if (st.turno >= 2 && azar() < SUSTO_PROB) {
       const su = elegirAzar(sustoPosible(st).filter((e) => usados.indexOf(e.id) < 0));
       if (su) { lista.push(su); usados.push(su.id); }
     }
@@ -59596,6 +60007,13 @@ function Motor() {
       if (sube > 0) cambios.push({ k: "ene", v: 0, nota: "Energía al 100%" });
     }
     if (d.mercado) st.shock = (st.shock || 0) + d.mercado;
+    /* una oferta o un aumento: multiplica el sueldo (la oferta que vence
+       antes de colgar, 3-dic-2026) */
+    if (d.sueldo && !sinJefe(st)) {
+      const f = clamp(numero(d.sueldo, 1), 0.5, 2);
+      st.sueldoMult = clamp(numero(st.sueldoMult, 1) * f, 0.3, TOPE_MULT);
+      cambios.push({ k: "cash", v: 0, nota: "sueldo " + (f >= 1 ? "+" : "") + Math.round((f - 1) * 100) + "%" });
+    }
     if (d.msg) st.titulares = st.titulares.concat({ q: String(2026 + st.turno), t: d.msg.split(".")[0] });
     if (ev && ev.id != null) st.vistos = st.vistos.concat(ev.id);
 
