@@ -69,7 +69,6 @@ const MARCAS = {
   "memoria con colores": "Cada casilla tiene su color",
   "orden con intentos": "Equivocarte cuesta un intento",
   "pestaña de términos": "El diccionario",
-  "vida: lo que cuesta": "Lo que cuesta tu vida",
   "vida: tu gente explicada": "Esto no se compra",
   "vida: caprichos dentro": "Ninguno de estos es un error",
   "vida: peso del tren": "por ciento de lo que entra",
