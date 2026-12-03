@@ -104,6 +104,12 @@ const MARCAS = {
   "cierre de año": "Cierre de año",
   "apertura: fondo": "Del otro lado de la mesa",
 
+  /* las decisiones rápidas: el reloj, y una mala y una buena de las
+     que más salen (no piden ni familia, ni jefe, ni cartera) */
+  "decisión rápida: el reloj": "Decide:",
+  "decisión rápida: la coima": "Esto lo arreglamos aquí mismo",
+  "decisión rápida: la billetera": "Una billetera con 2.000 dólares",
+
   /* cartera: lo real, y las dos decisiones que se toman a la vista */
   "cartera: reparto real": "Cómo está repartido ahora mismo",
   "cartera: cuánto inviertes": "¿Cuánto inviertes?",
