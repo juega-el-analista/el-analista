@@ -9,7 +9,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
    ============================================================ */
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@400..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Nunito:wght@400..800&family=Inter:opsz,wght@14..32,400..800&display=swap');
 
 .ea-root{
   /* Las tres voces del juego, en un solo sitio. Antes eran Archivo Narrow
@@ -976,6 +976,1387 @@ const CSS6 = `
 .ea-juegoPleno{background:var(--arena)}
 `;
 
+/* ---------- TEMA TERMINAL ----------
+   Traduce las hojas de estilo del juego a la paleta de una terminal
+   financiera sobre fondo blanco. No toca las hojas originales: lee cada regla con color y
+   emite la misma regla, un pelo más específica, con los colores
+   traducidos según su papel (fondo, texto, borde o sombra). Así el tema
+   sigue funcionando aunque alguien cambie o añada estilos mañana. */
+var TT_CLARO = {
+  s0: [255, 255, 255], s1: [255, 255, 255], s2: [246, 248, 250], s3: [238, 242, 246],
+  t0: [11, 18, 32], t1: [59, 70, 86], t2: [106, 118, 134],
+  ln: [217, 223, 231],
+  ambar: [214, 118, 0], oro: [176, 124, 0], verde: [14, 150, 84], rojo: [208, 52, 42],
+  cian: [8, 132, 166], azul: [40, 100, 214], lila: [112, 72, 200]
+};
+var TT_OSCURO = {
+  s0: [5, 7, 10], s1: [11, 15, 21], s2: [17, 23, 31], s3: [25, 33, 44],
+  t0: [232, 237, 243], t1: [176, 188, 201], t2: [128, 141, 156],
+  ln: [44, 58, 76],
+  ambar: [255, 159, 28], oro: [255, 201, 64], verde: [32, 214, 127], rojo: [255, 84, 73],
+  cian: [61, 214, 245], azul: [92, 160, 255], lila: [183, 140, 255]
+};
+var TT = TT_CLARO;
+function ttHex(h) {
+  h = h.slice(1);
+  if (h.length === 3 || h.length === 4) h = h.split("").map(function (c) { return c + c; }).join("");
+  var n = parseInt(h.slice(0, 6), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255, h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1];
+}
+function ttHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s = 0, h = 0, d = mx - mn;
+  if (d > 0) {
+    s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)); else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+    h *= 60;
+  }
+  return [h, s, l];
+}
+function ttAcento(h) {
+  if (h < 14 || h >= 335) return TT.rojo;
+  if (h < 36) return TT.ambar;
+  if (h < 62) return TT.oro;
+  if (h < 170) return TT.verde;
+  if (h < 200) return TT.cian;
+  if (h < 248) return TT.azul;
+  return TT.lila;
+}
+function ttRgba(c, a) {
+  a = Math.round(a * 1000) / 1000;
+  return a >= 1 ? "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")" : "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+}
+/* papel: "bg" fondo, "fg" texto, "ln" borde, "sh" sombra */
+function ttColorClaro(rgba, papel) {
+  var r = rgba[0], g = rgba[1], b = rgba[2], a = rgba[3];
+  var hsl = ttHsl(r, g, b), h = hsl[0], s = hsl[1], l = hsl[2];
+  var croma = s > 0.22 && l > 0.12 && l < 0.93 && !(s < 0.45 && l > 0.85);
+  /* un texto pastel sobre la tinta era «texto claro», no un color */
+  /* y la tinta morada casi negra era «texto oscuro»: también neutro */
+  if (papel !== "bg" && papel !== "sh" && (l > 0.7 || (l < 0.3 && s < 0.5))) croma = false;
+  if (papel === "sh") {
+    if (croma && a > 0.2 && l > 0.3) return ttRgba(ttAcento(h), Math.min(0.35, a * 0.5));
+    return ttRgba([16, 24, 40], Math.min(0.16, Math.max(a, 0.1) * 0.35));
+  }
+  if (!croma) {
+    if (papel === "bg") {
+      /* sobre blanco, un velo claro u oscuro es siempre un gris muy suave */
+      if (a < 0.5) return ttRgba([16, 24, 40], Math.min(0.06, a * 0.5 + 0.01));
+      var sup = l > 0.93 ? TT.s1 : l > 0.75 ? TT.s2 : l > 0.45 ? TT.s3 : TT.s2;
+      return ttRgba(sup, a);
+    }
+    if (papel === "ln") {
+      if (a < 0.6) return ttRgba([16, 24, 40], Math.min(0.22, a * 0.6 + 0.05));
+      return ttRgba(TT.ln, a);
+    }
+    /* texto: lo claro iba sobre la tinta, que ahora es blanca: pasa a oscuro */
+    var t = (l < 0.3 || l > 0.82) ? TT.t0 : (l < 0.45 ? TT.t1 : TT.t2);
+    if (a < 0.8) t = TT.t1;
+    return ttRgba(t, Math.max(a, 0.75));
+  }
+  var ac = ttAcento(h);
+  if (papel === "bg") {
+    if (a < 0.5) return ttRgba(ac, Math.min(0.16, a * 0.8 + 0.02));
+    var mezcla = function (t) {
+      return [0, 1, 2].map(function (q) { return Math.round(255 * (1 - t) + ac[q] * t); });
+    };
+    if (l > 0.78) return ttRgba(mezcla(0.1), a);
+    if (l < 0.3) return ttRgba(mezcla(s < 0.45 ? 0.04 : 0.1), a);
+    return ttRgba(ac, a);
+  }
+  if (papel === "ln") return ttRgba(ac, a < 0.6 ? Math.min(0.6, a * 1.2 + 0.08) : a);
+  return ttRgba(ac, Math.max(a, 0.85));
+}
+/* papel: "bg" fondo, "fg" texto, "ln" borde, "sh" sombra */
+function ttColorOscuro(rgba, papel) {
+  var r = rgba[0], g = rgba[1], b = rgba[2], a = rgba[3];
+  var hsl = ttHsl(r, g, b), h = hsl[0], s = hsl[1], l = hsl[2];
+  var croma = s > 0.22 && l > 0.12 && l < 0.93 && !(s < 0.45 && l > 0.85);
+  /* un texto pastel sobre la tinta era «texto claro», no un color */
+  /* y la tinta morada casi negra era «texto oscuro»: también neutro */
+  if (papel !== "bg" && papel !== "sh" && (l > 0.7 || (l < 0.3 && s < 0.5))) croma = false;
+  if (papel === "sh") {
+    if (croma && a > 0.2 && l > 0.3) return ttRgba(ttAcento(h), Math.min(1, a));
+    return ttRgba([0, 0, 0], Math.min(0.85, Math.max(a, 0.25) * 1.6));
+  }
+  if (!croma) {
+    if (papel === "bg") {
+      if (a < 0.5) return ttRgba(TT.t0, Math.min(0.14, a * 0.9));
+      var sup = l > 0.93 ? TT.s1 : l > 0.75 ? TT.s2 : l > 0.45 ? TT.s3 : l > 0.16 ? TT.s2 : TT.s0;
+      return ttRgba(sup, a);
+    }
+    if (papel === "ln") {
+      if (a < 0.6) return ttRgba([150, 172, 198], Math.min(0.5, a * 1.05 + 0.04));
+      return ttRgba(TT.ln, a);
+    }
+    /* texto */
+    var t = (l < 0.3 || l > 0.82) ? TT.t0 : (l < 0.5 ? TT.t2 : TT.t1);
+    if (l < 0.3 && a < 0.8) t = TT.t1;
+    return ttRgba(t, a);
+  }
+  var ac = ttAcento(h);
+  if (papel === "bg") {
+    if (a < 0.5) return ttRgba(ac, Math.min(0.3, a * 1.25 + 0.02));
+    /* los fondos muy claros o muy oscuros con tinte son superficies: se
+       quedan opacos, en negro con un toque de su color */
+    var mezcla = function (t) {
+      return [0, 1, 2].map(function (q) { return Math.round(TT.s1[q] * (1 - t) + ac[q] * t); });
+    };
+    if (l > 0.78) return ttRgba(mezcla(0.1), a);
+    if (l < 0.3) return ttRgba(mezcla(s < 0.45 ? 0.05 : 0.12), a);
+    return ttRgba(ac, a);
+  }
+  if (papel === "ln") return ttRgba(ac, a < 0.6 ? Math.min(0.7, a * 1.4 + 0.08) : a);
+  return ttRgba(ac, a < 0.5 ? Math.min(0.85, a * 1.6) : a);
+}
+function ttColor(rgba, papel) { return TT === TT_OSCURO ? ttColorOscuro(rgba, papel) : ttColorClaro(rgba, papel); }
+var TT_RE = /#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3,4}\b|rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*(?:,\s*[\d.%]+\s*)?\)|\b(?:white|black)\b|var\(--([A-Za-z0-9-]+)\)/g;
+function ttValor(v, papel) {
+  if (/url\(/.test(v)) return null;          /* dibujos en data: URI, a mano */
+  var cambio = false;
+  var out = v.replace(TT_RE, function (m, vn) {
+    if (vn) {
+      if (!/^f-/.test(vn)) { cambio = true; return "var(--tt-" + papel + "-" + vn + ", var(--" + vn + "))"; }
+      return m;
+    }
+    cambio = true;
+    var c;
+    if (m[0] === "#") c = ttHex(m);
+    else if (m === "white") c = [255, 255, 255, 1];
+    else if (m === "black") c = [0, 0, 0, 1];
+    else {
+      var p = m.slice(m.indexOf("(") + 1, -1).split(",").map(function (x) { return x.trim(); });
+      c = [+p[0], +p[1], +p[2], p[3] == null ? 1 : (/%$/.test(p[3]) ? parseFloat(p[3]) / 100 : +p[3])];
+    }
+    return ttColor(c, papel);
+  });
+  return cambio ? out : null;
+}
+function ttPapel(prop) {
+  if (/^(background|fill)/.test(prop)) return "bg";
+  if (/^(border|outline|column-rule|text-decoration)/.test(prop)) return "ln";
+  if (/shadow$/.test(prop)) return "sh";
+  if (/^(color|stroke|caret-color|accent-color|-webkit-text-fill-color|-webkit-text-stroke)/.test(prop)) return "fg";
+  return null;
+}
+function ttSelector(sel) {
+  return sel.split(",").map(function (x) {
+    x = x.trim();
+    if (!x) return x;
+    if (/^(html|body|:root|#raiz|\*)/.test(x)) return x;
+    if (/^\.ea-root(?![\w-])/.test(x)) return x.replace(/^\.ea-root(?![\w-])/, ".ea-root.ea-tt");
+    return ".ea-tt " + x;
+  }).join(",");
+}
+/* lee un bloque CSS y devuelve [ {sel, cuerpo} | {at, hijos} ] */
+function ttLeer(css) {
+  css = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  var i = 0, n = css.length;
+  function bloque() {
+    var out = [];
+    while (i < n) {
+      var j = i, prof = 0;
+      while (i < n && css[i] !== "{" && css[i] !== "}" && !(css[i] === ";" && prof === 0)) {
+        if (css[i] === "(") prof++; else if (css[i] === ")") prof--;
+        i++;
+      }
+      if (i >= n) break;
+      if (css[i] === "}") { i++; return out; }
+      if (css[i] === ";") { i++; continue; }        /* @import y similares */
+      var cab = css.slice(j, i).trim(); i++;
+      if (cab[0] === "@") out.push({ at: cab, hijos: bloque() });
+      else {
+        var k = i; while (i < n && css[i] !== "}") i++;
+        out.push({ sel: cab, cuerpo: css.slice(k, i) }); i++;
+      }
+    }
+    return out;
+  }
+  return bloque();
+}
+function ttDecls(cuerpo) {
+  var out = [], d = "", prof = 0;
+  for (var q = 0; q < cuerpo.length; q++) {
+    var ch = cuerpo[q];
+    if (ch === "(") prof++; else if (ch === ")") prof--;
+    if (ch === ";" && prof === 0) { out.push(d); d = ""; } else d += ch;
+  }
+  if (d.trim()) out.push(d);
+  return out;
+}
+var TT_VARS = {};
+function ttEmitir(nodos, enRoot) {
+  var css = "";
+  nodos.forEach(function (nd) {
+    if (nd.at) {
+      if (/^@keyframes/.test(nd.at)) {
+        var cuerpoK = ttEmitirK(nd.hijos);
+        if (cuerpoK) css += nd.at + "{" + cuerpoK + "}\n";
+      } else if (/^@(media|supports)/.test(nd.at)) {
+        var dentro = ttEmitir(nd.hijos);
+        if (dentro) css += nd.at + "{" + dentro + "}\n";
+      }
+      return;
+    }
+    var decls = [];
+    ttDecls(nd.cuerpo).forEach(function (dl) {
+      var c = dl.indexOf(":"); if (c < 0) return;
+      var prop = dl.slice(0, c).trim(), val = dl.slice(c + 1).trim();
+      if (prop.slice(0, 2) !== "--") prop = prop.toLowerCase();
+      if (prop.slice(0, 2) === "--") {
+        var vn = prop.slice(2);
+        if (/^f-/.test(vn)) return;
+        ["bg", "fg", "ln", "sh"].forEach(function (p) {
+          var nv = ttValor(val, p);
+          if (nv != null) decls.push("--tt-" + p + "-" + vn + ":" + nv);
+        });
+        return;
+      }
+      /* las letras escritas a mano (Bricolage, Rubik, Nunito) pasan a las de la terminal */
+      if ((prop === "font" || prop === "font-family") && /Bricolage|Rubik|Nunito/.test(val)) {
+        var fv = val.replace(/'Bricolage Grotesque'|"Bricolage Grotesque"|Bricolage Grotesque|'Rubik'|Rubik/g, "var(--f-dis)")
+          .replace(/'Nunito'|"Nunito"|Nunito/g, "var(--f-txt)");
+        if (prop === "font") fv = fv.replace(/(^|\s)800(\s)/, "$1700$2");
+        decls.push(prop + ":" + fv);
+        return;
+      }
+      var papel = ttPapel(prop); if (!papel) return;
+      var nv = ttValor(val, papel);
+      if (nv != null) decls.push(prop + ":" + nv);
+    });
+    if (decls.length) css += ttSelector(nd.sel) + "{" + decls.join(";") + "}\n";
+  });
+  return css;
+}
+function ttEmitirK(nodos) {
+  /* un keyframe con color se reescribe entero, con su mismo nombre */
+  var hay = false, css = "";
+  nodos.forEach(function (nd) {
+    if (nd.at) return;
+    var decls = ttDecls(nd.cuerpo).map(function (dl) {
+      var c = dl.indexOf(":"); if (c < 0) return dl;
+      var prop = dl.slice(0, c).trim().toLowerCase(), val = dl.slice(c + 1).trim();
+      var papel = ttPapel(prop); var nv = papel ? ttValor(val, papel) : null;
+      if (nv != null) { hay = true; return prop + ":" + nv; }
+      return prop + ":" + val;
+    });
+    css += nd.sel + "{" + decls.join(";") + "}";
+  });
+  return hay ? css : "";
+}
+function ttVariables() {
+  /* cada variable de color del juego, en sus tres papeles */
+  var out = [];
+  var resuelve = function (v, prof) {
+    return v.replace(/var\(--([A-Za-z0-9-]+)\)/g, function (m, vn) {
+      return prof < 4 && TT_VARS[vn] ? resuelve(TT_VARS[vn], prof + 1) : m;
+    });
+  };
+  Object.keys(TT_VARS).forEach(function (vn) {
+    if (/^f-/.test(vn)) return;
+    var v = resuelve(TT_VARS[vn], 0);
+    ["bg", "fg", "ln", "sh"].forEach(function (p) {
+      var nv = ttValor(v, p);
+      out.push("--tt-" + p + "-" + vn + ":" + (nv == null ? v : nv));
+    });
+  });
+  return ".ea-root.ea-tt{" + out.join(";") + "}\n";
+}
+var TT_CACHE = {};
+function temaTerminal(fuente, modo) {
+  var m = modo === "oscuro" ? "oscuro" : "claro";
+  if (TT_CACHE[m]) return TT_CACHE[m];
+  TT = m === "oscuro" ? TT_OSCURO : TT_CLARO;
+  TT_VARS = {};
+  TT_CACHE[m] = ttEmitir(ttLeer(fuente));
+  return TT_CACHE[m];
+}
+
+/* la capa propia de la terminal: lo que no es solo cambiar colores */
+const CSS_TT = `
+/* ======== LA TERMINAL (fondo blanco) ========
+   Blanco, ámbar y cifras en verde o rojo: la pantalla de un analista de
+   verdad. Todo va bajo .ea-root.ea-tt, un pelo más fuerte que la capa de
+   colores traducidos, para que mande el diseño y no la traducción. */
+.ea-root.ea-tt{
+  --f-dis:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-txt:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --k0:#FFFFFF; --k1:#FFFFFF; --k2:#F6F8FA; --k3:#EEF2F6; --kl:#D9DFE7; --kl2:#C2CCD8;
+  --x0:#0B1220; --x1:#3B4656; --x2:#6A7686;
+  --amb:#F08C00; --ambT:#B35F00; --amb2:#FFA020; --ambS:rgba(240,140,0,0.1);
+  --sube:#0E9654; --baja:#D0342A; --cian:#0884A6; --oro:#B07C00;
+  background-color:var(--k0); color:var(--x0); font-family:var(--f-txt);
+  font-optical-sizing:auto; font-variant-numeric:tabular-nums lining-nums; font-feature-settings:"tnum" 1,"lnum" 1;
+  background-image:
+    linear-gradient(rgba(16,24,40,0.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(16,24,40,0.045) 1px,transparent 1px),
+    radial-gradient(90vw 60vh at 50% -10%,rgba(240,140,0,0.07),transparent 60%);
+  background-size:28px 28px,28px 28px,auto;
+}
+.ea-root.ea-tt ::selection{background:var(--amb);color:#000}
+.ea-root.ea-tt .ea-mono{font-family:var(--f-num);font-weight:500;letter-spacing:-.01em}
+.ea-root.ea-tt .ea-dis{font-family:var(--f-dis)}
+.ea-root.ea-tt .ea-h1{font-family:var(--f-dis);font-weight:700;color:var(--x0);letter-spacing:-.02em}
+
+/* ---- todo lo que era redondo y blando, ahora recto ---- */
+.ea-root.ea-tt :is(.ea-panel,.ea-memo,.ea-op,.ea-tabs,.ea-tab,.ea-btn,.ea-btnO,.ea-btnJugar,.ea-jugarYa,
+  .ea-comprar,.ea-guiaB,.ea-aplicar,.ea-modal,.ea-placa,.ea-cinta,.ea-guia,.ea-dia,.ea-heroPortada,
+  .ea-animoPill,.ea-caja,.ea-campo,.ea-cerrar,.ea-mini,.ea-grupo,.ea-noti,.ea-lec,.ea-titular,
+  .ea-anuncio,.ea-reglasCaja,.ea-legadoBar,.ea-xpBar,.ea-xpFill,.ea-perfil,.ea-item,.ea-opcion,
+  .ea-elige,.ea-preset,.ea-deal,.ea-fondoC,.ea-gente,.ea-hoja,.ea-susto,.ea-porQue,.ea-glos,.ea-consejo,
+  .ea-reparto,.ea-repartoBar,.ea-sello,.ea-chip,.ea-cultura,.ea-opSolo,.ea-opEtq,.ea-modalX,.ea-aviso,.ea-avisoB){
+  border-radius:3px}
+
+/* ---- la cinta de cotizaciones ---- */
+.ea-tt .ea-bolsa{position:relative;display:flex;align-items:stretch;height:30px;margin:0 0 10px;
+  background:#F6F8FA;border:1px solid var(--kl);border-radius:3px;overflow:hidden;
+  font-family:var(--f-num);font-size:12px;line-height:28px;white-space:nowrap}
+.ea-tt .ea-bolsaK{flex:none;padding:0 10px;background:var(--amb);color:#000;font-weight:700;
+  letter-spacing:.06em;font-size:11px;display:flex;align-items:center;gap:6px}
+.ea-tt .ea-bolsaK i{width:7px;height:7px;border-radius:50%;background:#F6F8FA;display:inline-block;
+  animation:ea-ttLatido 1.6s ease-in-out infinite}
+.ea-tt .ea-bolsaVia{flex:1;overflow:hidden;position:relative;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.ea-tt .ea-bolsaRiel{display:inline-flex;gap:0;padding-left:12px;animation:ea-ttRiel 48s linear infinite}
+.ea-tt .ea-bolsa:hover .ea-bolsaRiel{animation-play-state:paused}
+.ea-tt .ea-bolsaI{display:inline-flex;gap:7px;padding:0 16px;border-right:1px solid #E1E6EC}
+.ea-tt .ea-bolsaI b{color:var(--ambT);font-weight:600}
+.ea-tt .ea-bolsaI span{color:var(--x0)}
+.ea-tt .ea-bolsaI em{font-style:normal}
+.ea-tt .tt-sube{color:var(--sube)} .ea-tt .tt-baja{color:var(--baja)} .ea-tt .tt-igual{color:var(--x2)}
+@keyframes ea-ttRiel{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes ea-ttLatido{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes ea-ttCursor{0%,49%{opacity:1}50%,100%{opacity:0}}
+.ea-quieto.ea-tt .ea-bolsaRiel,.ea-quieto.ea-tt .ea-bolsaK i{animation:none}
+@media (prefers-reduced-motion:reduce){.ea-tt .ea-bolsaRiel,.ea-tt .ea-bolsaK i{animation:none}}
+
+/* ---- la placa: el panel del perfil, con su barra de título ---- */
+.ea-root.ea-tt .ea-placa{background:linear-gradient(180deg,#F8F9FB,var(--k1));border:1px solid var(--kl);
+  border-top:none;padding:40px 18px 16px;box-shadow:0 20px 50px rgba(16,24,40,0.077)}
+.ea-root.ea-tt .ea-placa::before{content:"PERFIL  ·  EA <GO>";height:24px;background:var(--amb);
+  color:#000;font:700 11px/24px var(--f-num);letter-spacing:.12em;padding:0 12px;text-align:left}
+.ea-root.ea-tt .ea-nombre{color:var(--x0);font-family:var(--f-dis);font-weight:700;font-size:26px;letter-spacing:-.01em}
+.ea-root.ea-tt .ea-sub,.ea-root.ea-tt .ea-quien{color:var(--x1);font-family:var(--f-num);font-size:12px;font-weight:500}
+.ea-root.ea-tt .ea-quien svg{color:var(--ambT)}
+.ea-root.ea-tt .ea-reloj{color:var(--x2);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-reloj > .ea-dis:first-child{color:var(--ambT);font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-patK{color:var(--x2);font-family:var(--f-num);letter-spacing:.14em}
+.ea-root.ea-tt .ea-plata{font-family:var(--f-num);font-weight:600;color:var(--sube);font-size:32px;letter-spacing:-.02em}
+.ea-root.ea-tt .ea-plata.neg{color:var(--baja)}
+.ea-root.ea-tt .ea-signos{color:var(--x1)}
+.ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
+.ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
+.ea-root.ea-tt .ea-pat{width:184px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-placaCab{flex-basis:100%;display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-bottom:-6px}
+.ea-root.ea-tt .ea-placaFecha{display:flex;align-items:center;gap:12px;font:600 12px var(--f-num);color:var(--x1);letter-spacing:.02em;white-space:nowrap}
+.ea-root.ea-tt .ea-placaFecha span{display:inline-flex;align-items:center;gap:5px}
+.ea-root.ea-tt .ea-placaAno{color:var(--ambT);text-transform:uppercase;letter-spacing:.08em}
+.ea-root.ea-tt .ea-placaTop{flex-basis:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"izq der" "graf graf";align-items:start;gap:10px 16px}
+.ea-root.ea-tt .ea-placaIzq{grid-area:izq;min-width:0}
+.ea-root.ea-tt .ea-placaIzq .ea-quien{margin-top:8px}
+.ea-root.ea-tt .ea-placaIzq .ea-cultura{white-space:nowrap}
+.ea-root.ea-tt .ea-placaDer{grid-area:der;display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-top:6px}
+.ea-root.ea-tt .ea-placaDer .ea-placaFecha{flex-wrap:wrap;justify-content:flex-end;gap:6px 12px}
+.ea-root.ea-tt .ea-placaDer .ea-reloj{margin:0}
+.ea-root.ea-tt .ea-placaDer .ea-reloj{margin-top:14px}
+.ea-root.ea-tt .ea-placaDer .ea-pat{width:auto;min-width:200px}
+.ea-root.ea-tt .ea-placaDer .ea-patK{font-size:13px;letter-spacing:.12em;font-weight:600;color:var(--x1)}
+.ea-root.ea-tt .ea-placaDer .ea-pat .ea-plata{font-size:29px;line-height:1.15;margin-top:2px}
+.ea-root.ea-tt .ea-placaDer .ea-patSueldo{font-size:14px;color:var(--x1);margin-top:6px}
+.ea-root.ea-tt .ea-placaDer .ea-patLey{font-size:13px}
+.ea-root.ea-tt .ea-placaGraf{grid-area:graf;margin:0;justify-self:center;width:100%;max-width:420px}
+.ea-root.ea-tt .ea-patGrande .ea-patCurva{margin:0}
+.ea-root.ea-tt .ea-pat .ea-plata{font-size:26px;line-height:1.15}
+.ea-root.ea-tt .ea-patCurva{position:relative;margin:3px 0 0}
+.ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
+.ea-root.ea-tt .ea-patCurva.tt-sube{color:var(--sube)} .ea-root.ea-tt .ea-patCurva.tt-baja{color:var(--baja)} .ea-root.ea-tt .ea-patCurva.tt-igual{color:var(--x2)}
+.ea-root.ea-tt .ea-patRef{stroke:var(--x2);stroke-width:1;stroke-dasharray:2 3;opacity:.55}
+.ea-root.ea-tt .ea-patLinea{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;
+  stroke-dasharray:1;stroke-dashoffset:0;animation:ea-patTrazo .9s cubic-bezier(.3,.7,.3,1) both}
+.ea-root.ea-tt .ea-patArea{animation:ea-patAparece .9s ease both}
+.ea-root.ea-tt .ea-patPunto{fill:currentColor}
+.ea-root.ea-tt .ea-patHalo{fill:currentColor;opacity:.25;transform-box:fill-box;transform-origin:center;animation:ea-patLatido 1.8s ease-out infinite}
+@keyframes ea-patTrazo{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ea-patAparece{from{opacity:0}to{opacity:1}}
+@keyframes ea-patLatido{0%{transform:scale(.5);opacity:.45}100%{transform:scale(1.6);opacity:0}}
+.ea-root.ea-tt .ea-patTag{display:flex;justify-content:space-between;align-items:baseline;height:13px;font:600 10.5px/13px var(--f-num);letter-spacing:0;color:currentColor;white-space:nowrap}
+.ea-root.ea-tt .ea-patTag em{font-style:normal;font-weight:500;font-size:10px;color:var(--x2);letter-spacing:.04em}
+.ea-root.ea-tt .ea-patRep{margin-top:5px}
+.ea-root.ea-tt .ea-patBarra{display:flex;gap:2px;height:6px}
+.ea-root.ea-tt .ea-patBarra span{display:block;border-radius:2px;min-width:2px;transition:width .6s cubic-bezier(.2,.8,.3,1)}
+.ea-root.ea-tt .ea-patBarra .ef,.ea-root.ea-tt .ea-patLey i.ef{background:var(--cian)}
+.ea-root.ea-tt .ea-patBarra .ca,.ea-root.ea-tt .ea-patLey i.ca{background:var(--amb)}
+.ea-root.ea-tt .ea-patLey{display:flex;justify-content:space-between;gap:6px;margin-top:4px;font-size:10.5px;color:var(--x2)}
+.ea-root.ea-tt .ea-patLey span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ea-root.ea-tt .ea-patLey i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.ea-root.ea-tt .ea-patLey b,.ea-root.ea-tt .ea-patSueldo b{color:var(--x0);font-weight:600}
+.ea-root.ea-tt .ea-patSueldo{font-size:10.5px;color:var(--x2);margin-top:3px}
+.ea-root.ea-tt .ea-patSueldo .mal,.ea-root.ea-tt .ea-patSueldo .mal b{color:var(--baja)}
+.ea-quieto .ea-patLinea,.ea-quieto .ea-patArea,.ea-quieto .ea-patHalo{animation:none}
+.ea-root.ea-tt .ea-stats{border-top:1px dashed var(--kl)}
+.ea-root.ea-tt .ea-xpTop{color:var(--x1);font-family:var(--f-num);font-size:11px;letter-spacing:.06em}
+.ea-root.ea-tt .ea-xpSig{color:var(--x2)}
+.ea-root.ea-tt .ea-xpBar{height:6px;background:#E6EAF0;border-radius:0;box-shadow:inset 0 0 0 1px #D9DFE7;
+  background-image:repeating-linear-gradient(90deg,transparent 0 9px,rgba(255,255,255,.9) 9px 10px)}
+.ea-root.ea-tt .ea-xpFill{border-radius:0;background:linear-gradient(90deg,#D97A00,var(--amb));box-shadow:0 0 12px rgba(240,140,0,0.45)}
+.ea-root.ea-tt .ea-xpFill.ea-xpVida{background:linear-gradient(90deg,#0B7A45,var(--sube));box-shadow:0 0 12px rgba(14,150,84,0.4)}
+.ea-root.ea-tt .ea-anilloFondo{fill:#F3F5F8;stroke:#E1E6EC}
+.ea-root.ea-tt .ea-anilloN{color:var(--x0);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-anilloK{color:var(--x2);font-family:var(--f-num);letter-spacing:.08em}
+.ea-root.ea-tt .ea-animoPill{background:var(--k2);border:1px solid var(--kl);color:var(--x1);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-legado{color:var(--x1);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-legadoN{color:var(--ambT)}
+.ea-root.ea-tt .ea-legadoSig{color:var(--x2)}
+.ea-root.ea-tt .ea-legadoBar{background:#E6EAF0}
+.ea-root.ea-tt .ea-legadoBar i{background:var(--amb)}
+.ea-root.ea-tt .ea-cultura{background:rgba(176,124,0,0.12);color:var(--oro);border:1px solid rgba(176,124,0,0.35)}
+.ea-root.ea-tt .ea-repartoBar{background:#E6EAF0}
+.ea-root.ea-tt .ea-repEf{background:var(--cian)} .ea-root.ea-tt .ea-repCa{background:var(--amb)}
+
+/* ---- la cinta del año ---- */
+.ea-root.ea-tt .ea-cinta{background:#F6F8FA;border:1px solid var(--kl);border-top:none;color:var(--x2);
+  font-family:var(--f-num);font-size:11.5px}
+.ea-root.ea-tt .ea-cintaK{color:var(--ambT)}
+.ea-root.ea-tt .ea-punto{background:var(--amb);border-radius:0;width:8px;height:8px}
+.ea-root.ea-tt .ea-punto.ido{background:#CBD3DD}
+
+/* ---- las pestañas, como teclas de función ---- */
+.ea-root.ea-tt .ea-tabs{background:transparent;border:none;padding:0;gap:6px;counter-reset:ea-fk;margin-top:10px}
+.ea-root.ea-tt .ea-tab{background:var(--k2);border:1px solid var(--kl);color:var(--ambT);font-family:var(--f-num);
+  font-weight:600;font-size:11.5px;letter-spacing:.08em;padding:9px 6px}
+.ea-root.ea-tt .ea-tab::before{counter-increment:ea-fk;content:"F" counter(ea-fk);color:var(--x2);
+  font-weight:500;margin-right:7px}
+.ea-root.ea-tt .ea-tab:hover:not(:disabled){background:var(--k3);border-color:var(--amb);color:var(--ambT)}
+.ea-root.ea-tt .ea-tab.on{background:var(--amb);color:#000;border-color:var(--amb)}
+.ea-root.ea-tt .ea-tab.on::before{color:rgba(16,24,40,0.077)}
+.ea-root.ea-tt .ea-tab:after{display:none}
+
+/* ---- el memo: la pantalla de la decisión ---- */
+.ea-root.ea-tt .ea-memo{background:var(--k1);color:var(--x0);border:1px solid var(--kl);border-left:3px solid var(--amb);
+  box-shadow:0 24px 60px rgba(16,24,40,0.084)}
+.ea-root.ea-tt .ea-memoHead{color:var(--ambT);font-family:var(--f-num);font-weight:600;letter-spacing:.14em;
+  border-bottom:1px dashed var(--kl2)}
+.ea-root.ea-tt .ea-memoHead.clave{border-bottom:1px solid var(--amb)}
+.ea-root.ea-tt .ea-memoTit{color:var(--x0);font-family:var(--f-dis);font-weight:700;letter-spacing:-.01em}
+.ea-root.ea-tt .ea-memoTxt{color:var(--x1)}
+.ea-root.ea-tt .ea-porQue{background:rgba(8,132,166,0.07);color:var(--cian);border:1px solid rgba(8,132,166,0.25)}
+.ea-root.ea-tt .ea-memo-corona{border-left-color:var(--oro);box-shadow:0 0 0 1px rgba(176,124,0,0.25),0 24px 60px rgba(16,24,40,0.084)}
+.ea-root.ea-tt .ea-memo-corazon{border-left-color:var(--baja)}
+.ea-root.ea-tt .ea-memo-sello{border-left-color:var(--x2)}
+
+/* ---- las opciones ---- */
+.ea-root.ea-tt .ea-op{background:var(--k2);color:var(--x0);border:1px solid var(--kl);box-shadow:none;
+  font-family:var(--f-txt);font-weight:600;transition:border-color .15s,background .15s,transform .15s}
+.ea-root.ea-tt .ea-op:hover:not(:disabled){background:#FFF6EA;border-color:var(--amb);transform:translateX(3px)}
+.ea-root.ea-tt .ea-op:active:not(:disabled){transform:translateX(1px)}
+.ea-root.ea-tt .ea-op:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.ea-root.ea-tt .ea-opN{color:#000;background:var(--amb);font-family:var(--f-num);font-weight:700;
+  padding:0 6px;border-radius:2px;margin-right:4px}
+.ea-root.ea-tt .ea-opTag{color:var(--x2);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-opSolo,.ea-root.ea-tt .ea-opEtq{color:var(--ambT);border-color:rgba(240,140,0,0.5)}
+.ea-root.ea-tt .ea-opSueldo{color:var(--sube);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-opAzar{background:rgba(16,24,40,0.036);color:var(--x1)}
+.ea-root.ea-tt .ea-op.rara{background:linear-gradient(90deg,rgba(40,100,214,0.12),var(--k2) 60%);border-color:#2864D6;
+  box-shadow:0 0 0 1px rgba(40,100,214,0.25),0 0 18px rgba(40,100,214,0.15)}
+.ea-root.ea-tt .ea-op.dorada{background:linear-gradient(90deg,rgba(176,124,0,0.14),var(--k2) 60%);border-color:var(--oro);
+  box-shadow:0 0 0 1px rgba(176,124,0,0.3),0 0 22px rgba(176,124,0,0.18)}
+.ea-root.ea-tt .ea-op.iconica{background:linear-gradient(100deg,rgba(208,52,42,0.18),rgba(240,140,0,0.14) 45%,rgba(112,72,200,0.16));
+  border-color:var(--amb);box-shadow:0 0 0 1px rgba(240,140,0,0.35),0 0 28px rgba(217,96,30,0.28)}
+.ea-root.ea-tt .ea-op.sinfuerza{background:rgba(16,24,40,0.012);color:var(--x2);border-color:rgba(208,52,42,0.35)}
+
+/* ---- botones ---- */
+.ea-root.ea-tt :is(.ea-btn,.ea-btnJugar,.ea-jugarYa,.ea-comprar,.ea-guiaB,.ea-aplicar){background:var(--amb);color:#000;
+  border:1px solid var(--amb);font-family:var(--f-num);font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  box-shadow:0 0 0 1px rgba(16,24,40,0.084),0 8px 22px rgba(240,140,0,0.22)}
+.ea-root.ea-tt :is(.ea-btn,.ea-btnJugar,.ea-jugarYa,.ea-comprar,.ea-guiaB,.ea-aplicar):hover:not(:disabled){background:var(--amb2);border-color:var(--amb2)}
+.ea-root.ea-tt :is(.ea-btn,.ea-btnJugar,.ea-jugarYa,.ea-comprar,.ea-guiaB,.ea-aplicar):disabled{background:#E3E7EC;border-color:#E3E7EC;color:var(--x2);box-shadow:none}
+.ea-root.ea-tt .ea-btnO{background:transparent;color:var(--ambT);border:1px solid var(--amb);font-family:var(--f-num);
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.ea-root.ea-tt .ea-btnO:hover:not(:disabled){background:var(--ambS)}
+.ea-root.ea-tt .ea-atras,.ea-root.ea-tt .ea-cerrar{color:var(--x2);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-atras:hover,.ea-root.ea-tt .ea-cerrar:hover{color:var(--ambT)}
+.ea-root.ea-tt .ea-cerrar{background:transparent;border:1px dashed var(--kl2)}
+
+/* ---- paneles, ventanas y guía ---- */
+.ea-root.ea-tt :is(.ea-panel,.ea-dia,.ea-guia,.ea-caja){background:var(--k1);border:1px solid var(--kl);color:var(--x0);box-shadow:none}
+.ea-root.ea-tt .ea-guia{border-left:3px solid var(--cian)}
+.ea-root.ea-tt .ea-guiaK{color:var(--cian);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-guiaT{color:var(--x0)} .ea-root.ea-tt .ea-guiaX{color:var(--x1)}
+.ea-root.ea-tt .ea-modalFondo{background:rgba(16,24,40,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.ea-root.ea-tt .ea-modal{background:var(--k1);border:1px solid var(--kl);border-top:2px solid var(--amb);box-shadow:0 30px 80px rgba(16,24,40,.28)}
+.ea-root.ea-tt .ea-modalCab{border-bottom:1px solid var(--kl);background:#F8F9FB}
+.ea-root.ea-tt .ea-modalT{color:var(--ambT);font-family:var(--f-num);letter-spacing:.14em}
+.ea-root.ea-tt .ea-modalX{color:var(--x1);background:transparent;border:1px solid var(--kl)}
+.ea-root.ea-tt .ea-titularK,.ea-root.ea-tt .ea-cifraK,.ea-root.ea-tt .ea-nuevoK,.ea-root.ea-tt .ea-lecK,.ea-root.ea-tt .ea-notiK{
+  color:var(--ambT);font-family:var(--f-num);letter-spacing:.12em}
+.ea-root.ea-tt .ea-titularV{color:var(--x0);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-cifraV,.ea-root.ea-tt .ea-nuevoT{color:var(--x0)}
+.ea-root.ea-tt .ea-cifraD,.ea-root.ea-tt .ea-nuevoX{color:var(--x1)}
+.ea-root.ea-tt .ea-regla{border-color:var(--kl)}
+.ea-root.ea-tt .ea-chip{font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-chip.pos{color:var(--sube);background:rgba(14,150,84,0.12)}
+.ea-root.ea-tt .ea-chip.neg{color:var(--baja);background:rgba(208,52,42,0.12)}
+
+/* ---- la portada ---- */
+.ea-root.ea-tt .ea-heroPortada{background:radial-gradient(120% 90% at 85% 0%,rgba(240,140,0,0.14),transparent 55%),var(--k1);
+  border:1px solid var(--kl);padding:56px 24px 24px;box-shadow:0 30px 80px rgba(16,24,40,0.084)}
+.ea-root.ea-tt .ea-heroPortada::before{content:"EL ANALISTA  ·  SIMULADOR DE CARRERA <GO>";height:26px;background:var(--amb);
+  color:#000;font:700 11px/26px var(--f-num);letter-spacing:.14em;padding:0 14px;text-align:left}
+.ea-root.ea-tt .ea-heroK{color:var(--ambT);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-heroPortada .ea-h1{color:var(--x0);font-size:clamp(46px,10vw,84px);line-height:.95}
+.ea-root.ea-tt .ea-heroPortada .ea-h1::after{content:"";display:inline-block;width:.42em;height:.8em;margin-left:.08em;
+  background:var(--amb);vertical-align:-.04em;animation:ea-ttCursor 1.1s steps(1) infinite}
+.ea-quieto.ea-tt .ea-heroPortada .ea-h1::after{animation:none}
+.ea-root.ea-tt .ea-heroPortada .ea-lede{color:var(--x1)}
+.ea-root.ea-tt .ea-heroPortada .ea-paBase,.ea-root.ea-tt .ea-heroPortada .ea-paTick{stroke:#C9D1DB}
+.ea-root.ea-tt .ea-heroPortada .ea-paCurva{stroke:var(--sube);filter:drop-shadow(0 0 6px rgba(14,150,84,0.6))}
+.ea-root.ea-tt .ea-heroPortada .ea-paPunto{fill:var(--sube)}
+
+/* barras de desplazamiento a juego */
+.ea-root.ea-tt *{scrollbar-color:#C9D1DB transparent}
+
+/* los colores de siempre, para lo que los usa a mano (estilos en línea) */
+.ea-root.ea-tt{--cobre:#B35F00;--gris:#6A7686;--rojo:#D0342A;--verde:#0E9654;--tintaPapel:#0B1220;--crema:#0B1220;
+  --borde:#D9DFE7;--mostaza:#B07C00;--naranja:#C96F00;--terracota:#D9601E;--tenue:#3B4656;--hueso:#0B1220;
+  --lila:#7048C8;--lila2:#5E4FC8}
+
+/* ---- minijuegos: reglas, anuncio y tablero ---- */
+.ea-root.ea-tt .ea-reglasPleno{background:rgba(255,255,255,.97)}
+.ea-root.ea-tt .ea-reglasCaja{color:var(--x1)}
+.ea-root.ea-tt .ea-reglasCaja .ea-jnombre{color:var(--x0);font-family:var(--f-dis)}
+.ea-root.ea-tt .ea-reglasCaja .ea-jnombre span{color:var(--ambT);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-jtag{border:1px solid rgba(240,140,0,0.45);color:var(--ambT);font-family:var(--f-num);background:rgba(240,140,0,0.06)}
+.ea-root.ea-tt .ea-pasosG .ea-paso{color:var(--x1)}
+.ea-root.ea-tt .ea-pasosG .ea-pasoN{color:var(--ambT);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-reglasGana{border-left-color:var(--sube);color:var(--sube)}
+.ea-root.ea-tt .ea-anuncioJuego,.ea-root.ea-tt .ea-anuncio{background:var(--k0)}
+.ea-root.ea-tt .ea-juegoPleno{background-color:var(--k0);
+  background-image:linear-gradient(rgba(16,24,40,0.045) 1px,transparent 1px),linear-gradient(90deg,rgba(16,24,40,0.045) 1px,transparent 1px);
+  background-size:28px 28px}
+.ea-root.ea-tt .ea-jinfo{color:var(--x2);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-luz{background:#F6F8FA;border:1px solid var(--kl);color:var(--ambT);font-family:var(--f-num);
+  font-weight:600;letter-spacing:.02em}
+.ea-root.ea-tt .ea-luz.lista{background:rgba(14,150,84,0.1);border-color:var(--sube);color:var(--sube)}
+.ea-root.ea-tt .ea-luz.roja{background:rgba(208,52,42,0.08);border-color:var(--baja);color:var(--x0)}
+.ea-root.ea-tt .ea-expl{color:var(--x1);border-left-color:var(--amb)}
+.ea-root.ea-tt .ea-celda{background:var(--k2);border-color:var(--kl)}
+.ea-root.ea-tt .ea-celdas .ea-celda{border:1px solid var(--kl2);font:800 34px/1 var(--f-num);display:flex;align-items:center;justify-content:center}
+.ea-root.ea-tt .ea-celda.tuX{color:var(--amb)} .ea-root.ea-tt .ea-celda.suO{color:var(--x0)}
+.ea-root.ea-tt .ea-celda.gana{background:rgba(14,150,84,.14);border-color:var(--sube)}
+.ea-root.ea-tt .ea-opTag{font-family:var(--f-txt);color:var(--x2)}
+
+/* ---- el cierre del año: la cifra grande, como un precio en pantalla ---- */
+.ea-root.ea-tt .ea-anuncio{background:radial-gradient(70vw 50vh at 50% 40%,rgba(14,150,84,0.06),transparent 70%),var(--k0)}
+.ea-root.ea-tt .ea-anuncioK{color:var(--ambT);font-family:var(--f-num);font-weight:600;letter-spacing:.3em}
+.ea-root.ea-tt .ea-anuncioL{color:var(--x2);font-family:var(--f-num);letter-spacing:.08em}
+.ea-root.ea-tt .ea-anuncioN{color:var(--x0);font-family:var(--f-num);font-weight:600;letter-spacing:-.025em}
+.ea-root.ea-tt .ea-anuncioU{color:var(--ambT);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-rodillos{color:var(--sube)}
+.ea-root.ea-tt .ea-rodSep{opacity:.8;color:var(--sube)}
+.ea-root.ea-tt .ea-anuncioD{font-family:var(--f-num);letter-spacing:.06em}
+.ea-root.ea-tt .ea-desglose{color:var(--x1);font-family:var(--f-num);font-size:12.5px}
+.ea-root.ea-tt .ea-mini{background:transparent;border:1px solid var(--kl2);color:var(--x1);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-mini:hover{border-color:var(--amb);color:var(--ambT)}
+.ea-tt .ea-anuncio .sube,.ea-tt .ea-desglose .sube{color:var(--sube)}
+.ea-tt .ea-anuncio .baja,.ea-tt .ea-desglose .baja{color:var(--baja)}
+.ea-root.ea-tt .ea-pct,.ea-root.ea-tt .ea-perfil{font-family:var(--f-num)}
+.ea-root.ea-tt .ea-pct.on,.ea-root.ea-tt .ea-perfil.on{background:var(--ambS);border-color:var(--amb);color:var(--ambT)}
+.ea-root.ea-tt .ea-perfil{font-family:var(--f-txt)}
+.ea-root.ea-tt .ea-perfilN{color:var(--ambT);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-escenaPlena{background-color:var(--k0)}
+
+/* ---- las velas de la portada ---- */
+.ea-tt .ea-velas{display:block;width:100%;height:auto;aspect-ratio:640/200;margin:14px 0 6px;overflow:visible}
+.ea-tt .ea-velasRej{stroke:#E8ECF1;stroke-width:1;stroke-dasharray:2 4}
+.ea-tt .ea-velasEje{fill:#6A7686;font:500 10px var(--f-num)}
+.ea-tt .ea-vela line{stroke-width:1.2}
+.ea-tt .ea-vela.v line{stroke:#0E9654} .ea-tt .ea-vela.v rect{fill:#0E9654}
+.ea-tt .ea-vela.r line{stroke:#D0342A} .ea-tt .ea-vela.r rect{fill:#D0342A}
+.ea-tt .ea-vela rect.ea-velaVol{opacity:.28}
+.ea-tt .ea-vela{transform-box:fill-box;transform-origin:center bottom;animation:ea-ttVela .5s cubic-bezier(.2,.9,.3,1) both}
+@keyframes ea-ttVela{from{opacity:0;transform:scaleY(.2)}to{opacity:1;transform:scaleY(1)}}
+.ea-tt .ea-velasMedia{fill:none;stroke:#F08C00;stroke-width:1.6;stroke-dasharray:1400;stroke-dashoffset:1400;
+  animation:ea-ttTrazo 2.4s .6s ease-out forwards;filter:drop-shadow(0 0 4px rgba(240,140,0,0.6))}
+@keyframes ea-ttTrazo{to{stroke-dashoffset:0}}
+.ea-tt .ea-velasUlt{stroke:#0E9654;stroke-width:1;stroke-dasharray:3 3;opacity:.7}
+.ea-tt .ea-velasTag{fill:#0E9654}
+.ea-tt .ea-velasTagT{fill:#FFFFFF;font:700 10.5px var(--f-num)}
+.ea-quieto.ea-tt .ea-vela,.ea-quieto.ea-tt .ea-velasMedia{animation:none;opacity:1;stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){.ea-tt .ea-vela,.ea-tt .ea-velasMedia{animation:none;opacity:1;stroke-dashoffset:0}}
+.ea-root.ea-tt .ea-placa::before,.ea-root.ea-tt .ea-heroPortada::before{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){
+  .ea-root.ea-tt .ea-heroPortada::before{content:"EL ANALISTA <GO>"}
+  .ea-root.ea-tt .ea-tab::before{margin-right:4px}
+  .ea-root.ea-tt .ea-plata{font-size:26px}
+}
+
+/* los atributos traen su color pastel escrito a mano: sobre blanco, más fuerte */
+.ea-root.ea-tt .ea-anillos .ea-anillo:nth-child(1){--tt-at:#C98500}
+.ea-root.ea-tt .ea-anillos .ea-anillo:nth-child(2){--tt-at:#2864D6}
+.ea-root.ea-tt .ea-anillos .ea-anillo:nth-child(3){--tt-at:#0E9654}
+.ea-root.ea-tt .ea-anillos .ea-anillo:nth-child(4){--tt-at:#C8462B}
+.ea-root.ea-tt .ea-anillos .ea-anillo.bajo{--tt-at:#D0342A}
+.ea-root.ea-tt .ea-anillos .ea-anilloArco{stroke:var(--tt-at)}
+.ea-root.ea-tt .ea-anillos .ea-anilloIco,.ea-root.ea-tt .ea-anillos .ea-anilloN{color:var(--tt-at)!important}
+
+/* ---- las cinemáticas (ascensos, vida): el dibujo se queda, el marco es de la terminal ---- */
+.ea-root.ea-tt .ea-golpeCapa{background:rgba(255,255,255,.96)}
+.ea-root.ea-tt .ea-vidaCine{border-radius:3px;border:1px solid var(--kl);box-shadow:0 24px 60px rgba(16,24,40,.18)}
+.ea-root.ea-tt .ea-vidaT{font-family:var(--f-dis);font-weight:700;letter-spacing:-.01em}
+.ea-root.ea-tt .ea-vidaEf span{font-family:var(--f-num);font-weight:600;border-radius:2px}
+.ea-root.ea-tt .ea-golpeK{font-family:var(--f-num);letter-spacing:.12em}
+/* ---- las cinemáticas: el dibujo arriba y el texto abajo, en su panel ----
+   Antes el texto iba encima del dibujo con un velo y no se leía. */
+.ea-root.ea-tt :is(.ea-golpeCine,.ea-vidaCine,.ea-susto){aspect-ratio:auto;display:flex;flex-direction:column;background:var(--k1);border-radius:4px;border:1px solid var(--kl);max-height:calc(100vh - 32px)}
+.ea-root.ea-tt :is(.ea-golpeCine,.ea-vidaCine,.ea-susto) > svg{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9;flex:0 1 auto;min-height:0;display:block}
+.ea-root.ea-tt :is(.ea-golpeTxt,.ea-sustoTxt){position:relative;left:auto;right:auto;bottom:auto;background:var(--k1);color:var(--x0);padding:16px 18px 18px;border-top:3px solid var(--amb);flex:none}
+.ea-root.ea-tt .ea-golpeK{color:var(--ambT);font-size:11.5px;line-height:1.4}
+.ea-root.ea-tt .ea-golpeN{font-family:var(--f-num);font-weight:700;letter-spacing:-.02em}
+.ea-root.ea-tt .ea-golpeCine.sube .ea-golpeN{color:var(--sube)} .ea-root.ea-tt .ea-golpeCine.baja .ea-golpeN{color:var(--baja)}
+.ea-root.ea-tt .ea-vidaT{color:var(--x0);font-size:clamp(24px,5.5vw,40px)}
+.ea-root.ea-tt .ea-vidaEf span{background:var(--k2);border:1px solid var(--kl);color:var(--x1)}
+.ea-root.ea-tt .ea-animoFila{background:var(--k2);border:1px solid var(--kl);border-radius:4px}
+.ea-root.ea-tt .ea-animoFila span{color:var(--x1)}
+.ea-root.ea-tt .ea-animoFila span.on{background:var(--amb);color:#000;opacity:1}
+.ea-root.ea-tt .ea-animoFila span .ea-icoL{margin:0;vertical-align:0;color:inherit}
+.ea-root.ea-tt .ea-animoFila b{color:var(--x0);font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-animoEf{color:var(--x1);opacity:1}
+.ea-root.ea-tt .ea-sustoT{color:var(--x0);font-family:var(--f-dis);font-weight:700}
+.ea-root.ea-tt .ea-sustoN{color:var(--baja);font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-sustoReloj{background:var(--k3)} .ea-root.ea-tt .ea-sustoReloj div{background:var(--baja)}
+.ea-root.ea-tt .ea-sustoOps .ea-op.ea-sustoOp{background:var(--amb);color:#000;border:1px solid var(--amb);border-radius:3px;box-shadow:none;font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-sustoOps .ea-op.ea-sustoOp.v1{background:var(--k2);color:var(--x0);border-color:var(--kl2)}
+.ea-root.ea-tt .ea-sustoOps .ea-op.ea-sustoOp.v2{background:transparent;color:var(--x0);border-color:var(--kl2)}
+
+
+/* ---- tipografía: Inter para todo, con cifras tabulares (mismo ancho) y sin monoespaciada ---- */
+.ea-root.ea-tt{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-feature-settings:"ss01","cv11";text-rendering:optimizeLegibility}
+.ea-root.ea-tt :is(.ea-h1,.ea-memoTit,.ea-nombre,.ea-vidaT,.ea-jnombre,.ea-final,.ea-finTit,.ea-titularV,.ea-cifraV,.ea-nuevoT,.ea-guiaT,.ea-anuncioEscT,.ea-claseT,.ea-opcionN){
+  font-family:var(--f-dis);font-weight:650;letter-spacing:-.028em}
+.ea-root.ea-tt .ea-heroPortada .ea-h1{font-weight:700;letter-spacing:-.045em}
+.ea-root.ea-tt .ea-memoTit{font-size:26px;line-height:1.18}
+.ea-root.ea-tt .ea-memoTxt{font-size:15.5px;line-height:1.62}
+.ea-root.ea-tt .ea-op{font-weight:550;letter-spacing:-.005em}
+.ea-root.ea-tt :is(.ea-memoHead,.ea-tab,.ea-xpTop,.ea-anilloK,.ea-patK,.ea-cifraK,.ea-titularK,.ea-modalT,.ea-heroK,.ea-bolsa,.ea-cinta,.ea-jtag,.ea-anuncioK){
+  font-family:var(--f-num);font-weight:500;letter-spacing:.06em}
+.ea-root.ea-tt :is(.ea-plata,.ea-anuncioN,.ea-titularV.ea-mono,.ea-anilloN){font-family:var(--f-num);font-weight:600;letter-spacing:-.02em}
+.ea-root.ea-tt :is(.ea-btn,.ea-btnO,.ea-btnJugar,.ea-jugarYa,.ea-comprar,.ea-guiaB,.ea-aplicar){font-family:var(--f-num);font-weight:600;letter-spacing:.06em}
+.ea-root.ea-tt .ea-dis:not(.ea-h1):not(.ea-memoTit):not(.ea-nombre){font-weight:600}
+
+/* ---- los botones de tema y sonido, en la cinta y en la portada ---- */
+.ea-tt .ea-ttCtl{flex:none;display:flex;align-items:stretch;border-left:1px solid #E1E6EC}
+.ea-tt .ea-ttBtn{appearance:none;border:0;background:transparent;color:#3B4656;width:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ea-tt .ea-ttBtn:hover{background:rgba(240,140,0,0.1);color:#B35F00}
+.ea-tt .ea-ttBtn:focus-visible{outline:2px solid #F08C00;outline-offset:-2px}
+.ea-tt .ea-portadaCtl{display:flex;justify-content:flex-end;margin:0 0 8px}
+.ea-tt .ea-portadaCtl .ea-ttCtl{border:1px solid #D9DFE7;border-radius:3px;background:#FFFFFF;height:30px}
+.ea-tt .ea-bolsaI.noticia b{color:#6A7686}
+.ea-tt .ea-bolsaI.noticia span{color:#3B4656}
+
+/* ---- el parpadeo de las cifras ---- */
+.ea-tt .tt-dest{border-radius:2px;transition:background .2s}
+.ea-tt .tt-fsube{animation:ea-ttFsube .95s ease-out}
+.ea-tt .tt-fbaja{animation:ea-ttFbaja .95s ease-out}
+@keyframes ea-ttFsube{0%{background:rgba(14,150,84,.30);color:#0B7A45}100%{background:transparent}}
+@keyframes ea-ttFbaja{0%{background:rgba(208,52,42,.28);color:#A3241C}100%{background:transparent}}
+.ea-quieto.ea-tt .tt-fsube,.ea-quieto.ea-tt .tt-fbaja{animation:none}
+
+/* ---- los iconos de línea que reemplazan a los emojis ---- */
+.ea-tt .ea-icoL{display:inline-flex;align-items:center;justify-content:center;color:#B35F00;vertical-align:-3px;margin-right:6px}
+.ea-tt .ea-itemEmoji .ea-icoL,.ea-tt .ea-grupoE .ea-icoL{margin-right:0}
+.ea-tt .ea-galaTrofeo .ea-icoL{color:#B07C00;margin:0}
+.ea-tt .ea-animoPill .ea-icoL{color:#3B4656}
+.ea-tt .ea-spark.tt-sube{color:#0E9654} .ea-tt .ea-spark.tt-baja{color:#D0342A}
+
+/* ---- el informe de vida ---- */
+.ea-tt .ea-informe{border:1px solid #D9DFE7;border-radius:3px;background:#FFFFFF;margin:18px 0 22px;text-align:left;
+  box-shadow:0 18px 40px rgba(16,24,40,.08)}
+.ea-tt .ea-informeCab{display:flex;justify-content:space-between;gap:10px;background:#F08C00;color:#000;padding:0 14px;height:28px;
+  align-items:center;font:600 11px var(--f-num);letter-spacing:.12em;white-space:nowrap;overflow:hidden}
+.ea-tt .ea-informeCab span:first-child{overflow:hidden;text-overflow:ellipsis}
+.ea-tt .ea-informeCuerpo{padding:18px}
+.ea-tt .ea-informeArriba{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:stretch}
+@media (max-width:560px){.ea-tt .ea-informeArriba{grid-template-columns:1fr}}
+.ea-tt .ea-nota{border:1px solid #D9DFE7;border-top:3px solid #F08C00;border-radius:3px;padding:12px 14px;display:flex;flex-direction:column;
+  justify-content:center;background:#F8F9FB}
+.ea-tt .ea-notaK{font:500 10.5px var(--f-num);letter-spacing:.14em;text-transform:uppercase;color:#6A7686}
+.ea-tt .ea-notaN{font:700 56px/1 var(--f-num);letter-spacing:-.03em;color:#0B1220;margin:6px 0 4px}
+.ea-tt .ea-notaT{font:600 14px var(--f-txt);color:#B35F00}
+.ea-tt .ea-notaX{font-size:13.5px;color:#3B4656;margin:12px 0 6px}
+.ea-tt .ea-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));border:1px solid #D9DFE7;border-radius:3px;overflow:hidden}
+
+.ea-tt .ea-kpi{padding:10px 12px;border-right:1px solid #E6EAF0;border-bottom:1px solid #E6EAF0;min-width:0}
+.ea-tt .ea-kpi span{display:block;font:500 10.5px var(--f-num);letter-spacing:.08em;text-transform:uppercase;color:#6A7686;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ea-tt .ea-kpi b{display:block;font:600 17px var(--f-num);letter-spacing:-.02em;color:#0B1220;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ea-tt .ea-kpi b.tt-sube{color:#0E9654} .ea-tt .ea-kpi b.tt-baja{color:#D0342A}
+.ea-tt .ea-informeGraf{display:block;width:100%;height:auto;margin:10px 0 4px;overflow:visible}
+.ea-tt .ea-informeLinea{fill:none;stroke:#F08C00;stroke-width:1.6;stroke-dasharray:3000;stroke-dashoffset:3000;animation:ea-ttTrazo 2.6s .4s ease-out forwards}
+.ea-tt .ea-informeCero{stroke:#6A7686;stroke-width:1}
+.ea-tt .ea-informeMarca line{stroke:#B35F00;stroke-width:1;stroke-dasharray:2 3;opacity:.7}
+.ea-tt .ea-informeMarca rect{fill:#F08C00}
+.ea-tt .ea-informeMarca text{fill:#000;font:700 10px var(--f-num)}
+.ea-tt .ea-informeMarca.crisis line{stroke:#D0342A}
+.ea-tt .ea-informeMarca.crisis rect{fill:#D0342A}
+.ea-tt .ea-informeMarca.crisis text{fill:#FFFFFF}
+.ea-tt .ea-informeLista{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;font-size:13.5px;color:#0B1220}
+@media (max-width:560px){.ea-tt .ea-informeLista{grid-template-columns:1fr}}
+.ea-tt .ea-informeLista li{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dashed #E1E6EC}
+.ea-tt .ea-informeNum{flex:none;width:18px;height:16px;border-radius:2px;background:#F08C00;color:#000;font:700 10px/16px var(--f-num);text-align:center}
+.ea-tt .ea-informeLista li.crisis .ea-informeNum{background:#D0342A;color:#FFFFFF}
+.ea-tt .ea-informeEdad{flex:none;font:500 11.5px var(--f-num);color:#6A7686;min-width:58px}
+.ea-tt .ea-informePie{font-size:12px;color:#6A7686;margin-top:10px}
+.ea-root.ea-tt .ea-btn.ea-btnCompra{background:#0E9654;border-color:#0E9654;color:#FFFFFE;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 8px 22px rgba(14,150,84,.22)}
+.ea-root.ea-tt .ea-btn.ea-btnCompra:hover:not(:disabled){background:#0B7A45;border-color:#0B7A45}
+
+/* ---- los gráficos del cierre ---- */
+.ea-tt .ea-cierreGrafs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:680px;margin:14px auto 6px;
+  animation:ea-ttAparece .5s 1.3s both}
+@media (max-width:560px){.ea-tt .ea-cierreGrafs{grid-template-columns:1fr}}
+@keyframes ea-ttAparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ea-tt .ea-cierreGrafs figure{margin:0;border:1px solid #D9DFE7;border-radius:3px;background:#FFFFFF;padding:8px 10px 4px;text-align:left}
+.ea-tt .ea-cierreGrafs figcaption{font:600 10.5px var(--f-num);letter-spacing:.12em;text-transform:uppercase;color:#B35F00;margin-bottom:2px}
+.ea-tt .ea-cierreGraf{display:block;width:100%;height:auto;overflow:visible}
+.ea-tt .ea-vela.ult rect{stroke:#F08C00;stroke-width:2}
+.ea-tt .ea-puente{transform-box:fill-box;transform-origin:center bottom;animation:ea-ttVela .5s cubic-bezier(.2,.9,.3,1) both}
+.ea-tt .ea-puente.v rect{fill:#0E9654} .ea-tt .ea-puente.r rect{fill:#D0342A} .ea-tt .ea-puente.tot rect{fill:#3B4656}
+.ea-tt .ea-puenteLazo{stroke:#6A7686;stroke-width:1;stroke-dasharray:2 2}
+.ea-tt .ea-puenteV{fill:#0B1220;font:600 9.5px var(--f-num)}
+.ea-quieto.ea-tt .ea-cierreGrafs,.ea-quieto.ea-tt .ea-puente{animation:none}
+
+/* ---- sin teclas F1/F2: las pestañas dicen solo lo que son ---- */
+.ea-root.ea-tt .ea-tab::before{content:none;display:none}
+
+/* ---- los iconos de compras, como pequeñas fichas ---- */
+.ea-tt .ea-itemEmoji{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;
+  border:1px solid #E1E6EC;border-radius:3px;background:#F8F9FB;margin-right:10px;font-size:18px}
+.ea-tt .ea-itemEmoji .ea-icoL{margin:0;color:#B35F00}
+.ea-tt .ea-grupoE{display:inline-flex;align-items:center;margin-right:6px}
+.ea-tt .ea-genteE{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;font-size:18px;
+  border:1px solid #E1E6EC;border-radius:3px;background:#F8F9FB;font-size:18px}
+.ea-tt .ea-genteE .ea-icoL{margin:0}
+.ea-tt .ea-puenteN{fill:#6A7686;font:500 8.5px var(--f-num)}
+
+/* ---- los boosts activos (Ale), como fichas de la terminal ---- */
+.ea-root.ea-tt .ea-boostIco{border:1px solid #D9DFE7;border-radius:3px;background:#F8F9FB;color:#3B4656;font:500 11px var(--f-num);letter-spacing:.02em;padding:4px 8px 4px 6px}
+.ea-root.ea-tt .ea-boostIco .ea-icoL{margin-right:2px}
+.ea-root.ea-tt .ea-boostIco:hover:not(:disabled){border-color:#F08C00;background:rgba(240,140,0,0.1)}
+.ea-root.ea-tt .ea-boostIco.vence{border-color:#F08C00;color:#B35F00;background:rgba(240,140,0,0.1)}
+.ea-root.ea-tt .ea-boostCirc{background:#FFF4E0;color:#B35F00;box-shadow:0 0 0 1px rgba(240,140,0,.35),0 3px 10px rgba(16,24,40,.08)}
+.ea-root.ea-tt .ea-boostPista{stroke:rgba(240,140,0,.18)} .ea-root.ea-tt .ea-boostArco{stroke:#F08C00}
+/* en pantallas angostas, centrados sobre la línea naranja del borde de la tarjeta */
+@media (max-width:1219px){.ea-root.ea-tt .ea-boostsCol{left:-13px;top:62px;gap:8px}.ea-root.ea-tt .ea-boostCirc{width:28px;height:28px}.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{width:14px;height:14px;position:static;transform:none}}
+.ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #F08C00,0 3px 10px rgba(16,24,40,.08)}
+/* cuatro en línea: las tuyas en naranja y las del rival en negro (César, 1-dic-2026) */
+.ea-root.ea-tt .ea-hueco{background:var(--k3);border:1px solid var(--kl2)}
+.ea-root.ea-tt .ea-negTope{margin-top:6px;font:500 12px/1.45 var(--f-num);color:var(--ambT)}
+.ea-root.ea-tt .ea-hueco.mia{background:var(--amb);border-color:#C77400}
+.ea-root.ea-tt .ea-hueco.suya{background:#0B1220;border-color:#0B1220}
+.ea-root.ea-tt .ea-hueco.gana{box-shadow:0 0 0 3px var(--sube) inset}
+/* precisión: la vara que se detiene en el verde, en negro (César, 1-dic-2026) */
+.ea-root.ea-tt .ea-pcursor{width:4px;margin-left:-2px;background:#0B1220;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.ea-root.ea-tt .ea-pzona{background:rgba(14,150,84,.22);border-color:var(--sube)}
+.ea-root.ea-tt .ea-boostCirc > span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:0}
+.ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex;margin:0;vertical-align:0;color:inherit}
+/* el anillo usa «.ea-boostCirc svg» (absoluto y girado): el ícono no */
+.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{position:static;inset:auto;transform:none;width:17px;height:17px}
+
+/* ---- la respuesta en los minijuegos: verde la correcta, rojo la tuya si fallaste ---- */
+.ea-root.ea-tt .ea-op.ok{background:rgba(14,150,84,.12);border-color:#0E9654;color:#0B1220;box-shadow:inset 4px 0 0 #0E9654;opacity:1}
+.ea-root.ea-tt .ea-op.no{background:rgba(208,52,42,.10);border-color:#D0342A;color:#0B1220;box-shadow:inset 4px 0 0 #D0342A;opacity:1}
+.ea-root.ea-tt .ea-op.ok .ea-opN{background:#0E9654;color:#FFFFFE}
+.ea-root.ea-tt .ea-op.no .ea-opN{background:#D0342A;color:#FFFFFE}
+.ea-root.ea-tt .ea-op.ok::after,.ea-root.ea-tt .ea-op.no::after{float:right;font:600 11px var(--f-num);letter-spacing:.06em;margin-left:10px;padding:2px 7px;border-radius:2px}
+.ea-root.ea-tt .ea-op.ok::after{content:"✓ CORRECTA";color:#FFFFFE;background:#0E9654}
+.ea-root.ea-tt .ea-op.no::after{content:"✗ TU RESPUESTA";color:#FFFFFE;background:#D0342A}
+.ea-root.ea-tt .ea-op:disabled:not(.ok):not(.no){opacity:.5}
+.ea-root.ea-tt .ea-check.bien{background:rgba(14,150,84,.12);border-color:#0E9654;box-shadow:inset 4px 0 0 #0E9654}
+.ea-root.ea-tt .ea-check.mal{background:rgba(208,52,42,.10);border-color:#D0342A;box-shadow:inset 4px 0 0 #D0342A}
+.ea-root.ea-tt .ea-sen.bien{color:#0E9654} .ea-root.ea-tt .ea-sen.mal{color:#D0342A}
+
+/* ---- el cierre: una sola línea con tu patrimonio ---- */
+.ea-tt .ea-cierreGraf1{margin:14px auto 6px;width:100%;max-width:640px;border:1px solid #D9DFE7;border-radius:3px;background:#FFFFFF;
+  padding:10px 12px 6px;text-align:left;animation:ea-ttAparece .5s 1.3s both}
+.ea-tt .ea-cierreGraf1 figcaption{display:flex;justify-content:space-between;gap:10px;font:600 10.5px var(--f-num);letter-spacing:.12em;
+  text-transform:uppercase;color:#B35F00;margin-bottom:4px}
+.ea-tt .ea-cierreGraf1 figcaption .tt-sube{color:#0E9654} .ea-tt .ea-cierreGraf1 figcaption .tt-baja{color:#D0342A}
+.ea-tt .ea-cierreGraf1 svg{display:block;width:100%;height:auto;overflow:visible}
+.ea-tt .ea-lineaTrazo{fill:none;stroke:#F08C00;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;
+  stroke-dasharray:2400;stroke-dashoffset:2400;animation:ea-ttTrazo 1.8s 1.4s ease-out forwards}
+.ea-tt .ea-lineaArea{fill:#F08C00;opacity:.08}
+.ea-tt .ea-lineaPunto{fill:#FFFFFF;stroke:#F08C00;stroke-width:1.5}
+.ea-tt .ea-cierreGraf1.tt-sube .ea-lineaUlt{stroke:#0E9654;stroke-width:3.2;stroke-linecap:round}
+.ea-tt .ea-cierreGraf1.tt-baja .ea-lineaUlt{stroke:#D0342A;stroke-width:3.2;stroke-linecap:round}
+.ea-tt .ea-cierreGraf1.tt-sube .ea-lineaPuntoUlt{fill:#0E9654;stroke:#FFFFFF;stroke-width:2}
+.ea-tt .ea-cierreGraf1.tt-baja .ea-lineaPuntoUlt{fill:#D0342A;stroke:#FFFFFF;stroke-width:2}
+.ea-quieto.ea-tt .ea-cierreGraf1,.ea-quieto.ea-tt .ea-lineaTrazo{animation:none;stroke-dashoffset:0}
+
+/* el cierre, más vivo: la cabeza que avanza, el pulso al llegar y la mira */
+.ea-tt .ea-cierreGraf1{padding:10px 8px 6px}
+.ea-tt .ea-cierreGraf1 svg{touch-action:pan-y;cursor:crosshair}
+.ea-tt .ea-cierreGraf1 .ea-lineaTrazo{stroke-dasharray:none;stroke-dashoffset:0;animation:none}
+.ea-tt .ea-lineaCabeza{fill:#F08C00;stroke:#FFFFFF;stroke-width:2}
+.ea-tt .ea-cierreGraf1.tt-sube .ea-lineaCabeza{fill:#0E9654} .ea-tt .ea-cierreGraf1.tt-baja .ea-lineaCabeza{fill:#D0342A}
+.ea-tt .ea-lineaPulso{fill:none;stroke:#0E9654;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ea-ttPulso 1.6s ease-out infinite}
+.ea-tt .ea-cierreGraf1.tt-baja .ea-lineaPulso{stroke:#D0342A}
+@keyframes ea-ttPulso{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(3.2)}}
+.ea-tt .ea-lineaTag rect{fill:#0E9654} .ea-tt .ea-cierreGraf1.tt-baja .ea-lineaTag rect{fill:#D0342A}
+.ea-tt .ea-lineaTag text{fill:#FFFFFE;font:700 10.5px var(--f-num)}
+.ea-tt .ea-lineaDelta{font:700 12px var(--f-num);fill:#0E9654} .ea-tt .ea-cierreGraf1.tt-baja .ea-lineaDelta{fill:#D0342A}
+.ea-tt .ea-lineaOjo line{stroke:#6A7686;stroke-width:1;stroke-dasharray:3 3}
+.ea-tt .ea-lineaOjo circle{fill:#FFFFFE;stroke:#F08C00;stroke-width:2.2}
+.ea-tt .ea-lineaOjo rect{fill:#0B1220}
+.ea-tt .ea-lineaOjoV{fill:#FFFFFE;font:700 11px var(--f-num)}
+.ea-tt .ea-lineaOjoE{fill:#C2CCD8;font:500 9.5px var(--f-num)}
+.ea-quieto.ea-tt .ea-lineaPulso{animation:none;opacity:0}
+`;
+
+/* la misma terminal, en fondo negro (se genera de la blanca) */
+const CSS_TT_NOCHE = `
+/* ======== LA TERMINAL (fondo negro) ========
+   Negro, ámbar y cifras en verde o rojo: la pantalla de un analista de
+   verdad. Todo va bajo .ea-root.ea-tt, un pelo más fuerte que la capa de
+   colores traducidos, para que mande el diseño y no la traducción. */
+.ea-root.ea-tt{
+  --f-dis:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-txt:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --k0:#0B0F15; --k1:#0B0F15; --k2:#10161E; --k3:#18202A; --kl:#243142; --kl2:#33445A;
+  --x0:#E8EDF3; --x1:#B0BCC9; --x2:#7F8D9C;
+  --amb:#FF9F1C; --ambT:#FFB84D; --amb2:#FFB84D; --ambS:rgba(255,159,28,0.1);
+  --sube:#20D67F; --baja:#FF5449; --cian:#3DD6F5; --oro:#FFC940;
+  background-color:var(--k0); color:var(--x0); font-family:var(--f-txt);
+  font-optical-sizing:auto; font-variant-numeric:tabular-nums lining-nums; font-feature-settings:"tnum" 1,"lnum" 1;
+  background-image:
+    linear-gradient(rgba(255,159,28,0.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,159,28,0.035) 1px,transparent 1px),
+    radial-gradient(90vw 60vh at 50% -10%,rgba(255,159,28,0.07),transparent 60%);
+  background-size:28px 28px,28px 28px,auto;
+}
+.ea-root.ea-tt ::selection{background:var(--amb);color:#000}
+.ea-root.ea-tt .ea-mono{font-family:var(--f-num);font-weight:500;letter-spacing:-.01em}
+.ea-root.ea-tt .ea-dis{font-family:var(--f-dis)}
+.ea-root.ea-tt .ea-h1{font-family:var(--f-dis);font-weight:700;color:var(--x0);letter-spacing:-.02em}
+
+/* ---- todo lo que era redondo y blando, ahora recto ---- */
+.ea-root.ea-tt :is(.ea-panel,.ea-memo,.ea-op,.ea-tabs,.ea-tab,.ea-btn,.ea-btnO,.ea-btnJugar,.ea-jugarYa,
+  .ea-comprar,.ea-guiaB,.ea-aplicar,.ea-modal,.ea-placa,.ea-cinta,.ea-guia,.ea-dia,.ea-heroPortada,
+  .ea-animoPill,.ea-caja,.ea-campo,.ea-cerrar,.ea-mini,.ea-grupo,.ea-noti,.ea-lec,.ea-titular,
+  .ea-anuncio,.ea-reglasCaja,.ea-legadoBar,.ea-xpBar,.ea-xpFill,.ea-perfil,.ea-item,.ea-opcion,
+  .ea-elige,.ea-preset,.ea-deal,.ea-fondoC,.ea-gente,.ea-hoja,.ea-susto,.ea-porQue,.ea-glos,.ea-consejo,
+  .ea-reparto,.ea-repartoBar,.ea-sello,.ea-chip,.ea-cultura,.ea-opSolo,.ea-opEtq,.ea-modalX,.ea-aviso,.ea-avisoB){
+  border-radius:3px}
+
+/* ---- la cinta de cotizaciones ---- */
+.ea-tt .ea-bolsa{position:relative;display:flex;align-items:stretch;height:30px;margin:0 0 10px;
+  background:#10161E;border:1px solid var(--kl);border-radius:3px;overflow:hidden;
+  font-family:var(--f-num);font-size:12px;line-height:28px;white-space:nowrap}
+.ea-tt .ea-bolsaK{flex:none;padding:0 10px;background:var(--amb);color:#000;font-weight:700;
+  letter-spacing:.06em;font-size:11px;display:flex;align-items:center;gap:6px}
+.ea-tt .ea-bolsaK i{width:7px;height:7px;border-radius:50%;background:#10161E;display:inline-block;
+  animation:ea-ttLatido 1.6s ease-in-out infinite}
+.ea-tt .ea-bolsaVia{flex:1;overflow:hidden;position:relative;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.ea-tt .ea-bolsaRiel{display:inline-flex;gap:0;padding-left:12px;animation:ea-ttRiel 48s linear infinite}
+.ea-tt .ea-bolsa:hover .ea-bolsaRiel{animation-play-state:paused}
+.ea-tt .ea-bolsaI{display:inline-flex;gap:7px;padding:0 16px;border-right:1px solid #1A232E}
+.ea-tt .ea-bolsaI b{color:var(--ambT);font-weight:600}
+.ea-tt .ea-bolsaI span{color:var(--x0)}
+.ea-tt .ea-bolsaI em{font-style:normal}
+.ea-tt .tt-sube{color:var(--sube)} .ea-tt .tt-baja{color:var(--baja)} .ea-tt .tt-igual{color:var(--x2)}
+@keyframes ea-ttRiel{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes ea-ttLatido{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes ea-ttCursor{0%,49%{opacity:1}50%,100%{opacity:0}}
+.ea-quieto.ea-tt .ea-bolsaRiel,.ea-quieto.ea-tt .ea-bolsaK i{animation:none}
+@media (prefers-reduced-motion:reduce){.ea-tt .ea-bolsaRiel,.ea-tt .ea-bolsaK i{animation:none}}
+
+/* ---- la placa: el panel del perfil, con su barra de título ---- */
+.ea-root.ea-tt .ea-placa{background:linear-gradient(180deg,#0E141C,var(--k1));border:1px solid var(--kl);
+  border-top:none;padding:40px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,0.39)}
+.ea-root.ea-tt .ea-placa::before{content:"PERFIL  ·  EA <GO>";height:24px;background:var(--amb);
+  color:#000;font:700 11px/24px var(--f-num);letter-spacing:.12em;padding:0 12px;text-align:left}
+.ea-root.ea-tt .ea-nombre{color:var(--x0);font-family:var(--f-dis);font-weight:700;font-size:26px;letter-spacing:-.01em}
+.ea-root.ea-tt .ea-sub,.ea-root.ea-tt .ea-quien{color:var(--x1);font-family:var(--f-num);font-size:12px;font-weight:500}
+.ea-root.ea-tt .ea-quien svg{color:var(--ambT)}
+.ea-root.ea-tt .ea-reloj{color:var(--x2);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-reloj > .ea-dis:first-child{color:var(--ambT);font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-patK{color:var(--x2);font-family:var(--f-num);letter-spacing:.14em}
+.ea-root.ea-tt .ea-plata{font-family:var(--f-num);font-weight:600;color:var(--sube);font-size:32px;letter-spacing:-.02em}
+.ea-root.ea-tt .ea-plata.neg{color:var(--baja)}
+.ea-root.ea-tt .ea-signos{color:var(--x1)}
+.ea-root.ea-tt .ea-signos .mal{color:var(--baja)}
+.ea-root.ea-tt .ea-spark{display:block;margin:4px 0 2px auto}
+.ea-root.ea-tt .ea-pat{width:184px;max-width:100%;margin-left:auto;text-align:right}
+.ea-root.ea-tt .ea-placaCab{flex-basis:100%;display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-bottom:-6px}
+.ea-root.ea-tt .ea-placaFecha{display:flex;align-items:center;gap:12px;font:600 12px var(--f-num);color:var(--x1);letter-spacing:.02em;white-space:nowrap}
+.ea-root.ea-tt .ea-placaFecha span{display:inline-flex;align-items:center;gap:5px}
+.ea-root.ea-tt .ea-placaAno{color:var(--ambT);text-transform:uppercase;letter-spacing:.08em}
+.ea-root.ea-tt .ea-placaTop{flex-basis:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"izq der" "graf graf";align-items:start;gap:10px 16px}
+.ea-root.ea-tt .ea-placaIzq{grid-area:izq;min-width:0}
+.ea-root.ea-tt .ea-placaIzq .ea-quien{margin-top:8px}
+.ea-root.ea-tt .ea-placaIzq .ea-cultura{white-space:nowrap}
+.ea-root.ea-tt .ea-placaDer{grid-area:der;display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-top:6px}
+.ea-root.ea-tt .ea-placaDer .ea-placaFecha{flex-wrap:wrap;justify-content:flex-end;gap:6px 12px}
+.ea-root.ea-tt .ea-placaDer .ea-reloj{margin:0}
+.ea-root.ea-tt .ea-placaDer .ea-reloj{margin-top:14px}
+.ea-root.ea-tt .ea-placaDer .ea-pat{width:auto;min-width:200px}
+.ea-root.ea-tt .ea-placaDer .ea-patK{font-size:13px;letter-spacing:.12em;font-weight:600;color:var(--x1)}
+.ea-root.ea-tt .ea-placaDer .ea-pat .ea-plata{font-size:29px;line-height:1.15;margin-top:2px}
+.ea-root.ea-tt .ea-placaDer .ea-patSueldo{font-size:14px;color:var(--x1);margin-top:6px}
+.ea-root.ea-tt .ea-placaDer .ea-patLey{font-size:13px}
+.ea-root.ea-tt .ea-placaGraf{grid-area:graf;margin:0;justify-self:center;width:100%;max-width:420px}
+.ea-root.ea-tt .ea-patGrande .ea-patCurva{margin:0}
+.ea-root.ea-tt .ea-pat .ea-plata{font-size:26px;line-height:1.15}
+.ea-root.ea-tt .ea-patCurva{position:relative;margin:3px 0 0}
+.ea-root.ea-tt .ea-patCurva svg{display:block;width:100%;height:auto;overflow:visible}
+.ea-root.ea-tt .ea-patCurva.tt-sube{color:var(--sube)} .ea-root.ea-tt .ea-patCurva.tt-baja{color:var(--baja)} .ea-root.ea-tt .ea-patCurva.tt-igual{color:var(--x2)}
+.ea-root.ea-tt .ea-patRef{stroke:var(--x2);stroke-width:1;stroke-dasharray:2 3;opacity:.55}
+.ea-root.ea-tt .ea-patLinea{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;
+  stroke-dasharray:1;stroke-dashoffset:0;animation:ea-patTrazo .9s cubic-bezier(.3,.7,.3,1) both}
+.ea-root.ea-tt .ea-patArea{animation:ea-patAparece .9s ease both}
+.ea-root.ea-tt .ea-patPunto{fill:currentColor}
+.ea-root.ea-tt .ea-patHalo{fill:currentColor;opacity:.25;transform-box:fill-box;transform-origin:center;animation:ea-patLatido 1.8s ease-out infinite}
+@keyframes ea-patTrazo{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ea-patAparece{from{opacity:0}to{opacity:1}}
+@keyframes ea-patLatido{0%{transform:scale(.5);opacity:.45}100%{transform:scale(1.6);opacity:0}}
+.ea-root.ea-tt .ea-patTag{display:flex;justify-content:space-between;align-items:baseline;height:13px;font:600 10.5px/13px var(--f-num);letter-spacing:0;color:currentColor;white-space:nowrap}
+.ea-root.ea-tt .ea-patTag em{font-style:normal;font-weight:500;font-size:10px;color:var(--x2);letter-spacing:.04em}
+.ea-root.ea-tt .ea-patRep{margin-top:5px}
+.ea-root.ea-tt .ea-patBarra{display:flex;gap:2px;height:6px}
+.ea-root.ea-tt .ea-patBarra span{display:block;border-radius:2px;min-width:2px;transition:width .6s cubic-bezier(.2,.8,.3,1)}
+.ea-root.ea-tt .ea-patBarra .ef,.ea-root.ea-tt .ea-patLey i.ef{background:var(--cian)}
+.ea-root.ea-tt .ea-patBarra .ca,.ea-root.ea-tt .ea-patLey i.ca{background:var(--amb)}
+.ea-root.ea-tt .ea-patLey{display:flex;justify-content:space-between;gap:6px;margin-top:4px;font-size:10.5px;color:var(--x2)}
+.ea-root.ea-tt .ea-patLey span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ea-root.ea-tt .ea-patLey i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.ea-root.ea-tt .ea-patLey b,.ea-root.ea-tt .ea-patSueldo b{color:var(--x0);font-weight:600}
+.ea-root.ea-tt .ea-patSueldo{font-size:10.5px;color:var(--x2);margin-top:3px}
+.ea-root.ea-tt .ea-patSueldo .mal,.ea-root.ea-tt .ea-patSueldo .mal b{color:var(--baja)}
+.ea-quieto .ea-patLinea,.ea-quieto .ea-patArea,.ea-quieto .ea-patHalo{animation:none}
+.ea-root.ea-tt .ea-stats{border-top:1px dashed var(--kl)}
+.ea-root.ea-tt .ea-xpTop{color:var(--x1);font-family:var(--f-num);font-size:11px;letter-spacing:.06em}
+.ea-root.ea-tt .ea-xpSig{color:var(--x2)}
+.ea-root.ea-tt .ea-xpBar{height:6px;background:#141B24;border-radius:0;box-shadow:inset 0 0 0 1px #243142;
+  background-image:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.65) 9px 10px)}
+.ea-root.ea-tt .ea-xpFill{border-radius:0;background:linear-gradient(90deg,#B86A00,var(--amb));box-shadow:0 0 12px rgba(255,159,28,0.45)}
+.ea-root.ea-tt .ea-xpFill.ea-xpVida{background:linear-gradient(90deg,#16804F,var(--sube));box-shadow:0 0 12px rgba(32,214,127,0.4)}
+.ea-root.ea-tt .ea-anilloFondo{fill:#0A0E13;stroke:#1A232E}
+.ea-root.ea-tt .ea-anilloN{color:var(--x0);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-anilloK{color:var(--x2);font-family:var(--f-num);letter-spacing:.08em}
+.ea-root.ea-tt .ea-animoPill{background:var(--k2);border:1px solid var(--kl);color:var(--x1);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-legado{color:var(--x1);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-legadoN{color:var(--ambT)}
+.ea-root.ea-tt .ea-legadoSig{color:var(--x2)}
+.ea-root.ea-tt .ea-legadoBar{background:#141B24}
+.ea-root.ea-tt .ea-legadoBar i{background:var(--amb)}
+.ea-root.ea-tt .ea-cultura{background:rgba(255,201,64,0.12);color:var(--oro);border:1px solid rgba(255,201,64,0.35)}
+.ea-root.ea-tt .ea-repartoBar{background:#141B24}
+.ea-root.ea-tt .ea-repEf{background:var(--cian)} .ea-root.ea-tt .ea-repCa{background:var(--amb)}
+
+/* ---- la cinta del año ---- */
+.ea-root.ea-tt .ea-cinta{background:#10161E;border:1px solid var(--kl);border-top:none;color:var(--x2);
+  font-family:var(--f-num);font-size:11.5px}
+.ea-root.ea-tt .ea-cintaK{color:var(--ambT)}
+.ea-root.ea-tt .ea-punto{background:var(--amb);border-radius:0;width:8px;height:8px}
+.ea-root.ea-tt .ea-punto.ido{background:#2A3542}
+
+/* ---- las pestañas, como teclas de función ---- */
+.ea-root.ea-tt .ea-tabs{background:transparent;border:none;padding:0;gap:6px;counter-reset:ea-fk;margin-top:10px}
+.ea-root.ea-tt .ea-tab{background:var(--k2);border:1px solid var(--kl);color:var(--ambT);font-family:var(--f-num);
+  font-weight:600;font-size:11.5px;letter-spacing:.08em;padding:9px 6px}
+.ea-root.ea-tt .ea-tab::before{counter-increment:ea-fk;content:"F" counter(ea-fk);color:var(--x2);
+  font-weight:500;margin-right:7px}
+.ea-root.ea-tt .ea-tab:hover:not(:disabled){background:var(--k3);border-color:var(--amb);color:var(--ambT)}
+.ea-root.ea-tt .ea-tab.on{background:var(--amb);color:#000;border-color:var(--amb)}
+.ea-root.ea-tt .ea-tab.on::before{color:rgba(232,237,243,0.092)}
+.ea-root.ea-tt .ea-tab:after{display:none}
+
+/* ---- el memo: la pantalla de la decisión ---- */
+.ea-root.ea-tt .ea-memo{background:var(--k1);color:var(--x0);border:1px solid var(--kl);border-left:3px solid var(--amb);
+  box-shadow:0 24px 60px rgba(0,0,0,0.42)}
+.ea-root.ea-tt .ea-memoHead{color:var(--ambT);font-family:var(--f-num);font-weight:600;letter-spacing:.14em;
+  border-bottom:1px dashed var(--kl2)}
+.ea-root.ea-tt .ea-memoHead.clave{border-bottom:1px solid var(--amb)}
+.ea-root.ea-tt .ea-memoTit{color:var(--x0);font-family:var(--f-dis);font-weight:700;letter-spacing:-.01em}
+.ea-root.ea-tt .ea-memoTxt{color:var(--x1)}
+.ea-root.ea-tt .ea-porQue{background:rgba(61,214,245,0.07);color:var(--cian);border:1px solid rgba(61,214,245,0.25)}
+.ea-root.ea-tt .ea-memo-corona{border-left-color:var(--oro);box-shadow:0 0 0 1px rgba(255,201,64,0.25),0 24px 60px rgba(0,0,0,0.42)}
+.ea-root.ea-tt .ea-memo-corazon{border-left-color:var(--baja)}
+.ea-root.ea-tt .ea-memo-sello{border-left-color:var(--x2)}
+
+/* ---- las opciones ---- */
+.ea-root.ea-tt .ea-op{background:var(--k2);color:var(--x0);border:1px solid var(--kl);box-shadow:none;
+  font-family:var(--f-txt);font-weight:600;transition:border-color .15s,background .15s,transform .15s}
+.ea-root.ea-tt .ea-op:hover:not(:disabled){background:#131C27;border-color:var(--amb);transform:translateX(3px)}
+.ea-root.ea-tt .ea-op:active:not(:disabled){transform:translateX(1px)}
+.ea-root.ea-tt .ea-op:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.ea-root.ea-tt .ea-opN{color:#000;background:var(--amb);font-family:var(--f-num);font-weight:700;
+  padding:0 6px;border-radius:2px;margin-right:4px}
+.ea-root.ea-tt .ea-opTag{color:var(--x2);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-opSolo,.ea-root.ea-tt .ea-opEtq{color:var(--ambT);border-color:rgba(255,159,28,0.5)}
+.ea-root.ea-tt .ea-opSueldo{color:var(--sube);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-opAzar{background:rgba(232,237,243,0.043);color:var(--x1)}
+.ea-root.ea-tt .ea-op.rara{background:linear-gradient(90deg,rgba(92,160,255,0.12),var(--k2) 60%);border-color:#5CA0FF;
+  box-shadow:0 0 0 1px rgba(92,160,255,0.25),0 0 18px rgba(92,160,255,0.15)}
+.ea-root.ea-tt .ea-op.dorada{background:linear-gradient(90deg,rgba(255,201,64,0.14),var(--k2) 60%);border-color:var(--oro);
+  box-shadow:0 0 0 1px rgba(255,201,64,0.3),0 0 22px rgba(255,201,64,0.18)}
+.ea-root.ea-tt .ea-op.iconica{background:linear-gradient(100deg,rgba(255,84,73,0.18),rgba(255,159,28,0.14) 45%,rgba(183,140,255,0.16));
+  border-color:var(--amb);box-shadow:0 0 0 1px rgba(255,159,28,0.35),0 0 28px rgba(255,120,40,0.28)}
+.ea-root.ea-tt .ea-op.sinfuerza{background:rgba(232,237,243,0.014);color:var(--x2);border-color:rgba(255,84,73,0.35)}
+
+/* ---- botones ---- */
+.ea-root.ea-tt :is(.ea-btn,.ea-btnJugar,.ea-jugarYa,.ea-comprar,.ea-guiaB,.ea-aplicar){background:var(--amb);color:#000;
+  border:1px solid var(--amb);font-family:var(--f-num);font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.42),0 8px 22px rgba(255,159,28,0.22)}
+.ea-root.ea-tt :is(.ea-btn,.ea-btnJugar,.ea-jugarYa,.ea-comprar,.ea-guiaB,.ea-aplicar):hover:not(:disabled){background:var(--amb2);border-color:var(--amb2)}
+.ea-root.ea-tt :is(.ea-btn,.ea-btnJugar,.ea-jugarYa,.ea-comprar,.ea-guiaB,.ea-aplicar):disabled{background:#2A3340;border-color:#2A3340;color:var(--x2);box-shadow:none}
+.ea-root.ea-tt .ea-btnO{background:transparent;color:var(--ambT);border:1px solid var(--amb);font-family:var(--f-num);
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.ea-root.ea-tt .ea-btnO:hover:not(:disabled){background:var(--ambS)}
+.ea-root.ea-tt .ea-atras,.ea-root.ea-tt .ea-cerrar{color:var(--x2);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-atras:hover,.ea-root.ea-tt .ea-cerrar:hover{color:var(--ambT)}
+.ea-root.ea-tt .ea-cerrar{background:transparent;border:1px dashed var(--kl2)}
+
+/* ---- paneles, ventanas y guía ---- */
+.ea-root.ea-tt :is(.ea-panel,.ea-dia,.ea-guia,.ea-caja){background:var(--k1);border:1px solid var(--kl);color:var(--x0);box-shadow:none}
+.ea-root.ea-tt .ea-guia{border-left:3px solid var(--cian)}
+.ea-root.ea-tt .ea-guiaK{color:var(--cian);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-guiaT{color:var(--x0)} .ea-root.ea-tt .ea-guiaX{color:var(--x1)}
+.ea-root.ea-tt .ea-modalFondo{background:rgba(232,237,243,0.140);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.ea-root.ea-tt .ea-modal{background:var(--k1);border:1px solid var(--kl);border-top:2px solid var(--amb);box-shadow:0 30px 80px rgba(0,0,0,0.80)}
+.ea-root.ea-tt .ea-modalCab{border-bottom:1px solid var(--kl);background:#0E141C}
+.ea-root.ea-tt .ea-modalT{color:var(--ambT);font-family:var(--f-num);letter-spacing:.14em}
+.ea-root.ea-tt .ea-modalX{color:var(--x1);background:transparent;border:1px solid var(--kl)}
+.ea-root.ea-tt .ea-titularK,.ea-root.ea-tt .ea-cifraK,.ea-root.ea-tt .ea-nuevoK,.ea-root.ea-tt .ea-lecK,.ea-root.ea-tt .ea-notiK{
+  color:var(--ambT);font-family:var(--f-num);letter-spacing:.12em}
+.ea-root.ea-tt .ea-titularV{color:var(--x0);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-cifraV,.ea-root.ea-tt .ea-nuevoT{color:var(--x0)}
+.ea-root.ea-tt .ea-cifraD,.ea-root.ea-tt .ea-nuevoX{color:var(--x1)}
+.ea-root.ea-tt .ea-regla{border-color:var(--kl)}
+.ea-root.ea-tt .ea-chip{font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-chip.pos{color:var(--sube);background:rgba(32,214,127,0.12)}
+.ea-root.ea-tt .ea-chip.neg{color:var(--baja);background:rgba(255,84,73,0.12)}
+
+/* ---- la portada ---- */
+.ea-root.ea-tt .ea-heroPortada{background:radial-gradient(120% 90% at 85% 0%,rgba(255,159,28,0.14),transparent 55%),var(--k1);
+  border:1px solid var(--kl);padding:56px 24px 24px;box-shadow:0 30px 80px rgba(0,0,0,0.42)}
+.ea-root.ea-tt .ea-heroPortada::before{content:"EL ANALISTA  ·  SIMULADOR DE CARRERA <GO>";height:26px;background:var(--amb);
+  color:#000;font:700 11px/26px var(--f-num);letter-spacing:.14em;padding:0 14px;text-align:left}
+.ea-root.ea-tt .ea-heroK{color:var(--ambT);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-heroPortada .ea-h1{color:var(--x0);font-size:clamp(46px,10vw,84px);line-height:.95}
+.ea-root.ea-tt .ea-heroPortada .ea-h1::after{content:"";display:inline-block;width:.42em;height:.8em;margin-left:.08em;
+  background:var(--amb);vertical-align:-.04em;animation:ea-ttCursor 1.1s steps(1) infinite}
+.ea-quieto.ea-tt .ea-heroPortada .ea-h1::after{animation:none}
+.ea-root.ea-tt .ea-heroPortada .ea-lede{color:var(--x1)}
+.ea-root.ea-tt .ea-heroPortada .ea-paBase,.ea-root.ea-tt .ea-heroPortada .ea-paTick{stroke:#2A3646}
+.ea-root.ea-tt .ea-heroPortada .ea-paCurva{stroke:var(--sube);filter:drop-shadow(0 0 6px rgba(32,214,127,0.6))}
+.ea-root.ea-tt .ea-heroPortada .ea-paPunto{fill:var(--sube)}
+
+/* barras de desplazamiento a juego */
+.ea-root.ea-tt *{scrollbar-color:#2A3646 transparent}
+
+/* los colores de siempre, para lo que los usa a mano (estilos en línea) */
+.ea-root.ea-tt{--cobre:#FFB84D;--gris:#7F8D9C;--rojo:#FF5449;--verde:#20D67F;--tintaPapel:#E8EDF3;--crema:#E8EDF3;
+  --borde:#243142;--mostaza:#FFC940;--naranja:#FF9F1C;--terracota:#FF7A3D;--tenue:#B0BCC9;--hueso:#E8EDF3;
+  --lila:#B78CFF;--lila2:#9D8CFF}
+
+/* ---- minijuegos: reglas, anuncio y tablero ---- */
+.ea-root.ea-tt .ea-reglasPleno{background:rgba(3,5,8,.96)}
+.ea-root.ea-tt .ea-reglasCaja{color:var(--x1)}
+.ea-root.ea-tt .ea-reglasCaja .ea-jnombre{color:var(--x0);font-family:var(--f-dis)}
+.ea-root.ea-tt .ea-reglasCaja .ea-jnombre span{color:var(--ambT);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-jtag{border:1px solid rgba(255,159,28,0.45);color:var(--ambT);font-family:var(--f-num);background:rgba(255,159,28,0.06)}
+.ea-root.ea-tt .ea-pasosG .ea-paso{color:var(--x1)}
+.ea-root.ea-tt .ea-pasosG .ea-pasoN{color:var(--ambT);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-reglasGana{border-left-color:var(--sube);color:var(--sube)}
+.ea-root.ea-tt .ea-anuncioJuego,.ea-root.ea-tt .ea-anuncio{background:var(--k0)}
+.ea-root.ea-tt .ea-juegoPleno{background-color:var(--k0);
+  background-image:linear-gradient(rgba(255,159,28,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,159,28,0.035) 1px,transparent 1px);
+  background-size:28px 28px}
+.ea-root.ea-tt .ea-jinfo{color:var(--x2);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-luz{background:#10161E;border:1px solid var(--kl);color:var(--ambT);font-family:var(--f-num);
+  font-weight:600;letter-spacing:.02em}
+.ea-root.ea-tt .ea-luz.lista{background:rgba(32,214,127,0.1);border-color:var(--sube);color:var(--sube)}
+.ea-root.ea-tt .ea-luz.roja{background:rgba(255,84,73,0.08);border-color:var(--baja);color:var(--x0)}
+.ea-root.ea-tt .ea-expl{color:var(--x1);border-left-color:var(--amb)}
+.ea-root.ea-tt .ea-celda{background:var(--k2);border-color:var(--kl)}
+.ea-root.ea-tt .ea-celdas .ea-celda{border:1px solid var(--kl2);font:800 34px/1 var(--f-num);display:flex;align-items:center;justify-content:center}
+.ea-root.ea-tt .ea-celda.tuX{color:var(--amb)} .ea-root.ea-tt .ea-celda.suO{color:var(--x0)}
+.ea-root.ea-tt .ea-celda.gana{background:rgba(14,150,84,.14);border-color:var(--sube)}
+.ea-root.ea-tt .ea-opTag{font-family:var(--f-txt);color:var(--x2)}
+
+/* ---- el cierre del año: la cifra grande, como un precio en pantalla ---- */
+.ea-root.ea-tt .ea-anuncio{background:radial-gradient(70vw 50vh at 50% 40%,rgba(32,214,127,0.06),transparent 70%),var(--k0)}
+.ea-root.ea-tt .ea-anuncioK{color:var(--ambT);font-family:var(--f-num);font-weight:600;letter-spacing:.3em}
+.ea-root.ea-tt .ea-anuncioL{color:var(--x2);font-family:var(--f-num);letter-spacing:.08em}
+.ea-root.ea-tt .ea-anuncioN{color:var(--x0);font-family:var(--f-num);font-weight:600;letter-spacing:-.025em}
+.ea-root.ea-tt .ea-anuncioU{color:var(--ambT);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-rodillos{color:var(--sube)}
+.ea-root.ea-tt .ea-rodSep{opacity:.8;color:var(--sube)}
+.ea-root.ea-tt .ea-anuncioD{font-family:var(--f-num);letter-spacing:.06em}
+.ea-root.ea-tt .ea-desglose{color:var(--x1);font-family:var(--f-num);font-size:12.5px}
+.ea-root.ea-tt .ea-mini{background:transparent;border:1px solid var(--kl2);color:var(--x1);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-mini:hover{border-color:var(--amb);color:var(--ambT)}
+.ea-tt .ea-anuncio .sube,.ea-tt .ea-desglose .sube{color:var(--sube)}
+.ea-tt .ea-anuncio .baja,.ea-tt .ea-desglose .baja{color:var(--baja)}
+.ea-root.ea-tt .ea-pct,.ea-root.ea-tt .ea-perfil{font-family:var(--f-num)}
+.ea-root.ea-tt .ea-pct.on,.ea-root.ea-tt .ea-perfil.on{background:var(--ambS);border-color:var(--amb);color:var(--ambT)}
+.ea-root.ea-tt .ea-perfil{font-family:var(--f-txt)}
+.ea-root.ea-tt .ea-perfilN{color:var(--ambT);font-family:var(--f-num)}
+.ea-root.ea-tt .ea-escenaPlena{background-color:var(--k0)}
+
+/* ---- las velas de la portada ---- */
+.ea-tt .ea-velas{display:block;width:100%;height:auto;aspect-ratio:640/200;margin:14px 0 6px;overflow:visible}
+.ea-tt .ea-velasRej{stroke:#1A2430;stroke-width:1;stroke-dasharray:2 4}
+.ea-tt .ea-velasEje{fill:#7F8D9C;font:500 10px var(--f-num)}
+.ea-tt .ea-vela line{stroke-width:1.2}
+.ea-tt .ea-vela.v line{stroke:#20D67F} .ea-tt .ea-vela.v rect{fill:#20D67F}
+.ea-tt .ea-vela.r line{stroke:#FF5449} .ea-tt .ea-vela.r rect{fill:#FF5449}
+.ea-tt .ea-vela rect.ea-velaVol{opacity:.28}
+.ea-tt .ea-vela{transform-box:fill-box;transform-origin:center bottom;animation:ea-ttVela .5s cubic-bezier(.2,.9,.3,1) both}
+@keyframes ea-ttVela{from{opacity:0;transform:scaleY(.2)}to{opacity:1;transform:scaleY(1)}}
+.ea-tt .ea-velasMedia{fill:none;stroke:#FF9F1C;stroke-width:1.6;stroke-dasharray:1400;stroke-dashoffset:1400;
+  animation:ea-ttTrazo 2.4s .6s ease-out forwards;filter:drop-shadow(0 0 4px rgba(255,159,28,0.6))}
+@keyframes ea-ttTrazo{to{stroke-dashoffset:0}}
+.ea-tt .ea-velasUlt{stroke:#20D67F;stroke-width:1;stroke-dasharray:3 3;opacity:.7}
+.ea-tt .ea-velasTag{fill:#20D67F}
+.ea-tt .ea-velasTagT{fill:#0B0F15;font:700 10.5px var(--f-num)}
+.ea-quieto.ea-tt .ea-vela,.ea-quieto.ea-tt .ea-velasMedia{animation:none;opacity:1;stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){.ea-tt .ea-vela,.ea-tt .ea-velasMedia{animation:none;opacity:1;stroke-dashoffset:0}}
+.ea-root.ea-tt .ea-placa::before,.ea-root.ea-tt .ea-heroPortada::before{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){
+  .ea-root.ea-tt .ea-heroPortada::before{content:"EL ANALISTA <GO>"}
+  .ea-root.ea-tt .ea-tab::before{margin-right:4px}
+  .ea-root.ea-tt .ea-plata{font-size:26px}
+}
+
+/* los atributos traen su color pastel escrito a mano: sobre blanco, más fuerte */
+.ea-root.ea-tt .ea-anillos .ea-anillo:nth-child(1){--tt-at:#F2B632}
+.ea-root.ea-tt .ea-anillos .ea-anillo:nth-child(2){--tt-at:#5CA0FF}
+.ea-root.ea-tt .ea-anillos .ea-anillo:nth-child(3){--tt-at:#20D67F}
+.ea-root.ea-tt .ea-anillos .ea-anillo:nth-child(4){--tt-at:#FF8F7A}
+.ea-root.ea-tt .ea-anillos .ea-anillo.bajo{--tt-at:#FF5449}
+.ea-root.ea-tt .ea-anillos .ea-anilloArco{stroke:var(--tt-at)}
+.ea-root.ea-tt .ea-anillos .ea-anilloIco,.ea-root.ea-tt .ea-anillos .ea-anilloN{color:var(--tt-at)!important}
+
+/* ---- las cinemáticas (ascensos, vida): el dibujo se queda, el marco es de la terminal ---- */
+.ea-root.ea-tt .ea-golpeCapa{background:rgba(3,5,8,.96)}
+.ea-root.ea-tt .ea-vidaCine{border-radius:3px;border:1px solid var(--kl);box-shadow:0 24px 60px rgba(0,0,0,0.80)}
+.ea-root.ea-tt .ea-vidaT{font-family:var(--f-dis);font-weight:700;letter-spacing:-.01em}
+.ea-root.ea-tt .ea-vidaEf span{font-family:var(--f-num);font-weight:600;border-radius:2px}
+.ea-root.ea-tt .ea-golpeK{font-family:var(--f-num);letter-spacing:.12em}
+/* ---- las cinemáticas: el dibujo arriba y el texto abajo, en su panel ----
+   Antes el texto iba encima del dibujo con un velo y no se leía. */
+.ea-root.ea-tt :is(.ea-golpeCine,.ea-vidaCine,.ea-susto){aspect-ratio:auto;display:flex;flex-direction:column;background:var(--k1);border-radius:4px;border:1px solid var(--kl);max-height:calc(100vh - 32px)}
+.ea-root.ea-tt :is(.ea-golpeCine,.ea-vidaCine,.ea-susto) > svg{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9;flex:0 1 auto;min-height:0;display:block}
+.ea-root.ea-tt :is(.ea-golpeTxt,.ea-sustoTxt){position:relative;left:auto;right:auto;bottom:auto;background:var(--k1);color:var(--x0);padding:16px 18px 18px;border-top:3px solid var(--amb);flex:none}
+.ea-root.ea-tt .ea-golpeK{color:var(--ambT);font-size:11.5px;line-height:1.4}
+.ea-root.ea-tt .ea-golpeN{font-family:var(--f-num);font-weight:700;letter-spacing:-.02em}
+.ea-root.ea-tt .ea-golpeCine.sube .ea-golpeN{color:var(--sube)} .ea-root.ea-tt .ea-golpeCine.baja .ea-golpeN{color:var(--baja)}
+.ea-root.ea-tt .ea-vidaT{color:var(--x0);font-size:clamp(24px,5.5vw,40px)}
+.ea-root.ea-tt .ea-vidaEf span{background:var(--k2);border:1px solid var(--kl);color:var(--x1)}
+.ea-root.ea-tt .ea-animoFila{background:var(--k2);border:1px solid var(--kl);border-radius:4px}
+.ea-root.ea-tt .ea-animoFila span{color:var(--x1)}
+.ea-root.ea-tt .ea-animoFila span.on{background:var(--amb);color:#000;opacity:1}
+.ea-root.ea-tt .ea-animoFila span .ea-icoL{margin:0;vertical-align:0;color:inherit}
+.ea-root.ea-tt .ea-animoFila b{color:var(--x0);font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-animoEf{color:var(--x1);opacity:1}
+.ea-root.ea-tt .ea-sustoT{color:var(--x0);font-family:var(--f-dis);font-weight:700}
+.ea-root.ea-tt .ea-sustoN{color:var(--baja);font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-sustoReloj{background:var(--k3)} .ea-root.ea-tt .ea-sustoReloj div{background:var(--baja)}
+.ea-root.ea-tt .ea-sustoOps .ea-op.ea-sustoOp{background:var(--amb);color:#000;border:1px solid var(--amb);border-radius:3px;box-shadow:none;font-family:var(--f-num);font-weight:600}
+.ea-root.ea-tt .ea-sustoOps .ea-op.ea-sustoOp.v1{background:var(--k2);color:var(--x0);border-color:var(--kl2)}
+.ea-root.ea-tt .ea-sustoOps .ea-op.ea-sustoOp.v2{background:transparent;color:var(--x0);border-color:var(--kl2)}
+
+
+/* ---- tipografía: Inter para todo, con cifras tabulares (mismo ancho) y sin monoespaciada ---- */
+.ea-root.ea-tt{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-feature-settings:"ss01","cv11";text-rendering:optimizeLegibility}
+.ea-root.ea-tt :is(.ea-h1,.ea-memoTit,.ea-nombre,.ea-vidaT,.ea-jnombre,.ea-final,.ea-finTit,.ea-titularV,.ea-cifraV,.ea-nuevoT,.ea-guiaT,.ea-anuncioEscT,.ea-claseT,.ea-opcionN){
+  font-family:var(--f-dis);font-weight:650;letter-spacing:-.028em}
+.ea-root.ea-tt .ea-heroPortada .ea-h1{font-weight:700;letter-spacing:-.045em}
+.ea-root.ea-tt .ea-memoTit{font-size:26px;line-height:1.18}
+.ea-root.ea-tt .ea-memoTxt{font-size:15.5px;line-height:1.62}
+.ea-root.ea-tt .ea-op{font-weight:550;letter-spacing:-.005em}
+.ea-root.ea-tt :is(.ea-memoHead,.ea-tab,.ea-xpTop,.ea-anilloK,.ea-patK,.ea-cifraK,.ea-titularK,.ea-modalT,.ea-heroK,.ea-bolsa,.ea-cinta,.ea-jtag,.ea-anuncioK){
+  font-family:var(--f-num);font-weight:500;letter-spacing:.06em}
+.ea-root.ea-tt :is(.ea-plata,.ea-anuncioN,.ea-titularV.ea-mono,.ea-anilloN){font-family:var(--f-num);font-weight:600;letter-spacing:-.02em}
+.ea-root.ea-tt :is(.ea-btn,.ea-btnO,.ea-btnJugar,.ea-jugarYa,.ea-comprar,.ea-guiaB,.ea-aplicar){font-family:var(--f-num);font-weight:600;letter-spacing:.06em}
+.ea-root.ea-tt .ea-dis:not(.ea-h1):not(.ea-memoTit):not(.ea-nombre){font-weight:600}
+
+/* ---- los botones de tema y sonido, en la cinta y en la portada ---- */
+.ea-tt .ea-ttCtl{flex:none;display:flex;align-items:stretch;border-left:1px solid #1A232E}
+.ea-tt .ea-ttBtn{appearance:none;border:0;background:transparent;color:#B0BCC9;width:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ea-tt .ea-ttBtn:hover{background:rgba(255,159,28,0.1);color:#FFB84D}
+.ea-tt .ea-ttBtn:focus-visible{outline:2px solid #FF9F1C;outline-offset:-2px}
+.ea-tt .ea-portadaCtl{display:flex;justify-content:flex-end;margin:0 0 8px}
+.ea-tt .ea-portadaCtl .ea-ttCtl{border:1px solid #243142;border-radius:3px;background:#0B0F15;height:30px}
+.ea-tt .ea-bolsaI.noticia b{color:#7F8D9C}
+.ea-tt .ea-bolsaI.noticia span{color:#B0BCC9}
+
+/* ---- el parpadeo de las cifras ---- */
+.ea-tt .tt-dest{border-radius:2px;transition:background .2s}
+.ea-tt .tt-fsube{animation:ea-ttFsube .95s ease-out}
+.ea-tt .tt-fbaja{animation:ea-ttFbaja .95s ease-out}
+@keyframes ea-ttFsube{0%{background:rgba(32,214,127,.30);color:#16804F}100%{background:transparent}}
+@keyframes ea-ttFbaja{0%{background:rgba(255,84,73,.28);color:#FF8A80}100%{background:transparent}}
+.ea-quieto.ea-tt .tt-fsube,.ea-quieto.ea-tt .tt-fbaja{animation:none}
+
+/* ---- los iconos de línea que reemplazan a los emojis ---- */
+.ea-tt .ea-icoL{display:inline-flex;align-items:center;justify-content:center;color:#FFB84D;vertical-align:-3px;margin-right:6px}
+.ea-tt .ea-itemEmoji .ea-icoL,.ea-tt .ea-grupoE .ea-icoL{margin-right:0}
+.ea-tt .ea-galaTrofeo .ea-icoL{color:#FFC940;margin:0}
+.ea-tt .ea-animoPill .ea-icoL{color:#B0BCC9}
+.ea-tt .ea-spark.tt-sube{color:#20D67F} .ea-tt .ea-spark.tt-baja{color:#FF5449}
+
+/* ---- el informe de vida ---- */
+.ea-tt .ea-informe{border:1px solid #243142;border-radius:3px;background:#0B0F15;margin:18px 0 22px;text-align:left;
+  box-shadow:0 18px 40px rgba(0,0,0,0.40)}
+.ea-tt .ea-informeCab{display:flex;justify-content:space-between;gap:10px;background:#FF9F1C;color:#000;padding:0 14px;height:28px;
+  align-items:center;font:600 11px var(--f-num);letter-spacing:.12em;white-space:nowrap;overflow:hidden}
+.ea-tt .ea-informeCab span:first-child{overflow:hidden;text-overflow:ellipsis}
+.ea-tt .ea-informeCuerpo{padding:18px}
+.ea-tt .ea-informeArriba{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:stretch}
+@media (max-width:560px){.ea-tt .ea-informeArriba{grid-template-columns:1fr}}
+.ea-tt .ea-nota{border:1px solid #243142;border-top:3px solid #FF9F1C;border-radius:3px;padding:12px 14px;display:flex;flex-direction:column;
+  justify-content:center;background:#0E141C}
+.ea-tt .ea-notaK{font:500 10.5px var(--f-num);letter-spacing:.14em;text-transform:uppercase;color:#7F8D9C}
+.ea-tt .ea-notaN{font:700 56px/1 var(--f-num);letter-spacing:-.03em;color:#E8EDF3;margin:6px 0 4px}
+.ea-tt .ea-notaT{font:600 14px var(--f-txt);color:#FFB84D}
+.ea-tt .ea-notaX{font-size:13.5px;color:#B0BCC9;margin:12px 0 6px}
+.ea-tt .ea-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));border:1px solid #243142;border-radius:3px;overflow:hidden}
+
+.ea-tt .ea-kpi{padding:10px 12px;border-right:1px solid #141B24;border-bottom:1px solid #141B24;min-width:0}
+.ea-tt .ea-kpi span{display:block;font:500 10.5px var(--f-num);letter-spacing:.08em;text-transform:uppercase;color:#7F8D9C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ea-tt .ea-kpi b{display:block;font:600 17px var(--f-num);letter-spacing:-.02em;color:#E8EDF3;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ea-tt .ea-kpi b.tt-sube{color:#20D67F} .ea-tt .ea-kpi b.tt-baja{color:#FF5449}
+.ea-tt .ea-informeGraf{display:block;width:100%;height:auto;margin:10px 0 4px;overflow:visible}
+.ea-tt .ea-informeLinea{fill:none;stroke:#FF9F1C;stroke-width:1.6;stroke-dasharray:3000;stroke-dashoffset:3000;animation:ea-ttTrazo 2.6s .4s ease-out forwards}
+.ea-tt .ea-informeCero{stroke:#7F8D9C;stroke-width:1}
+.ea-tt .ea-informeMarca line{stroke:#FFB84D;stroke-width:1;stroke-dasharray:2 3;opacity:.7}
+.ea-tt .ea-informeMarca rect{fill:#FF9F1C}
+.ea-tt .ea-informeMarca text{fill:#000;font:700 10px var(--f-num)}
+.ea-tt .ea-informeMarca.crisis line{stroke:#FF5449}
+.ea-tt .ea-informeMarca.crisis rect{fill:#FF5449}
+.ea-tt .ea-informeMarca.crisis text{fill:#FFFFFE}
+.ea-tt .ea-informeLista{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;font-size:13.5px;color:#E8EDF3}
+@media (max-width:560px){.ea-tt .ea-informeLista{grid-template-columns:1fr}}
+.ea-tt .ea-informeLista li{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dashed #1A232E}
+.ea-tt .ea-informeNum{flex:none;width:18px;height:16px;border-radius:2px;background:#FF9F1C;color:#000;font:700 10px/16px var(--f-num);text-align:center}
+.ea-tt .ea-informeLista li.crisis .ea-informeNum{background:#FF5449;color:#000}
+.ea-tt .ea-informeEdad{flex:none;font:500 11.5px var(--f-num);color:#7F8D9C;min-width:58px}
+.ea-tt .ea-informePie{font-size:12px;color:#7F8D9C;margin-top:10px}
+.ea-root.ea-tt .ea-btn.ea-btnCompra{background:#20D67F;border-color:#20D67F;color:#FFFFFE;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 8px 22px rgba(32,214,127,.22)}
+.ea-root.ea-tt .ea-btn.ea-btnCompra:hover:not(:disabled){background:#16804F;border-color:#16804F}
+
+/* ---- los gráficos del cierre ---- */
+.ea-tt .ea-cierreGrafs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:680px;margin:14px auto 6px;
+  animation:ea-ttAparece .5s 1.3s both}
+@media (max-width:560px){.ea-tt .ea-cierreGrafs{grid-template-columns:1fr}}
+@keyframes ea-ttAparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ea-tt .ea-cierreGrafs figure{margin:0;border:1px solid #243142;border-radius:3px;background:#0B0F15;padding:8px 10px 4px;text-align:left}
+.ea-tt .ea-cierreGrafs figcaption{font:600 10.5px var(--f-num);letter-spacing:.12em;text-transform:uppercase;color:#FFB84D;margin-bottom:2px}
+.ea-tt .ea-cierreGraf{display:block;width:100%;height:auto;overflow:visible}
+.ea-tt .ea-vela.ult rect{stroke:#FF9F1C;stroke-width:2}
+.ea-tt .ea-puente{transform-box:fill-box;transform-origin:center bottom;animation:ea-ttVela .5s cubic-bezier(.2,.9,.3,1) both}
+.ea-tt .ea-puente.v rect{fill:#20D67F} .ea-tt .ea-puente.r rect{fill:#FF5449} .ea-tt .ea-puente.tot rect{fill:#B0BCC9}
+.ea-tt .ea-puenteLazo{stroke:#7F8D9C;stroke-width:1;stroke-dasharray:2 2}
+.ea-tt .ea-puenteV{fill:#E8EDF3;font:600 9.5px var(--f-num)}
+.ea-quieto.ea-tt .ea-cierreGrafs,.ea-quieto.ea-tt .ea-puente{animation:none}
+
+/* ---- sin teclas F1/F2: las pestañas dicen solo lo que son ---- */
+.ea-root.ea-tt .ea-tab::before{content:none;display:none}
+
+/* ---- los iconos de compras, como pequeñas fichas ---- */
+.ea-tt .ea-itemEmoji{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;
+  border:1px solid #1A232E;border-radius:3px;background:#0E141C;margin-right:10px;font-size:18px}
+.ea-tt .ea-itemEmoji .ea-icoL{margin:0;color:#FFB84D}
+.ea-tt .ea-grupoE{display:inline-flex;align-items:center;margin-right:6px}
+.ea-tt .ea-genteE{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;font-size:18px;
+  border:1px solid #1A232E;border-radius:3px;background:#0E141C;font-size:18px}
+.ea-tt .ea-genteE .ea-icoL{margin:0}
+.ea-tt .ea-puenteN{fill:#7F8D9C;font:500 8.5px var(--f-num)}
+
+/* ---- los boosts activos (Ale), como fichas de la terminal ---- */
+.ea-root.ea-tt .ea-boostIco{border:1px solid #243142;border-radius:3px;background:#0E141C;color:#B0BCC9;font:500 11px var(--f-num);letter-spacing:.02em;padding:4px 8px 4px 6px}
+.ea-root.ea-tt .ea-boostIco .ea-icoL{margin-right:2px}
+.ea-root.ea-tt .ea-boostIco:hover:not(:disabled){border-color:#FF9F1C;background:rgba(255,159,28,0.1)}
+.ea-root.ea-tt .ea-boostIco.vence{border-color:#FF9F1C;color:#FFB84D;background:rgba(255,159,28,0.1)}
+.ea-root.ea-tt .ea-boostCirc{background:rgba(255,159,28,.12);color:#FFB84D;box-shadow:0 0 0 1px rgba(255,159,28,.4),0 3px 10px rgba(0,0,0,.4)}
+.ea-root.ea-tt .ea-boostPista{stroke:rgba(255,159,28,.18)} .ea-root.ea-tt .ea-boostArco{stroke:#FF9F1C}
+/* en pantallas angostas, centrados sobre la línea naranja del borde de la tarjeta */
+@media (max-width:1219px){.ea-root.ea-tt .ea-boostsCol{left:-13px;top:62px;gap:8px}.ea-root.ea-tt .ea-boostCirc{width:28px;height:28px}.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{width:14px;height:14px;position:static;transform:none}}
+.ea-root.ea-tt .ea-boostCirc:hover:not(:disabled){box-shadow:0 0 0 1px #FF9F1C,0 3px 10px rgba(0,0,0,.4)}
+/* cuatro en línea: las tuyas en naranja y las del rival en negro, con borde claro para verlas en el fondo oscuro */
+.ea-root.ea-tt .ea-hueco{background:var(--k3);border:1px solid var(--kl2)}
+.ea-root.ea-tt .ea-negTope{margin-top:6px;font:500 12px/1.45 var(--f-num);color:var(--ambT)}
+.ea-root.ea-tt .ea-hueco.mia{background:var(--amb);border-color:var(--amb)}
+.ea-root.ea-tt .ea-hueco.suya{background:#000000;border:2px solid #7F8D9C}
+.ea-root.ea-tt .ea-hueco.gana{box-shadow:0 0 0 3px var(--sube) inset}
+/* precisión: la vara en negro con borde claro para verla en el fondo oscuro */
+.ea-root.ea-tt .ea-pcursor{width:4px;margin-left:-2px;background:#000000;box-shadow:0 0 0 1.5px #B0BCC9}
+.ea-root.ea-tt .ea-pzona{background:rgba(32,214,127,.22);border-color:var(--sube)}
+.ea-root.ea-tt .ea-boostCirc > span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:0}
+.ea-root.ea-tt .ea-boostCirc .ea-icoL{display:flex;margin:0;vertical-align:0;color:inherit}
+/* el anillo usa «.ea-boostCirc svg» (absoluto y girado): el ícono no */
+.ea-root.ea-tt .ea-boostCirc .ea-icoL svg{position:static;inset:auto;transform:none;width:17px;height:17px}
+
+/* ---- la respuesta en los minijuegos: verde la correcta, rojo la tuya si fallaste ---- */
+.ea-root.ea-tt .ea-op.ok{background:rgba(32,214,127,.12);border-color:#20D67F;color:#E8EDF3;box-shadow:inset 4px 0 0 #20D67F;opacity:1}
+.ea-root.ea-tt .ea-op.no{background:rgba(255,84,73,.10);border-color:#FF5449;color:#E8EDF3;box-shadow:inset 4px 0 0 #FF5449;opacity:1}
+.ea-root.ea-tt .ea-op.ok .ea-opN{background:#20D67F;color:#FFFFFE}
+.ea-root.ea-tt .ea-op.no .ea-opN{background:#FF5449;color:#FFFFFE}
+.ea-root.ea-tt .ea-op.ok::after,.ea-root.ea-tt .ea-op.no::after{float:right;font:600 11px var(--f-num);letter-spacing:.06em;margin-left:10px;padding:2px 7px;border-radius:2px}
+.ea-root.ea-tt .ea-op.ok::after{content:"✓ CORRECTA";color:#FFFFFE;background:#20D67F}
+.ea-root.ea-tt .ea-op.no::after{content:"✗ TU RESPUESTA";color:#FFFFFE;background:#FF5449}
+.ea-root.ea-tt .ea-op:disabled:not(.ok):not(.no){opacity:.5}
+.ea-root.ea-tt .ea-check.bien{background:rgba(32,214,127,.12);border-color:#20D67F;box-shadow:inset 4px 0 0 #20D67F}
+.ea-root.ea-tt .ea-check.mal{background:rgba(255,84,73,.10);border-color:#FF5449;box-shadow:inset 4px 0 0 #FF5449}
+.ea-root.ea-tt .ea-sen.bien{color:#20D67F} .ea-root.ea-tt .ea-sen.mal{color:#FF5449}
+
+/* ---- el cierre: una sola línea con tu patrimonio ---- */
+.ea-tt .ea-cierreGraf1{margin:14px auto 6px;width:100%;max-width:640px;border:1px solid #243142;border-radius:3px;background:#0B0F15;
+  padding:10px 12px 6px;text-align:left;animation:ea-ttAparece .5s 1.3s both}
+.ea-tt .ea-cierreGraf1 figcaption{display:flex;justify-content:space-between;gap:10px;font:600 10.5px var(--f-num);letter-spacing:.12em;
+  text-transform:uppercase;color:#FFB84D;margin-bottom:4px}
+.ea-tt .ea-cierreGraf1 figcaption .tt-sube{color:#20D67F} .ea-tt .ea-cierreGraf1 figcaption .tt-baja{color:#FF5449}
+.ea-tt .ea-cierreGraf1 svg{display:block;width:100%;height:auto;overflow:visible}
+.ea-tt .ea-lineaTrazo{fill:none;stroke:#FF9F1C;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;
+  stroke-dasharray:2400;stroke-dashoffset:2400;animation:ea-ttTrazo 1.8s 1.4s ease-out forwards}
+.ea-tt .ea-lineaArea{fill:#FF9F1C;opacity:.08}
+.ea-tt .ea-lineaPunto{fill:#0B0F15;stroke:#FF9F1C;stroke-width:1.5}
+.ea-tt .ea-cierreGraf1.tt-sube .ea-lineaUlt{stroke:#20D67F;stroke-width:3.2;stroke-linecap:round}
+.ea-tt .ea-cierreGraf1.tt-baja .ea-lineaUlt{stroke:#FF5449;stroke-width:3.2;stroke-linecap:round}
+.ea-tt .ea-cierreGraf1.tt-sube .ea-lineaPuntoUlt{fill:#20D67F;stroke:#0B0F15;stroke-width:2}
+.ea-tt .ea-cierreGraf1.tt-baja .ea-lineaPuntoUlt{fill:#FF5449;stroke:#0B0F15;stroke-width:2}
+.ea-quieto.ea-tt .ea-cierreGraf1,.ea-quieto.ea-tt .ea-lineaTrazo{animation:none;stroke-dashoffset:0}
+
+/* el cierre, más vivo: la cabeza que avanza, el pulso al llegar y la mira */
+.ea-tt .ea-cierreGraf1{padding:10px 8px 6px}
+.ea-tt .ea-cierreGraf1 svg{touch-action:pan-y;cursor:crosshair}
+.ea-tt .ea-cierreGraf1 .ea-lineaTrazo{stroke-dasharray:none;stroke-dashoffset:0;animation:none}
+.ea-tt .ea-lineaCabeza{fill:#FF9F1C;stroke:#0B0F15;stroke-width:2}
+.ea-tt .ea-cierreGraf1.tt-sube .ea-lineaCabeza{fill:#20D67F} .ea-tt .ea-cierreGraf1.tt-baja .ea-lineaCabeza{fill:#FF5449}
+.ea-tt .ea-lineaPulso{fill:none;stroke:#20D67F;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ea-ttPulso 1.6s ease-out infinite}
+.ea-tt .ea-cierreGraf1.tt-baja .ea-lineaPulso{stroke:#FF5449}
+@keyframes ea-ttPulso{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(3.2)}}
+.ea-tt .ea-lineaTag rect{fill:#20D67F} .ea-tt .ea-cierreGraf1.tt-baja .ea-lineaTag rect{fill:#FF5449}
+.ea-tt .ea-lineaTag text{fill:#FFFFFE;font:700 10.5px var(--f-num)}
+.ea-tt .ea-lineaDelta{font:700 12px var(--f-num);fill:#20D67F} .ea-tt .ea-cierreGraf1.tt-baja .ea-lineaDelta{fill:#FF5449}
+.ea-tt .ea-lineaOjo line{stroke:#7F8D9C;stroke-width:1;stroke-dasharray:3 3}
+.ea-tt .ea-lineaOjo circle{fill:#FFFFFE;stroke:#FF9F1C;stroke-width:2.2}
+.ea-tt .ea-lineaOjo rect{fill:#E8EDF3}
+.ea-tt .ea-lineaOjoV{fill:#0B0F15;font:700 11px var(--f-num)}
+.ea-tt .ea-lineaOjoE{fill:#33445A;font:500 9.5px var(--f-num)}
+.ea-quieto.ea-tt .ea-lineaPulso{animation:none;opacity:0}
+
+.ea-root.ea-tt .ea-plata{text-shadow:0 0 18px rgba(32,214,127,.35)}
+.ea-root.ea-tt .ea-plata.neg{text-shadow:0 0 18px rgba(255,84,73,.35)}
+`;
+
 /* ---------- escala de la carrera ---------- */
 const RANGOS = [
   { n: "Pasante", salario: 800, umbral: 8 },
@@ -1627,7 +3008,7 @@ const CSS4 = `
 .ea-golpeCapa{position:fixed;inset:0;z-index:80;background:var(--tinta);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .ea-golpeCine{position:relative;width:100%;max-width:720px;aspect-ratio:16/10;border-radius:22px;overflow:hidden;cursor:pointer;animation:ea-golpeEntra .35s ease-out}
 @keyframes ea-golpeEntra{from{transform:scale(.96);opacity:0}}
-.ea-golpeCine svg{position:absolute;inset:0;width:100%;height:100%}
+.ea-golpeCine > svg{position:absolute;inset:0;width:100%;height:100%}
 .ea-golpeCine.baja{animation:ea-golpeEntra .35s ease-out,ea-golpeSacude .5s .3s}
 @keyframes ea-golpeSacude{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .ea-golpeSalta{animation:ea-golpeSalta .55s ease-in-out infinite alternate}
@@ -1651,7 +3032,7 @@ const CSS4 = `
 .ea-quieto .ea-golpeBillete,.ea-quieto .ea-golpeGota{display:none}
 /* los sustos con reloj */
 .ea-susto{position:relative;width:100%;max-width:720px;aspect-ratio:16/10;border-radius:22px;overflow:hidden;animation:ea-golpeEntra .35s ease-out}
-.ea-susto svg{position:absolute;inset:0;width:100%;height:100%}
+.ea-susto > svg{position:absolute;inset:0;width:100%;height:100%}
 .ea-sustoTxt{position:absolute;left:0;right:0;bottom:0;padding:56px 16px 16px;text-align:center;color:var(--crema);background:linear-gradient(transparent,rgba(20,16,32,.94))}
 .ea-sustoT{font:800 clamp(20px,5vw,32px) 'Bricolage Grotesque',sans-serif;line-height:1.1;margin:4px 0 8px}
 .ea-sustoN{font:800 13px 'Bricolage Grotesque',sans-serif;color:#F2A08E;margin-bottom:6px}
@@ -1671,7 +3052,7 @@ const CSS4 = `
 @keyframes ea-sustoVibra{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 /* los momentos de la vida */
 .ea-vidaCine{position:relative;width:100%;max-width:720px;aspect-ratio:16/10;border-radius:22px;overflow:hidden;cursor:pointer;animation:ea-golpeEntra .45s ease-out}
-.ea-vidaCine svg{position:absolute;inset:0;width:100%;height:100%}
+.ea-vidaCine > svg{position:absolute;inset:0;width:100%;height:100%}
 .ea-vidaT{font:800 clamp(28px,7vw,50px) 'Bricolage Grotesque',sans-serif;line-height:1.05;margin:4px 0 8px}
 .ea-vidaEf{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .ea-vidaEf span{font:700 12.5px Nunito,sans-serif;background:rgba(255,244,220,.14);padding:5px 10px;border-radius:999px}
@@ -48177,6 +49558,22 @@ const anotarAviso = () => {
    volvian a apagarse sin que nada lo dijera. Ahora vive en el navegador,
    como la aceptacion del aviso, y sobrevive a todas las vidas. */
 const CLAVE_MOV = "el-analista-movimiento";
+/* la terminal: fondo blanco o negro, y sonido sí o no */
+const CLAVE_MODO = "el-analista-modo";
+const CLAVE_SONIDO = "el-analista-sonido";
+const leerClaveTT = (k) => {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return null;
+    return window.localStorage.getItem(k);
+  } catch (e) { return null; }
+};
+const anotarClaveTT = (k, v) => {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    window.localStorage.setItem(k, v);
+  } catch (e) {}
+};
+const leerModoTT = () => (leerClaveTT(CLAVE_MODO) === "oscuro" ? "oscuro" : "claro");
 const leerMovimiento = () => {
   try {
     if (typeof window === "undefined" || !window.localStorage) return null;
@@ -48870,7 +50267,10 @@ const CONTRATOS = [
   { anos: 4, n: "Cuatro años", mult: 1.09, d: "El punto medio: algo más de sueldo por algo menos de libertad." },
   { anos: 6, n: "Seis años", mult: 1.20, d: "Largo. Pagan mejor porque no te vayas, y no te vas." },
 ];
-const TOPE_MULT = 2.2;
+/* Era 2,2: a mitad de carrera el sueldo dejaba de subir aunque negociaras,
+   y el juego perdía lógica (César, 1-dic-2026). Ahora 10 veces el sueldo
+   base del cargo: negociar siempre puede subirte el sueldo. */
+const TOPE_MULT = 10;
 
 /* El sueldo anual con un multiplicador nuevo: la misma cuenta que
    salarioAnual en el motor, para poder decirlo antes de firmar. */
@@ -49024,22 +50424,6 @@ const APERTURAS = [
           d: { cri: 5, msg: "Se abre la sección Vida: tu tren de vida, lo que lo empuja hacia arriba y cuánto patrimonio necesitas para no depender del sueldo." } },
         { t: "Mirarlo de reojo y seguir", abre: "vida",
           d: { ene: 4, msg: "Cierras la libreta sin sacar conclusiones. La sección Vida queda ahí para cuando quieras volver." } },
-      ] } },
-  { id: "banco", rango: 2, ano: 6,
-    guia: { t: "El banco", x: "Vive dentro de Ficha: cuánto te prestarían, a qué tasa, y cómo pagar lo que debes.",
-      puntos: [
-        "Pedir prestado no es un error por sí solo: lo es pedirlo para algo que no rinde más que la tasa.",
-        "Mientras la deuda cueste más que tu cartera, pagarla es la mejor inversión que tienes, y sin riesgo.",
-        "Quebrar borra la deuda y con ella todo lo demás. Y nadie te presta durante años.",
-      ] },
-    escena: { id: 9703, min: 0, max: 6, apertura: true,
-      t: "El banco te empieza a mirar",
-      x: "Te llega la carta que le llega a todo el que ya gana lo suficiente: una línea de crédito preaprobada, redactada en tono de felicitación. No te están premiando, te están vendiendo.",
-      o: [
-        { t: "Entender qué te ofrecen antes de necesitarlo", abre: "banco",
-          d: { cri: 6, msg: "Lees la letra chica sin firmar nada. En Ficha se abre El banco: cuánto te prestarían, a qué tasa, y cómo pagar lo que debas." } },
-        { t: "Guardar la carta y no pensarlo hoy", abre: "banco",
-          d: { ene: 2, msg: "La carta va al cajón. La sección del banco queda disponible en Ficha el día que la necesites." } },
       ] } },
   { id: "inmuebles", rango: 3, ano: 9,
     guia: { t: "Inmuebles", x: "Inmuebles que te pagan una renta cada año, no solo que suben de precio.",
@@ -49568,7 +50952,7 @@ const escenaClase = () => ({
   t: "¿Qué clase de analista eres?",
   x: "Define cómo se resuelven todos los momentos de habilidad de tu carrera. No se puede cambiar después.",
   o: CLASES.map((c) => ({
-    t: c.ico + " " + c.n, claseId: c.id, tag: c.d,
+    t: c.n, claseId: c.id, tag: c.d,
     d: { msg: "Eres " + c.n.toLowerCase() + ". " + c.d },
   })),
 });
@@ -49868,7 +51252,7 @@ const MENTORES_CARRERA = {
       peso: { cash: -0.2, car: 0.3, hab: 1.7, red: -0.2, rep: 0.4, ene: -0.3, riesgo: 12 } },
   ],
   der: [
-    { id: "belloso", carrera: "der", n: "Andrés Belloso", k: "cri", aconseja: "Te aconseja leer bien antes de firmar",
+    { id: "belloso", carrera: "der", n: "Andrés Beyo", k: "cri", aconseja: "Te aconseja leer bien antes de firmar",
       icono: "📜", color: "#2A2440", d: "Redactó un código civil que medio continente tomó de modelo; confía en las reglas claras.",
       peso: { cash: 0.2, cashPierde: 1.2, car: 0.4, hab: 1.3, red: 0.2, rep: 0.6, ene: 0.2, riesgo: -14 } },
     { id: "ginsbueno", carrera: "der", n: "Ruth Bader Ginsbueno", k: "rep", aconseja: "Te aconseja defender tu postura",
@@ -49987,134 +51371,338 @@ const escenaMentor = (st) => ({
   })),
 });
 
-/* Los avatares: dibujados con rasgos y objetos, sin retratos ni logos. */
+/* Los avatares: retratos editoriales de busto, sin cara ni logos. Cada
+   uno se reconoce por el fondo, el peinado y el objeto que lleva. */
+/* dibujos a color */
+const AVATAR_TONO = {
+  "#2F8A54": "#22B573", "#D9643A": "#F2664B", "#2F5D8A": "#2F7BE5", "#2A2440": "#1B2433",
+  "#B24E27": "#D9542F", "#F2B632": "#F2A516", "#8C6BB1": "#9A8CF2", "#5B4785": "#5B4BD6", "#E9875A": "#FF8A4C",
+};
 function AvatarMentor({ id, tam }) {
   const n = numero(tam, 56);
   const comun = { width: n, height: n, viewBox: "0 0 120 120", "aria-hidden": "true", focusable: "false", className: "ea-avatar" };
+  const clip = "ea-av-" + id;
+  const marco = (fondo, dentro) => (
+    <svg {...comun}>
+      <defs><clipPath id={clip}><circle cx="60" cy="60" r="60" /></clipPath></defs>
+      <g clipPath={"url(#" + clip + ")"}>
+        <rect width="120" height="120" fill={fondo} />
+        {dentro}
+      </g>
+      <circle cx="60" cy="60" r="59" fill="none" stroke="#0B1220" strokeOpacity=".1" strokeWidth="2" />
+    </svg>
+  );
+  /* el busto de siempre: hombros, cuello con su sombra, cabeza y oreja */
+  const busto = (piel, ropa, extra) => (
+    <g>
+      <path d="M18 124 C20 99 38 89 60 89 C82 89 100 99 102 124 Z" fill={ropa} />
+      <path d="M60 89 C82 89 100 99 102 124 L60 124 Z" fill="#0B1220" opacity=".1" />
+      {extra}
+      <rect x="52" y="72" width="16" height="21" rx="6" fill={piel} />
+      <rect x="52" y="72" width="16" height="8" fill="#0B1220" opacity=".14" />
+      <ellipse cx="60" cy="55" rx="19" ry="22" fill={piel} />
+      <ellipse cx="78.5" cy="58" rx="3" ry="5" fill={piel} />
+      <path d="M68 36 Q80 46 77 66 Q73 75 64 77 Q76 66 73 48 Q72 41 68 36 Z" fill="#0B1220" opacity=".07" />
+    </g>
+  );
+  /* Los 18 referentes de carrera, cada uno con su muñequito (César,
+     2-dic-2026): antes eran solo iniciales. Sin cara, como los demás: se
+     reconocen por el peinado, la ropa y el objeto que llevan. */
+  const lentes = (c, g) => <g fill="none" stroke={c} strokeWidth={g || 2}><circle cx="53" cy="56" r="6" /><circle cx="68" cy="56" r="6" /><path d="M59 56 H62" /></g>;
+  const bigote = (c) => <path d="M50 67.5 Q55 63 60 65.5 Q65 63 70 67.5 Q65 69.5 60 67.5 Q55 69.5 50 67.5 Z" fill={c} />;
+  const camisa = (c) => <path d="M52 89 L60 101 L68 89 Z" fill={c || "#F8FAFC"} />;
+  const corbata = (c) => <g>{camisa()}<path d="M58 92 L62 92 L63 108 L60 112 L57 108 Z" fill={c} /></g>;
+  const FIG = {
+    smitty: () => marco("#D7F0E0", (
+      <g>
+        {busto("#F1CFB2", "#5A3A2A", <path d="M53 89 Q60 110 67 89 Q64 97 60 95 Q56 97 53 89 Z" fill="#FFFFFF" />)}
+        <path d="M40 66 Q37 36 60 32 Q83 36 80 66 Q78 56 77 50 Q74 40 60 40 Q46 40 43 50 Q42 56 40 66 Z" fill="#ECEEF2" />
+        <g fill="#DADDE3"><circle cx="40" cy="62" r="4.6" /><circle cx="40" cy="71" r="4.6" /><circle cx="80" cy="62" r="4.6" /><circle cx="80" cy="71" r="4.6" /></g>
+        <g transform="translate(82 68)">
+          <rect width="32" height="24" rx="2" fill="#FFFFFF" />
+          <path d="M5 19 L12 13 L18 16 L27 6" fill="none" stroke="#22B573" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      </g>
+    )),
+    kaynes: () => marco("#FFE0D3", (
+      <g>
+        {busto("#EDC3A0", "#5B6472", corbata("#8A2B2B"))}
+        <path d="M41 54 Q41 36 56 34 Q72 33 78 44 Q70 40 58 42 Q48 44 44 56 Z" fill="#4A3A30" />
+        {bigote("#3A2A20")}
+        <g transform="translate(84 72)" fill="#F0A020" stroke="#B87500" strokeWidth="1.4">
+          <ellipse cx="12" cy="20" rx="12" ry="4" /><ellipse cx="12" cy="14" rx="12" ry="4" /><ellipse cx="12" cy="8" rx="12" ry="4" />
+        </g>
+      </g>
+    )),
+    prebischo: () => marco("#DCE8FA", (
+      <g>
+        {busto("#EDC3A0", "#24314A", corbata("#2F7BE5"))}
+        <path d="M41 63 Q39 50 43 44 L46 60 Z M79 63 Q81 50 77 44 L74 60 Z" fill="#9AA2AE" />
+        {lentes("#1B2433")}
+        <g transform="translate(94 80)">
+          <circle r="15" fill="#2F7BE5" />
+          <path d="M-5 -12 Q3 -11 4 -4 Q8 -1 5 4 Q2 7 0 13 Q-3 6 -3 1 Q-8 -3 -5 -12 Z" fill="#22B573" />
+          <circle r="15" fill="none" stroke="#1B2433" strokeOpacity=".25" strokeWidth="1.5" />
+        </g>
+      </g>
+    )),
+    paciolli: () => marco("#F3E6D3", (
+      <g>
+        {busto("#E2AE88", "#6B4A2E", <path d="M36 112 Q34 86 46 82 Q60 92 74 82 Q86 86 84 112 Q72 96 60 98 Q48 96 36 112 Z" fill="#553A22" />)}
+        <path d="M41 54 Q41 41 48 37 Q60 43 72 37 Q79 41 79 54 Q76 47 72 46 Q60 50 48 46 Q44 47 41 54 Z" fill="#3A2A1C" />
+        <g transform="translate(78 72) rotate(-6)">
+          <rect width="36" height="24" rx="2" fill="#FFFFFF" /><path d="M18 0 V24" stroke="#C9B79A" strokeWidth="1.5" />
+          <path d="M4 7 H15 M4 12 H15 M4 17 H12 M21 7 H32 M21 12 H32 M21 17 H29" stroke="#8C6A4A" strokeWidth="1.6" />
+        </g>
+      </g>
+    )),
+    deloitty: () => marco("#D8E6F5", (
+      <g>
+        {busto("#F1CFB2", "#1F2A3A", <g><path d="M50 88 L60 96 L70 88 L70 93 L60 100 L50 93 Z" fill="#FFFFFF" /><path d="M56 95 L64 95 L62 102 L58 102 Z" fill="#0B1220" /></g>)}
+        <path d="M41 52 Q41 34 60 33 Q79 34 79 50 Q72 40 58 41 Q47 42 41 52 Z" fill="#6B6B6B" />
+        <path d="M41 52 Q41 70 47 74 L47 62 Q45 59 45 52 Z M79 52 Q79 70 73 74 L73 62 Q75 59 75 52 Z" fill="#6B6B6B" />
+        <g transform="translate(92 76)">
+          <path d="M8 8 L18 18" stroke="#5A3A2A" strokeWidth="5" strokeLinecap="round" />
+          <circle r="11" fill="#CFE8FF" fillOpacity=".7" stroke="#1B2433" strokeWidth="3" />
+        </g>
+      </g>
+    )),
+    wedgwud: () => marco("#F9DDD2", (
+      <g>
+        {busto("#F1CFB2", "#2F5D8A", <path d="M54 89 Q60 104 66 89 Z" fill="#FFFFFF" />)}
+        <path d="M41 58 Q39 35 60 33 Q81 35 79 58 Q77 46 72 42 Q60 38 48 42 Q43 46 41 58 Z" fill="#D9DCE2" />
+        <g fill="#C9CDD4"><rect x="36.5" y="55" width="8" height="12" rx="4" /><rect x="75.5" y="55" width="8" height="12" rx="4" /></g>
+        <g transform="translate(88 64)">
+          <path d="M6 0 H18 L17 5 Q26 12 22 26 Q20 32 12 32 Q4 32 2 26 Q-2 12 7 5 Z" fill="#7FA7D6" />
+          <circle cx="12" cy="17" r="4.5" fill="#FFFFFF" /><path d="M3 24 H21" stroke="#FFFFFF" strokeWidth="1.6" />
+        </g>
+      </g>
+    )),
+    slimm: () => marco("#FFEFC7", (
+      <g>
+        {busto("#D9A27E", "#1F2733", corbata("#9AA2AE"))}
+        <path d="M41 52 Q41 33 60 32 Q79 33 79 50 Q72 39 60 39 Q48 39 41 52 Z" fill="#3B3B3B" />
+        <path d="M44 41 Q52 36 62 37" fill="none" stroke="#9AA2AE" strokeWidth="1.5" />
+        {lentes("#0B1220", 3)}
+        {bigote("#7C7C7C")}
+        <g transform="translate(82 72)">
+          <path d="M2 16 Q2 2 15 2 Q28 2 28 16 Z" fill="#F2B632" /><rect x="-2" y="15" width="34" height="5" rx="2.5" fill="#D9961A" />
+          <rect x="13" y="2" width="4" height="13" fill="#D9961A" />
+        </g>
+      </g>
+    )),
+    eiffelo: () => marco("#FDE3D6", (
+      <g>
+        <g fill="#B85A35">
+          <path d="M97 10 L100 10 L101.5 34 L107 70 L114 124 L104 124 Q98.5 104 93 124 L83 124 L90 70 L95.5 34 Z" />
+        </g>
+        <path d="M91 70 H106 M94 48 H103" stroke="#FDE3D6" strokeWidth="2" />
+        {busto("#F1CFB2", "#3A3240", <g>{camisa()}<path d="M53 91 L60 95 L67 91 L67 97 L60 95 L53 97 Z" fill="#0B1220" /></g>)}
+        <path d="M42 50 Q42 35 60 34 Q78 35 78 48 Q70 41 60 41 Q50 41 42 50 Z" fill="#6E5B4E" />
+        <path d="M41 60 Q41 86 60 89 Q79 86 79 60 Q76 73 70 72 Q60 70 50 72 Q44 73 41 60 Z" fill="#8A776A" />
+        {bigote("#6E5B4E")}
+      </g>
+    )),
+    teslo: () => marco("#E6E0FA", (
+      <g>
+        <path d="M98 10 L84 38 L94 38 L88 62 L108 28 L97 28 L104 10 Z" fill="#F2C230" stroke="#C99500" strokeWidth="1.2" strokeLinejoin="round" />
+        {busto("#F1CFB2", "#1B2433", corbata("#5B4BD6"))}
+        <path d="M41 55 Q39 33 59 32 L60 38 L61 32 Q81 33 79 55 Q77 42 67 39 L60 41 L53 39 Q43 42 41 55 Z" fill="#141014" />
+        <path d="M52 67 Q60 63.5 68 67 Q60 66 52 67 Z" fill="#141014" />
+      </g>
+    )),
+    belloso: () => marco("#E3E0EE", (
+      <g>
+        {busto("#EDC3A0", "#1B1830", <g><path d="M48 88 L60 97 L72 88 L72 94 L60 102 L48 94 Z" fill="#FFFFFF" /><path d="M56 97 L64 97 L60 104 Z" fill="#0B1220" /></g>)}
+        <path d="M41 64 Q38 50 42 42 Q44 52 46 62 Z M79 64 Q82 50 78 42 Q76 52 74 62 Z" fill="#E6E6E6" />
+        <path d="M43 48 Q50 40 56 42 Q49 44 45 52 Z" fill="#E6E6E6" />
+        <g transform="translate(80 70) rotate(-10)">
+          <rect x="4" y="4" width="26" height="22" fill="#F4E7C5" />
+          <rect x="0" y="0" width="6" height="30" rx="3" fill="#D9C08A" /><rect x="28" y="0" width="6" height="30" rx="3" fill="#D9C08A" />
+          <path d="M9 10 H25 M9 15 H25 M9 20 H20" stroke="#A88B55" strokeWidth="1.5" />
+        </g>
+      </g>
+    )),
+    ginsbueno: () => marco("#E4E0FA", (
+      <g>
+        {busto("#F1CFB2", "#15121C", <path d="M42 92 Q60 116 78 92 Q72 100 60 100 Q48 100 42 92 Z" fill="#FFFFFF" />)}
+        <circle cx="41" cy="44" r="7.5" fill="#2B2220" />
+        <path d="M41 56 Q41 33 60 32 Q79 33 79 56 Q75 40 60 39 Q45 40 41 56 Z" fill="#2B2220" />
+        {lentes("#0B1220", 3)}
+        <g transform="translate(84 70) rotate(-28 14 12)">
+          <rect x="0" y="0" width="22" height="12" rx="3" fill="#7A4E2D" /><rect x="9" y="12" width="4" height="20" rx="2" fill="#7A4E2D" />
+        </g>
+      </g>
+    )),
+    linkedin: () => marco("#DCE6F2", (
+      <g>
+        {busto("#E2AE88", "#141414", <g>{camisa()}<path d="M53 91 L60 95 L67 91 L67 97 L60 95 L53 97 Z" fill="#0B1220" /></g>)}
+        <path d="M41 50 L41 62 L45 60 L45 48 Z M79 50 L79 62 L75 60 L75 48 Z" fill="#1E1A18" />
+        <path d="M41 60 Q42 86 60 90 Q78 86 79 60 Q77 74 70 76 Q60 80 50 76 Q43 74 41 60 Z" fill="#1E1A18" />
+        <rect x="43" y="2" width="34" height="34" rx="2" fill="#141414" />
+        <rect x="43" y="28" width="34" height="5" fill="#3A3A3A" />
+        <rect x="34" y="34" width="52" height="5" rx="2.5" fill="#141414" />
+      </g>
+    )),
+    drucker: () => marco("#FFE4D6", (
+      <g>
+        {busto("#F1CFB2", "#6B4A3A", corbata("#2F5D8A"))}
+        <path d="M41 62 Q39 46 45 40 Q52 36 58 37 Q48 41 45 50 L45 60 Z M79 62 Q81 46 75 40 L75 60 Z" fill="#E1E3E8" />
+        {lentes("#0B1220", 3.4)}
+        <g transform="translate(84 66) rotate(6)">
+          <rect width="26" height="32" rx="2" fill="#FFFFFF" /><rect x="8" y="-3" width="10" height="6" rx="2" fill="#9AA2AE" />
+          <path d="M5 11 L7.5 13.5 L11 9 M5 19 L7.5 21.5 L11 17 M14 11 H22 M14 19 H22 M5 27 H22" fill="none" stroke="#E9875A" strokeWidth="1.8" strokeLinecap="round" />
+        </g>
+      </g>
+    )),
+    kotorro: () => marco("#E0ECFF", (
+      <g>
+        {busto("#EDC3A0", "#2F5D8A", corbata("#E8443A"))}
+        <path d="M41 54 Q40 34 60 33 Q80 34 79 54 Q76 42 66 40 Q54 39 46 44 Q42 48 41 54 Z" fill="#B9BEC6" />
+        {lentes("#5B6472", 1.6)}
+        <g transform="translate(82 68) rotate(-14 16 14)">
+          <path d="M2 10 L18 2 L18 26 L2 18 Z" fill="#E8443A" /><rect x="-2" y="9" width="6" height="10" rx="1.5" fill="#B8322A" />
+          <path d="M22 8 Q27 14 22 20 M26 4 Q33 14 26 24" fill="none" stroke="#1B2433" strokeWidth="1.8" strokeLinecap="round" />
+        </g>
+      </g>
+    )),
+    sembler: () => marco("#D9F2E4", (
+      <g>
+        {busto("#E2AE88", "#7FB2E5", <path d="M52 89 L60 99 L68 89 L64 89 L60 95 L56 89 Z" fill="#5E95CF" />)}
+        <path d="M39 58 Q35 34 52 30 Q60 26 70 30 Q85 34 81 58 Q78 46 74 43 Q75 49 70 43 Q63 40 56 42 Q50 43 46 48 Q42 51 39 58 Z" fill="#4A3426" />
+        <g fill="#4A3426"><circle cx="44" cy="36" r="6" /><circle cx="54" cy="30" r="6" /><circle cx="66" cy="30" r="6" /><circle cx="76" cy="36" r="6" /></g>
+        <g transform="translate(86 74)">
+          <rect width="20" height="22" rx="3" fill="#FFFFFF" stroke="#1B2433" strokeOpacity=".25" strokeWidth="1.2" />
+          <path d="M20 6 Q28 6 28 12 Q28 18 20 18" fill="none" stroke="#FFFFFF" strokeWidth="3" />
+          <path d="M5 -4 Q8 -8 5 -12 M12 -4 Q15 -8 12 -12" fill="none" stroke="#9AA2AE" strokeWidth="1.5" strokeLinecap="round" />
+        </g>
+      </g>
+    )),
+    lovelaze: () => marco("#ECE6FF", (
+      <g>
+        {busto("#F1CFB2", "#5B4BD6", <path d="M34 106 Q60 92 86 106" fill="none" stroke="#FFFFFF" strokeWidth="3" />)}
+        <path d="M41 58 Q40 33 60 32 Q80 33 79 58 Q76 42 61 39 L60 34 L59 39 Q44 42 41 58 Z" fill="#2B1E1A" />
+        <g fill="#2B1E1A"><circle cx="40" cy="60" r="4.5" /><circle cx="39" cy="68" r="4.5" /><circle cx="80" cy="60" r="4.5" /><circle cx="81" cy="68" r="4.5" /></g>
+        <g transform="translate(82 72) rotate(-8)">
+          <rect width="30" height="20" rx="2" fill="#F4E7C5" />
+          <g fill="#6A5A3A"><rect x="4" y="4" width="2.6" height="4" /><rect x="10" y="4" width="2.6" height="4" /><rect x="19" y="4" width="2.6" height="4" /><rect x="7" y="12" width="2.6" height="4" /><rect x="15" y="12" width="2.6" height="4" /><rect x="23" y="12" width="2.6" height="4" /></g>
+        </g>
+      </g>
+    )),
+    galperrin: () => marco("#FFF1B8", (
+      <g>
+        {busto("#EDC3A0", "#2D5FB0", <path d="M52 89 L60 99 L68 89 L64 89 L60 95 L56 89 Z" fill="#244E93" />)}
+        <path d="M41 52 Q41 34 60 33 Q79 34 79 52 Q74 40 60 40 Q46 40 41 52 Z" fill="#2E2420" />
+        <path d="M42 62 Q44 80 60 80 Q76 80 78 62 Q74 74 60 75 Q46 74 42 62 Z" fill="#2E2420" opacity=".35" />
+        <g transform="translate(80 72)" fill="none" stroke="#1B2433" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M0 2 H6 L10 18 H28 L32 6 H8" fill="#FFE04A" fillOpacity=".8" />
+          <circle cx="13" cy="24" r="2.6" fill="#1B2433" /><circle cx="25" cy="24" r="2.6" fill="#1B2433" />
+        </g>
+      </g>
+    )),
+    puertas: () => marco("#DDF0FF", (
+      <g>
+        {busto("#F1CFB2", "#8E9AAB", <path d="M52 89 L56 95 L60 90 L64 95 L68 89 Z" fill="#FFFFFF" />)}
+        <path d="M41 56 Q39 33 60 32 Q80 33 79 52 Q74 42 66 44 Q56 47 48 44 Q44 48 41 56 Z" fill="#7A5A3A" />
+        {lentes("#5B4BD6", 2.6)}
+        <g transform="translate(82 66)">
+          <rect width="32" height="24" rx="2.5" fill="#E6E9EE" /><rect x="3" y="3" width="26" height="17" rx="1" fill="#2F7BE5" />
+          <path d="M6 7 H18 M6 11 H22 M6 15 H14" stroke="#CFE8FF" strokeWidth="1.6" />
+          <rect x="11" y="24" width="10" height="4" fill="#C9CED6" /><rect x="6" y="28" width="20" height="3" rx="1.5" fill="#C9CED6" />
+        </g>
+      </g>
+    )),
+  };
+  if (FIG[id]) return FIG[id]();
   const mc = MENTORES.find((x) => x.id === id && x.carrera);
   if (mc) {
-    const ini = String(mc.n).split(" ").map((p) => p.charAt(0)).join("").slice(0, 2).toUpperCase();
-    return (
-      <svg {...comun}>
-        <circle cx="60" cy="60" r="60" fill={mc.color || "#5B4785"} />
-        <text x="60" y="58" textAnchor="middle" fontSize="40">{mc.icono || "📘"}</text>
-        <text x="60" y="98" textAnchor="middle" fontSize="20" fontWeight="800" fill="#FFF4DC" fontFamily="Bricolage Grotesque, sans-serif">{ini}</text>
-      </svg>
-    );
+    const ini = String(mc.n).split(" ").filter((p) => /^[A-ZÁÉÍÓÚ]/.test(p)).map((p) => p.charAt(0)).join("").slice(0, 2).toUpperCase();
+    const fondo = AVATAR_TONO[mc.color] || "#5B4BD6";
+    return marco(fondo, (
+      <g>
+        <circle cx="60" cy="60" r="44" fill="none" stroke="#FFFFFF" strokeOpacity=".22" strokeWidth="1.5" />
+        <path d="M0 96 L120 66 L120 120 L0 120 Z" fill="#0B1220" opacity=".12" />
+        <text x="60" y="73" textAnchor="middle" fontSize="38" fontWeight="600" letterSpacing="-1.5" fill="#FFFFFF"
+          fontFamily="Inter, 'IBM Plex Sans', system-ui, sans-serif">{ini}</text>
+      </g>
+    ));
   }
-  if (id === "tusk") return (
-    <svg {...comun}>
-      <circle cx="60" cy="60" r="60" fill="#2A2440" />
-      <circle cx="22" cy="24" r="1.6" fill="#FFF4DC" /><circle cx="40" cy="14" r="1.2" fill="#FFF4DC" /><circle cx="14" cy="52" r="1.2" fill="#FFF4DC" />
-      <g transform="rotate(35 92 40)">
-        <path d="M92 14 C100 24 102 38 100 54 L84 54 C82 38 84 24 92 14 Z" fill="#FFF4DC" />
-        <circle cx="92" cy="34" r="4.5" fill="#8DB2FF" />
-        <path d="M84 50 L78 60 L86 56 Z M100 50 L106 60 L98 56 Z" fill="#D9643A" />
-        <path d="M86 54 L92 70 L98 54 Z" fill="#F2B632" />
+  if (id === "tusk") return marco("#1B2433", (
+    <g>
+      <g fill="#FFFFFF" opacity=".55"><circle cx="20" cy="22" r="1.2" /><circle cx="38" cy="12" r="1" /><circle cx="14" cy="50" r="1" /><circle cx="104" cy="70" r="1" /></g>
+      <g transform="rotate(38 94 32)" fill="none" stroke="#F0A020" strokeWidth="2.4" strokeLinejoin="round">
+        <path d="M94 12 C101 21 103 33 101 46 L87 46 C85 33 87 21 94 12 Z" fill="#F0A020" fillOpacity=".15" />
+        <circle cx="94" cy="28" r="3.4" />
+        <path d="M87 42 L82 50 L88 47 M101 42 L106 50 L100 47" />
       </g>
-      <path d="M30 120 C32 100 44 94 60 94 C76 94 86 100 88 120 Z" fill="#14101F" />
-      <rect x="52" y="82" width="14" height="14" fill="#E9B993" />
-      <ellipse cx="59" cy="66" rx="22" ry="25" fill="#F1C7A4" />
-      <path d="M36 62 C34 42 50 34 62 36 C74 37 84 44 81 60 C76 50 66 46 52 48 C44 49 39 54 36 62 Z" fill="#3A2A20" />
-      <circle cx="51" cy="66" r="2.4" fill="#2A2440" /><circle cx="67" cy="66" r="2.4" fill="#2A2440" />
-      <path d="M50 79 C56 82 64 82 70 77" fill="none" stroke="#2A2440" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M68 78 L72 88 L74 77 Z" fill="#FFFFFF" stroke="#2A2440" strokeWidth="1" />
-    </svg>
-  );
-  if (id === "bufalo") return (
-    <svg {...comun}>
-      <circle cx="60" cy="60" r="60" fill="#E9875A" />
-      <path d="M30 40 C14 34 10 20 16 12 C20 26 28 30 38 32 Z" fill="#FFF4DC" />
-      <path d="M90 40 C106 34 110 20 104 12 C100 26 92 30 82 32 Z" fill="#FFF4DC" />
-      <path d="M24 46 C24 26 40 20 60 20 C80 20 96 26 96 46 C96 70 84 92 60 96 C36 92 24 70 24 46 Z" fill="#6B4A35" />
-      <path d="M36 30 C44 22 76 22 84 30 C76 34 44 34 36 30 Z" fill="#4E3424" />
-      <ellipse cx="60" cy="80" rx="20" ry="15" fill="#A07850" />
-      <ellipse cx="53" cy="80" rx="3" ry="4" fill="#3B2A1E" /><ellipse cx="67" cy="80" rx="3" ry="4" fill="#3B2A1E" />
-      <circle cx="47" cy="56" r="9" fill="#FFF4DC" stroke="#2A2440" strokeWidth="2.6" />
-      <circle cx="73" cy="56" r="9" fill="#FFF4DC" stroke="#2A2440" strokeWidth="2.6" />
-      <path d="M56 56 L64 56" stroke="#2A2440" strokeWidth="2.6" />
-      <circle cx="47" cy="57" r="3" fill="#2A2440" /><circle cx="73" cy="57" r="3" fill="#2A2440" />
-      <rect x="70" y="92" width="36" height="22" rx="2" fill="#FFFFFF" transform="rotate(-10 88 103)" />
-      <path d="M76 99 L98 95 M77 104 L99 100 M78 109 L92 107" stroke="#9A9A94" strokeWidth="2" transform="rotate(-10 88 103)" />
-    </svg>
-  );
-  if (id === "kardashow") return (
-    <svg {...comun}>
-      <circle cx="60" cy="60" r="60" fill="#FBDAD3" />
-      <circle cx="60" cy="58" r="42" fill="none" stroke="#FFFFFF" strokeWidth="7" />
-      <path d="M30 120 L30 62 C30 34 44 24 60 24 C76 24 90 34 90 62 L90 120 Z" fill="#241815" />
-      <path d="M40 120 C40 104 48 98 60 98 C72 98 80 104 80 120 Z" fill="#E8654F" />
-      <rect x="53" y="84" width="14" height="16" fill="#E2AE8A" />
-      <ellipse cx="60" cy="64" rx="18" ry="23" fill="#EBBE9B" />
-      <path d="M44 58 C46 44 56 40 60 40 C64 40 74 44 76 58 C70 50 66 46 60 46 C54 46 50 50 44 58 Z" fill="#241815" />
-      <path d="M49 63 C51 61 55 61 57 63 M63 63 C65 61 69 61 71 63" fill="none" stroke="#241815" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M53 77 C56 81 64 81 67 77 C64 75 56 75 53 77 Z" fill="#B23B4E" />
-      <rect x="80" y="76" width="20" height="34" rx="4" fill="#2A2440" transform="rotate(12 90 93)" />
-      <rect x="83" y="80" width="14" height="24" rx="2" fill="#8DB2FF" transform="rotate(12 90 93)" />
-    </svg>
-  );
-  if (id === "pesos") return (
-    <svg {...comun}>
-      <circle cx="60" cy="60" r="60" fill="#F2B632" />
-      <path d="M28 120 C30 100 42 94 58 94 C74 94 86 100 88 120 Z" fill="#3B3358" />
-      <path d="M50 94 L58 106 L66 94 Z" fill="#FFFFFF" />
-      <rect x="51" y="82" width="14" height="14" fill="#D9A27E" />
-      <ellipse cx="58" cy="60" rx="25" ry="28" fill="#E8B48E" />
-      <ellipse cx="50" cy="42" rx="9" ry="5" fill="#FFFFFF" opacity=".55" />
-      <circle cx="49" cy="62" r="2.6" fill="#2A2440" /><circle cx="67" cy="62" r="2.6" fill="#2A2440" />
-      <path d="M44 72 C50 84 66 84 72 72 Z" fill="#FFFFFF" stroke="#2A2440" strokeWidth="2.2" strokeLinejoin="round" />
-      <rect x="78" y="78" width="34" height="28" rx="3" fill="#C98B4E" />
-      <path d="M78 86 L112 86" stroke="#A86E37" strokeWidth="2" />
-      <circle cx="95" cy="97" r="7" fill="#FFF4DC" />
-      <path d="M95 92 L95 102 M92 94.5 C92 93 98 93 98 95 C98 97 92 97 92 99 C92 101 98 101 98 99.5" fill="none" stroke="#7A5600" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  );
-  if (id === "thrift") return (
-    <svg {...comun}>
-      <circle cx="60" cy="60" r="60" fill="#D3F0DD" />
-      <path d="M30 104 L30 60 C30 34 44 24 60 24 C76 24 90 34 90 60 L90 104 C84 100 80 100 76 104 L44 104 C40 100 36 100 30 104 Z" fill="#E9C46A" />
-      <path d="M38 120 C38 104 48 98 60 98 C72 98 82 104 82 120 Z" fill="#5B4785" />
-      <rect x="53" y="84" width="14" height="16" fill="#EFC9A9" />
-      <ellipse cx="60" cy="64" rx="18" ry="22" fill="#F6D5BA" />
-      <path d="M42 56 C44 40 54 36 60 36 C68 36 76 40 78 56 L72 52 L66 56 L60 51 L54 56 L48 52 Z" fill="#E9C46A" />
-      <circle cx="53" cy="65" r="2.3" fill="#2A2440" /><circle cx="67" cy="65" r="2.3" fill="#2A2440" />
-      <path d="M53 76 C56 80 64 80 67 76 C64 74 56 74 53 76 Z" fill="#C8323C" />
-      <g transform="rotate(-28 24 92)">
-        <ellipse cx="22" cy="98" rx="12" ry="10" fill="#B24E27" />
-        <circle cx="22" cy="98" r="3.4" fill="#5B2A16" />
-        <rect x="20" y="60" width="4.5" height="32" fill="#8E3A1B" />
+      {busto("#EDC3A0", "#0F141C", <path d="M50 89 Q60 96 70 89" fill="none" stroke="#2A3646" strokeWidth="2" />)}
+      <path d="M40 52 Q38 30 60 30 Q80 30 80 48 Q74 40 62 41 Q50 41 40 52 Z" fill="#3A2A20" />
+    </g>
+  ));
+  if (id === "bufalo") return marco("#FCE7C8", (
+    <g>
+      <g transform="translate(78 84) rotate(-8)">
+        <rect width="34" height="24" rx="2" fill="#FFFFFF" /><rect width="34" height="5" fill="#1B2433" />
+        <path d="M5 11 H29 M5 15.5 H29 M5 20 H20" stroke="#B4AED8" strokeWidth="2" />
       </g>
-      <ellipse cx="96" cy="100" rx="13" ry="10" fill="#F4A6B4" />
-      <rect x="92" y="88" width="9" height="3" rx="1.5" fill="#2A2440" />
-      <circle cx="96" cy="78" r="6" fill="#F2B632" stroke="#7A5600" strokeWidth="1.5" />
-    </svg>
-  );
-  if (id === "rinaldo") return (
-    <svg {...comun}>
-      <circle cx="60" cy="60" r="60" fill="#DCE6FA" />
-      <path d="M44 22 L50 12 L56 20 L60 8 L64 20 L70 12 L76 22 Z" fill="#F2B632" stroke="#B98510" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M30 120 C32 100 44 94 60 94 C76 94 88 100 90 120 Z" fill="#B0321F" />
-      <path d="M54 94 L60 104 L66 94" fill="none" stroke="#FFF4DC" strokeWidth="3" />
-      <rect x="53" y="82" width="14" height="14" fill="#C88C66" />
-      <ellipse cx="60" cy="60" rx="21" ry="25" fill="#D69A72" />
-      <path d="M39 54 C38 36 50 28 62 28 C74 28 84 36 81 54 C78 44 72 40 66 41 C60 37 52 38 46 42 C42 45 40 49 39 54 Z" fill="#1E1612" />
-      <path d="M48 58 L55 59 M65 59 L72 58" stroke="#1E1612" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="52" cy="63" r="2.3" fill="#2A2440" /><circle cx="68" cy="63" r="2.3" fill="#2A2440" />
-      <path d="M50 73 C55 79 65 79 70 73 Z" fill="#FFFFFF" stroke="#2A2440" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="22" cy="96" r="13" fill="#FFFFFF" stroke="#2A2440" strokeWidth="2" />
-      <path d="M22 90 L27 94 L25 100 L19 100 L17 94 Z" fill="#2A2440" />
-    </svg>
-  );
-  if (id === "nakamotto") return (
-    <svg {...comun}>
-      <circle cx="60" cy="60" r="60" fill="#3B3358" />
-      <path d="M22 120 C22 96 30 84 34 70 C34 40 46 22 60 22 C74 22 86 40 86 70 C90 84 98 96 98 120 Z" fill="#14101F" />
-      <path d="M42 70 C42 50 50 40 60 40 C70 40 78 50 78 70 C78 82 70 90 60 90 C50 90 42 82 42 70 Z" fill="#0A0814" />
-      <circle cx="52" cy="66" r="3" fill="#7FD6A0" /><circle cx="68" cy="66" r="3" fill="#7FD6A0" />
-      <circle cx="60" cy="104" r="15" fill="#F2B632" stroke="#B98510" strokeWidth="2.5" />
-      <path d="M55 99 C55 95 65 95 65 100 C65 104 60 104 60 107 M60 111 L60 111.5" fill="none" stroke="#7A5600" strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
-  );
+      {busto("#EDC3A0", "#3B2F7A", <g><path d="M52 89 L60 104 L68 89 Z" fill="#F8FAFC" /><path d="M58 92 L62 92 L63 108 L60 112 L57 108 Z" fill="#E8443A" /></g>)}
+      <path d="M41 58 Q40 40 46 36 L46 56 Z M79 58 Q80 40 74 36 L74 56 Z" fill="#C9CED6" />
+      <g fill="none" stroke="#1B2433" strokeWidth="2"><circle cx="53" cy="56" r="6" /><circle cx="68" cy="56" r="6" /><path d="M59 56 H62" /></g>
+    </g>
+  ));
+  if (id === "kardashow") return marco("#FFD9D0", (
+    <g>
+      <circle cx="60" cy="56" r="40" fill="none" stroke="#FFFFFF" strokeWidth="6" />
+      <path d="M36 112 L36 62 C36 34 48 28 60 28 C72 28 84 34 84 62 L84 112 Z" fill="#1E1A1A" />
+      {busto("#D9A27E", "#D2564A")}
+      <path d="M42 56 C44 38 54 33 61 33 C70 33 78 40 79 54 C72 44 64 42 56 44 C50 46 45 50 42 56 Z" fill="#1E1A1A" />
+      <g transform="rotate(10 92 96)"><rect x="84" y="80" width="17" height="30" rx="3.5" fill="#1B2433" /><rect x="86.5" y="84" width="12" height="21" rx="1.5" fill="#8FD0F5" /></g>
+    </g>
+  ));
+  if (id === "pesos") return marco("#FFE6A8", (
+    <g>
+      <g transform="translate(80 82)">
+        <rect width="32" height="26" rx="2" fill="#C99A62" /><path d="M0 8 H32" stroke="#A97B45" strokeWidth="2" />
+        <rect x="13" width="6" height="26" fill="#E6C38F" opacity=".8" />
+      </g>
+      {busto("#E2AE88", "#3B2F7A", <path d="M52 89 L60 101 L68 89 Z" fill="#F8FAFC" />)}
+      <ellipse cx="54" cy="40" rx="8" ry="4" fill="#FFFFFF" opacity=".35" />
+    </g>
+  ));
+  if (id === "thrift") return marco("#C9F2DE", (
+    <g>
+      <path d="M38 104 L38 60 C38 34 48 28 60 28 C72 28 82 34 82 60 L82 104 Z" fill="#D9B46A" />
+      {busto("#F1CFB2", "#7B5CF0")}
+      <path d="M41 54 C42 37 52 32 60 32 C69 32 78 37 79 52 L73 49 L67 53 L61 48 L55 53 L49 49 Z" fill="#D9B46A" />
+      <g transform="translate(78 86)">
+        <ellipse cx="16" cy="14" rx="16" ry="12" fill="#E9A3B0" /><circle cx="29" cy="12" r="4" fill="#E9A3B0" />
+        <rect x="11" y="3" width="10" height="2.6" rx="1.3" fill="#1B2433" opacity=".55" />
+        <rect x="6" y="22" width="5" height="6" rx="1.5" fill="#D98A99" /><rect x="21" y="22" width="5" height="6" rx="1.5" fill="#D98A99" />
+      </g>
+      <circle cx="94" cy="76" r="6" fill="#F0A020" stroke="#B87500" strokeWidth="1.5" />
+    </g>
+  ));
+  if (id === "rinaldo") return marco("#D3E4FF", (
+    <g>
+      {busto("#C48A64", "#E8443A", <path d="M52 89 L60 100 L68 89" fill="none" stroke="#F8FAFC" strokeWidth="3" />)}
+      <path d="M41 50 Q40 32 60 31 Q79 31 79 48 Q74 39 64 39 Q52 39 41 50 Z" fill="#14100E" />
+      <g transform="translate(22 96)">
+        <circle r="14" fill="#FFFFFF" stroke="#1B2433" strokeWidth="1.6" />
+        <path d="M0 -6 L5.7 -1.9 L3.5 4.9 L-3.5 4.9 L-5.7 -1.9 Z" fill="#1B2433" />
+      </g>
+    </g>
+  ));
+  if (id === "nakamotto") return marco("#3B2F7A", (
+    <g>
+      <path d="M20 124 C20 98 30 86 36 72 C36 40 46 24 60 24 C74 24 84 40 84 72 C90 86 100 98 100 124 Z" fill="#0F141C" />
+      <path d="M44 70 C44 50 51 40 60 40 C69 40 76 50 76 70 C76 81 69 88 60 88 C51 88 44 81 44 70 Z" fill="#05070A" />
+      <path d="M60 24 C74 24 84 40 84 72 C90 86 100 98 100 124 L60 124 Z" fill="#FFFFFF" opacity=".04" />
+      <g transform="translate(60 104)">
+        <circle r="14" fill="#F0A020" stroke="#B87500" strokeWidth="2" />
+        <path d="M-4 -7 V7 M0 -7 V7 M-6 -5 H3 Q7 -5 7 -1.5 Q7 1 3 1 H-6 M-6 1 H4 Q8 1 8 4 Q8 7 4 7 H-6" fill="none" stroke="#6B4200" strokeWidth="1.7" strokeLinecap="round" />
+      </g>
+    </g>
+  ));
   return null;
 }
 
@@ -50286,6 +51874,9 @@ const sanear = (bruto) => {
     st.valores[id] = clamp(numero(v, 0), 0, TOPE_PLATA);
   });
   st.histo = listaDe(r.histo, esNumero, TOPE_HISTO).map((x) => numero(x, 0));
+  st.acum = r.acum && typeof r.acum === "object"
+    ? { sueldo: clamp(numero(r.acum.sueldo, 0), -TOPE_PLATA, TOPE_PLATA), mercados: clamp(numero(r.acum.mercados, 0), -TOPE_PLATA, TOPE_PLATA), decisiones: clamp(numero(r.acum.decisiones, 0), -TOPE_PLATA, TOPE_PLATA) }
+    : null;
   st.curva = listaDe(r.curva, esNumero, TOPE_CURVA)
     .map((x) => clamp(numero(x, 0), 0, TOPE_PLATA));
   st.lecs = unicos(listaDe(r.lecs, (x) => typeof x === "string" && x.length < 40, 20));
@@ -50432,8 +52023,8 @@ const GUIA = [
     t: "Aquí decides qué hace tu dinero",
     x: "Elige cuánto inviertes y cómo: se aplica al tocar. En Modo experto hay otras formas de invertir." },
   { id: "ficha", cuando: (c) => c.tab === "ficha",
-    t: "Tus números y el banco",
-    x: "Aquí ves sueldo, gastos y patrimonio. Al final de la sección puedes pedir un préstamo o pagar deuda." },
+    t: "Tus números",
+    x: "Aquí ves sueldo, gastos y patrimonio." },
   { id: "juego", cuando: (c) => c.fase === "minijuego",
     t: "Un modo de juego",
     x: "Primero te explican las reglas y qué cuenta como éxito. Cuando entiendas, empiezas: el resultado afecta a tu carrera." },
@@ -51507,10 +53098,10 @@ function JuegoTresRaya({ ayuda, onFin }) {
 
   return (
     <div className="ea-jw">
-      <div className="ea-jinfo ea-dis"><span>Tú juegas con X</span><span>Lectura de la contraparte {Math.round(100 - torpeza * 100)}</span></div>
+      <div className="ea-jinfo ea-dis"><span>Tú juegas con X (naranja), el rival con O (negro)</span><span>Lectura de la contraparte {Math.round(100 - torpeza * 100)}</span></div>
       <div className="ea-celdas">
         {b.map((v, i) => (
-          <div key={i} className={"ea-celda" + (linea.indexOf(i) >= 0 ? " gana" : "")}
+          <div key={i} className={"ea-celda" + (v === "X" ? " tuX" : v === "O" ? " suO" : "") + (linea.indexOf(i) >= 0 ? " gana" : "")}
             {...pulsable(() => tocar(i), "Casilla " + (i + 1) + (v ? ", ocupada por " + v : ", libre"), !!v)}>{v}</div>
         ))}
       </div>
@@ -51957,7 +53548,7 @@ function JuegoSemaforo({ ayuda, nivel, onFin }) {
       <div className="ea-jinfo ea-dis"><span>Señal {i + 1} de 6</span><span>{t.toFixed(1)} s · aciertos {ok}</span></div>
       <div className={"ea-luz" + (marca === "bien" ? " lista" : marca === "mal" ? " roja" : "")}>{serie[i].t}</div>
       <div className="ea-fila2">
-        <button className="ea-btn" style={{ marginTop: 0, flex: 1 }} onClick={() => responder("comprar")} disabled={marca !== null}>Comprar</button>
+        <button className="ea-btn ea-btnCompra" style={{ marginTop: 0, flex: 1 }} onClick={() => responder("comprar")} disabled={marca !== null}>Comprar</button>
         <button className="ea-btn" style={{ marginTop: 0, flex: 1, background: "var(--rojo)" }} onClick={() => responder("vender")} disabled={marca !== null}>Vender</button>
       </div>
       {marca !== null && (
@@ -52011,10 +53602,10 @@ const NEG_BOCA = { neutro: "M-7 14 Q0 16 7 14", feliz: "M-9 12 Q0 22 9 12", seri
 const NEG_CEJA = { neutro: [-2, 0], feliz: [-3, 0], serio: [1, 6], enojado: [3, 14] };
 /* el aspecto de tu jefe sale del nombre de la firma: siempre el mismo */
 const LOOKS_JEFE = [
-  { piel: "#C68B62", pelo: "largo", colorPelo: "#3B2A22", ropa: "#5B4785", lentes: true, n: "Tu jefa" },
-  { piel: "#E7B48A", pelo: "corto", colorPelo: "#2A2440", ropa: "#2F5D8A", lentes: false, n: "Tu jefe" },
-  { piel: "#8D5A3B", pelo: "calvo", colorPelo: "#2A2440", ropa: "#B24E27", lentes: true, n: "Tu jefe" },
-  { piel: "#F0C7A0", pelo: "largo", colorPelo: "#B24E27", ropa: "#2F8A54", lentes: false, n: "Tu jefa" },
+  { piel: "#C48A64", pelo: "largo", colorPelo: "#2B201A", ropa: "#5B4BD6", lentes: true, n: "Tu jefa" },
+  { piel: "#EDC3A0", pelo: "corto", colorPelo: "#1B2433", ropa: "#2F7BE5", lentes: false, n: "Tu jefe" },
+  { piel: "#8A5A3C", pelo: "calvo", colorPelo: "#1B2433", ropa: "#D9542F", lentes: true, n: "Tu jefe" },
+  { piel: "#F0CBA8", pelo: "largo", colorPelo: "#D9542F", ropa: "#22B573", lentes: false, n: "Tu jefa" },
 ];
 const lookJefe = (firma) => {
   const t = texto(firma, "", 60);
@@ -52027,16 +53618,16 @@ function CaraNeg({ look, gesto = "neutro" }) {
   return (
     <svg viewBox="-40 -6 80 80" aria-hidden="true">
       {look.pelo === "largo" && <path d="M-33 70 Q-40 8 0 2 Q40 8 33 70 Q28 30 18 20 Q0 26 -18 20 Q-28 30 -33 70 Z" fill={look.colorPelo} />}
-      <ellipse cx="0" cy="40" rx="27" ry="31" fill={look.piel} />
+      <ellipse cx="0" cy="40" rx="27" ry="31" fill={look.piel} /><path d="M12 12 Q28 26 24 56 Q20 66 8 70 Q24 58 20 32 Q18 20 12 12 Z" fill="#0B1220" opacity=".06" />
       {look.pelo === "corto" && <path d="M-28 34 Q-29 6 0 4 Q29 6 28 34 Q20 18 0 18 Q-18 18 -28 34 Z" fill={look.colorPelo} />}
       {look.pelo === "calvo" && <path d="M-27 40 Q-27 26 -20 22 L-20 40 Z M27 40 Q27 26 20 22 L20 40 Z" fill={look.colorPelo} />}
-      {look.lentes && <g fill="none" stroke="#2A2440" strokeWidth="2.2"><circle cx="-10" cy="40" r="7" /><circle cx="10" cy="40" r="7" /><path d="M-3 40 L3 40" /></g>}
-      <g fill="#2A2440">
-        <rect x="-16" y={27 + alto} width="10" height="3" rx="1.5" transform={`rotate(${giro} -11 ${28 + alto})`} />
-        <rect x="6" y={27 + alto} width="10" height="3" rx="1.5" transform={`rotate(${-giro} 11 ${28 + alto})`} />
-        <circle cx="-10" cy="41" r="3" /><circle cx="10" cy="41" r="3" />
+      {look.lentes && <g fill="none" stroke="#1B2433" strokeWidth="2.2"><circle cx="-10" cy="40" r="7" /><circle cx="10" cy="40" r="7" /><path d="M-3 40 L3 40" /></g>}
+      <g fill="#1B2433">
+        <rect x="-16" y={27 + alto} width="10" height="2.2" rx="1.1" transform={`rotate(${giro} -11 ${28 + alto})`} />
+        <rect x="6" y={27 + alto} width="10" height="2.2" rx="1.1" transform={`rotate(${-giro} 11 ${28 + alto})`} />
+        <circle cx="-10" cy="41" r="2.3" /><circle cx="10" cy="41" r="2.3" />
       </g>
-      <g transform="translate(0 41)"><path d={NEG_BOCA[gesto] || NEG_BOCA.neutro} fill="none" stroke="#2A2440" strokeWidth="3" strokeLinecap="round" /></g>
+      <g transform="translate(0 41)"><path d={NEG_BOCA[gesto] || NEG_BOCA.neutro} fill="none" stroke="#1B2433" strokeWidth="2.2" strokeLinecap="round" /></g>
     </svg>
   );
 }
@@ -52050,27 +53641,26 @@ function DestelloOficina({ look, sub, titulo, onFin }) {
   return (
     <div className="ea-flash" onClick={onFin}>
       <svg viewBox="0 0 720 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs><linearGradient id="ea-cieloTarde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5B4785" /><stop offset=".55" stopColor="#D9643A" /><stop offset="1" stopColor="#F2B632" /></linearGradient></defs>
-        <rect width="720" height="450" fill="#F3E2BF" />
+        <defs><linearGradient id="ea-cieloTarde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5B4BD6" /><stop offset=".55" stopColor="#F2664B" /><stop offset="1" stopColor="#F0A020" /></linearGradient></defs>
+        <rect width="720" height="450" fill="#E8F1FB" />
         <rect x="110" y="30" width="500" height="250" rx="14" fill="url(#ea-cieloTarde)" />
-        <circle cx="470" cy="210" r="48" fill="#F2B632" />
-        <path d="M110 236 Q240 196 360 222 T610 206 L610 280 L110 280 Z" fill="#8C6BB1" />
-        <g fill="#3B3358"><rect x="140" y="180" width="30" height="100" /><rect x="178" y="150" width="40" height="130" /><rect x="400" y="170" width="36" height="110" /><rect x="444" y="140" width="46" height="140" /><rect x="520" y="190" width="40" height="90" /></g>
-        <rect x="356" y="30" width="8" height="250" fill="#FFF4DC" />
-        <rect y="290" width="720" height="160" fill="#E2CFA8" />
+        <circle cx="470" cy="210" r="48" fill="#F0A020" />
+        <path d="M110 236 Q240 196 360 222 T610 206 L610 280 L110 280 Z" fill="#9A8CF2" />
+        <g fill="#3B2F7A"><rect x="140" y="180" width="30" height="100" /><rect x="178" y="150" width="40" height="130" /><rect x="400" y="170" width="36" height="110" /><rect x="444" y="140" width="46" height="140" /><rect x="520" y="190" width="40" height="90" /></g>
+        <rect x="356" y="30" width="8" height="250" fill="#FFFFFF" />
+        <rect y="290" width="720" height="160" fill="#F3E3CF" />
         <g className="ea-flashJefe" transform="translate(470 120) scale(1.4)">
-          <path d="M-46 160 Q-46 92 0 88 Q46 92 46 160 Z" fill={look.ropa} />
+          <path d="M-46 160 Q-46 92 0 88 Q46 92 46 160 Z" fill={look.ropa} /><path d="M0 88 Q46 92 46 160 L0 160 Z" fill="#0B1220" opacity=".08" />
           <rect x="-9" y="66" width="18" height="26" rx="8" fill={look.piel} />
           {look.pelo === "largo" && <path d="M-33 70 Q-40 8 0 2 Q40 8 33 70 Q28 30 18 20 Q0 26 -18 20 Q-28 30 -33 70 Z" fill={look.colorPelo} />}
           <ellipse cx="0" cy="40" rx="30" ry="34" fill={look.piel} />
           {look.pelo === "corto" && <path d="M-31 34 Q-32 4 0 2 Q32 4 31 34 Q22 16 0 16 Q-20 16 -31 34 Z" fill={look.colorPelo} />}
-          {look.lentes && <g fill="none" stroke="#2A2440" strokeWidth="2.4"><circle cx="-11" cy="40" r="8" /><circle cx="11" cy="40" r="8" /></g>}
-          <g fill="#2A2440"><circle cx="-11" cy="41" r="3.4" /><circle cx="11" cy="41" r="3.4" /></g>
-          <path d="M-9 52 Q0 60 9 52" fill="none" stroke="#2A2440" strokeWidth="3" strokeLinecap="round" />
+          {look.lentes && <g fill="none" stroke="#1B2433" strokeWidth="2.4"><circle cx="-11" cy="40" r="8" /><circle cx="11" cy="40" r="8" /></g>}
+          <ellipse cx="28" cy="44" rx="4" ry="7" fill={look.piel} />
         </g>
-        <rect x="40" y="320" width="640" height="28" rx="8" fill="#B24E27" />
-        <rect x="60" y="348" width="600" height="102" fill="#8A3A1C" />
-        <rect x="290" y="300" width="140" height="22" rx="3" fill="#FFF8EA" transform="rotate(-5 360 311)" />
+        <rect x="40" y="320" width="640" height="28" rx="8" fill="#D9542F" />
+        <rect x="60" y="348" width="600" height="102" fill="#6E4630" />
+        <rect x="290" y="300" width="140" height="22" rx="3" fill="#F8FAFC" transform="rotate(-5 360 311)" />
       </svg>
       <div className="ea-flashT"><small>{sub}</small>{titulo}</div>
       <div className="ea-flashBlanco" />
@@ -52080,7 +53670,15 @@ function DestelloOficina({ look, sub, titulo, onFin }) {
 /* la hoja del contrato: aquí se negocia y se firma */
 function HojaContrato({ ayuda, ctx, look, onFin }) {
   const [c, setC] = useState(() => casoNegociacion(ayuda, Math.random, true));
-  const [pide, setPide] = useState(NEG_ABRE + 12);
+  /* El sueldo tiene techo: TOPE_MULT veces el sueldo base de tu cargo.
+     Antes el «+» seguía subiendo el porcentaje aunque el total ya no se
+     movía (César, 1-dic-2026). Ahora se detiene en el tope y lo dice. */
+  const maxPct = (() => {
+    const a = numero(ctx && ctx.actual, 0), t = numero(ctx && ctx.techo, Infinity);
+    if (!(a > 0) || !isFinite(t)) return NEG_MAX;
+    return clamp(Math.floor((t / a - 1) * 100), 0, NEG_MAX);
+  })();
+  const [pide, setPide] = useState(() => Math.min(NEG_ABRE + 12, maxPct));
   const [anos, setAnos] = useState(3);
   const [firmado, setFirmado] = useState(false);
   const usd = (pct) => "USD " + fmt(sueldoNeg(ctx, pct));
@@ -52125,7 +53723,7 @@ function HojaContrato({ ayuda, ctx, look, onFin }) {
           <div className="ea-termCtl">
             <button className="ea-negPaso" aria-label="Pedir menos" onClick={() => setPide((p) => clamp(p - 2, 0, NEG_MAX))} disabled={pide <= 0}>−</button>
             <div className="ea-monto">{usd(pide)}<small>{pctTxt(pide)}</small></div>
-            <button className="ea-negPaso" aria-label="Pedir más" onClick={() => setPide((p) => clamp(p + 2, 0, NEG_MAX))} disabled={pide >= NEG_MAX}>+</button>
+            <button className="ea-negPaso" aria-label="Pedir más" onClick={() => setPide((p) => clamp(p + 2, 0, maxPct))} disabled={pide >= maxPct}>+</button>
           </div>
         ) : (
           <div className="ea-monto">{c.fin === "levanta" ? "USD " + fmt(ctx.actual) : usd(c.fin === "acuerdo" ? c.cierre : c.oferta)}
@@ -52136,6 +53734,13 @@ function HojaContrato({ ayuda, ctx, look, onFin }) {
           {tachadas.map((o) => <s key={o}>{pctTxt(o)} </s>)}
           <span className="ea-escrito">{pctTxt(enMesa)} = {usd(enMesa)}</span>
         </div>
+        {!c.fin && maxPct < NEG_MAX && (
+          <div className="ea-negTope">
+            {maxPct <= 0
+              ? "Ya cobras el máximo de tu cargo: aunque pidas más, el sueldo no sube. Para ganar más, asciende."
+              : "Tope de tu cargo: " + usd(maxPct) + " (" + pctTxt(maxPct) + "). Más arriba el sueldo ya no sube."}
+          </div>
+        )}
       </div>
       <div className="ea-term">
         <div className="ea-termK">Años de contrato</div>
@@ -52214,36 +53819,18 @@ const golpeDe = (cierre, ano) => {
 };
 /* tú, en tu sala, con los brazos arriba o el ánimo por el piso */
 function TuEnLaSala({ sube }) {
-  const piel = "#E7B48A", ropa = "#2F5D8A", pelo = "#2A2440";
+  const piel = "#EDC3A0", ropa = "#2F7BE5";
   return (
     <g transform={`translate(${sube ? 230 : 190} ${sube ? 120 : 150}) scale(1.25)`}>
       <g className={sube ? "ea-golpeSalta" : "ea-golpeAgacha"}>
-        <g stroke={ropa} strokeWidth="18" strokeLinecap="round" fill="none">
-          {sube ? <g><path d="M-36 104 L-64 46" /><path d="M36 104 L64 46" /></g> : <g><path d="M-38 106 L-30 150" /><path d="M38 106 L30 150" /></g>}
+        <g stroke={ropa} strokeWidth="17" strokeLinecap="round" fill="none">
+          {sube ? <g><path d="M-36 106 L-62 50" /><path d="M36 106 L62 50" /></g> : <g><path d="M-38 108 L-31 150" /><path d="M38 108 L31 150" /></g>}
         </g>
         {sube
-          ? <g fill={piel}><circle cx="-66" cy="40" r="10" /><circle cx="66" cy="40" r="10" /></g>
-          : <g fill={piel}><circle cx="-29" cy="156" r="9" /><circle cx="29" cy="156" r="9" /></g>}
-        <path d="M-44 170 Q-46 96 0 92 Q46 96 44 170 Z" fill={ropa} />
-        <path d="M-12 92 L0 106 L12 92 Z" fill="#FFF4DC" />
-        <rect x="-9" y="70" width="18" height="26" rx="8" fill={piel} />
-        <g transform={sube ? "" : "rotate(14 0 70) translate(0 8)"}>
-          <ellipse cx="0" cy="42" rx="30" ry="34" fill={piel} />
-          <path d="M-31 36 Q-32 6 0 4 Q32 6 31 36 Q22 18 0 18 Q-20 18 -31 36 Z" fill={pelo} />
-          {sube ? (
-            <g fill="none" stroke="#2A2440" strokeWidth="3" strokeLinecap="round">
-              <path d="M-16 42 Q-11 36 -6 42" /><path d="M6 42 Q11 36 16 42" /><path d="M-12 54 Q0 68 12 54" fill="#2A2440" />
-            </g>
-          ) : (
-            <g>
-              <g fill="#2A2440"><rect x="-16" y="32" width="10" height="3" rx="1.5" transform="rotate(-14 -11 33)" /><rect x="6" y="32" width="10" height="3" rx="1.5" transform="rotate(14 11 33)" />
-                <circle cx="-11" cy="44" r="3" /><circle cx="11" cy="44" r="3" /></g>
-              <path d="M-9 60 Q0 52 9 60" fill="none" stroke="#2A2440" strokeWidth="3" strokeLinecap="round" />
-              <path d="M-14 50 q-2 6 0 9" stroke="#8CC4E8" strokeWidth="3" fill="none" strokeLinecap="round" />
-            </g>
-          )}
-          <circle cx="-20" cy="54" r="5" fill="#E9875A" opacity=".35" /><circle cx="20" cy="54" r="5" fill="#E9875A" opacity=".35" />
-        </g>
+          ? <g fill={piel}><circle cx="-64" cy="42" r="9.5" /><circle cx="64" cy="42" r="9.5" /></g>
+          : <g fill={piel}><circle cx="-30" cy="158" r="8.5" /><circle cx="30" cy="158" r="8.5" /></g>}
+        <PersonaVida x={0} y={0} piel={piel} pelo="corto" colorPelo="#1B2433" ropa={ropa} brazos="no"
+          cara={sube ? "feliz" : "triste"} lagrima={!sube} />
       </g>
     </g>
   );
@@ -52252,31 +53839,31 @@ function SalaGolpe({ sube }) {
   return (
     <g>
       <defs>
-        <linearGradient id="ea-cieloSube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8C6BB1" /><stop offset=".6" stopColor="#E9875A" /><stop offset="1" stopColor="#F2B632" /></linearGradient>
-        <linearGradient id="ea-cieloBaja" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1E1A30" /><stop offset="1" stopColor="#3B3358" /></linearGradient>
+        <linearGradient id="ea-cieloSube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9A8CF2" /><stop offset=".6" stopColor="#FF9A5C" /><stop offset="1" stopColor="#F0A020" /></linearGradient>
+        <linearGradient id="ea-cieloBaja" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1E1846" /><stop offset="1" stopColor="#3B2F7A" /></linearGradient>
       </defs>
-      <rect width="720" height="450" fill={sube ? "#F3E2BF" : "#4A4166"} />
-      <rect y="310" width="720" height="140" fill={sube ? "#E2CFA8" : "#3B3358"} />
+      <rect width="720" height="450" fill={sube ? "#E8F1FB" : "#4B4A7A"} />
+      <rect y="310" width="720" height="140" fill={sube ? "#F3E3CF" : "#3B2F7A"} />
       <rect x="430" y="50" width="230" height="200" rx="12" fill={sube ? "url(#ea-cieloSube)" : "url(#ea-cieloBaja)"} />
-      {sube ? <circle cx="560" cy="200" r="34" fill="#F2B632" /> : <circle cx="600" cy="100" r="16" fill="#CFC4EA" opacity=".5" />}
-      <g fill={sube ? "#5B4785" : "#15121F"}><rect x="440" y="180" width="30" height="70" /><rect x="476" y="160" width="36" height="90" /><rect x="590" y="176" width="28" height="74" /><rect x="624" y="196" width="30" height="54" /></g>
+      {sube ? <circle cx="560" cy="200" r="34" fill="#F0A020" /> : <circle cx="600" cy="100" r="16" fill="#D6D2F0" opacity=".5" />}
+      <g fill={sube ? "#5B4BD6" : "#141032"}><rect x="440" y="180" width="30" height="70" /><rect x="476" y="160" width="36" height="90" /><rect x="590" y="176" width="28" height="74" /><rect x="624" y="196" width="30" height="54" /></g>
       {!sube && (
-        <g stroke="#8CC4E8" strokeWidth="2" opacity=".6" strokeLinecap="round">
+        <g stroke="#8FD0F5" strokeWidth="2" opacity=".6" strokeLinecap="round">
           {[450, 480, 510, 540, 570, 600, 630].map((x, i) => (
             <line key={x} className="ea-golpeGota" x1={x} y1="40" x2={x - 6} y2="58" style={{ animationDelay: (i * 0.13) + "s" }} />
           ))}
         </g>
       )}
-      <rect x="541" y="50" width="8" height="200" fill={sube ? "#FFF4DC" : "#2A2440"} />
-      <rect x="40" y="250" width="300" height="70" rx="22" fill={sube ? "#D9643A" : "#5B4785"} />
-      <rect x="30" y="290" width="320" height="56" rx="18" fill={sube ? "#B24E27" : "#3B3358"} />
-      <rect x="400" y="330" width="210" height="16" rx="6" fill={sube ? "#8A3A1C" : "#2A2440"} />
-      <rect x="420" y="346" width="12" height="60" fill={sube ? "#8A3A1C" : "#2A2440"} /><rect x="578" y="346" width="12" height="60" fill={sube ? "#8A3A1C" : "#2A2440"} />
-      <rect x="450" y="270" width="110" height="64" rx="6" fill="#2A2440" />
-      <rect x="456" y="276" width="98" height="52" rx="3" fill={sube ? "#FFF8EA" : "#1E1A30"} />
+      <rect x="541" y="50" width="8" height="200" fill={sube ? "#FFFFFF" : "#1B2433"} />
+      <rect x="40" y="250" width="300" height="70" rx="22" fill={sube ? "#F2664B" : "#5B4BD6"} />
+      <rect x="30" y="290" width="320" height="56" rx="18" fill={sube ? "#D9542F" : "#3B2F7A"} />
+      <rect x="400" y="330" width="210" height="16" rx="6" fill={sube ? "#6E4630" : "#1B2433"} />
+      <rect x="420" y="346" width="12" height="60" fill={sube ? "#6E4630" : "#1B2433"} /><rect x="578" y="346" width="12" height="60" fill={sube ? "#6E4630" : "#1B2433"} />
+      <rect x="450" y="270" width="110" height="64" rx="6" fill="#1B2433" />
+      <rect x="456" y="276" width="98" height="52" rx="3" fill={sube ? "#F8FAFC" : "#1E1846"} />
       <polyline points={sube ? "462,318 480,310 494,314 512,298 528,300 548,282" : "462,284 480,290 494,286 512,304 528,300 548,322"}
-        fill="none" stroke={sube ? "#2F8A54" : "#E0503A"} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="440" y="330" width="130" height="6" rx="3" fill="#3B3358" />
+        fill="none" stroke={sube ? "#22B573" : "#D94436"} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="440" y="330" width="130" height="6" rx="3" fill="#3B2F7A" />
     </g>
   );
 }
@@ -52285,6 +53872,7 @@ function GolpeDinero({ golpe, antes, despues, onFin }) {
   const [ya, setYa] = useState(false);
   useEffect(() => {
     if (typeof setTimeout !== "function") { setN(golpe.monto); setYa(true); return; }
+    sonarTT(golpe.sube ? "sube" : "baja");
     const quieto = sinMovimiento();
     let v = 0;
     const paso = Math.max(1, Math.round(golpe.monto / 30));
@@ -52302,11 +53890,14 @@ function GolpeDinero({ golpe, antes, despues, onFin }) {
         <svg viewBox="0 0 720 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <SalaGolpe sube={golpe.sube} />
           <TuEnLaSala sube={golpe.sube} />
+          {/* el cojín delante: estás sentado en el sillón, no flotando */}
+          <rect x="0" y="330" width="390" height="120" fill={golpe.sube ? "#F3E3CF" : "#3B2F7A"} />
+          <rect x="30" y="290" width="320" height="56" rx="18" fill={golpe.sube ? "#D9542F" : "#3B2F7A"} />
           {golpe.sube && (
             <g>
               {[60, 150, 250, 330, 420, 520, 610, 680].map((x, i) => (
                 <g key={x} className="ea-golpeBillete" style={{ animationDelay: (i * 0.32) + "s" }}>
-                  <rect x={x} y="0" width="38" height="20" rx="3" fill="#2F8A54" /><circle cx={x + 19} cy="10" r="5" fill="#9BE3A8" />
+                  <rect x={x} y="0" width="38" height="20" rx="3" fill="#22B573" /><circle cx={x + 19} cy="10" r="5" fill="#9BDDB9" />
                 </g>
               ))}
             </g>
@@ -52316,7 +53907,7 @@ function GolpeDinero({ golpe, antes, despues, onFin }) {
           <div className="ea-golpeK">{golpe.de}</div>
           <div className="ea-golpeN ea-mono">{golpe.sube ? "+" : "−"}USD {fmt(n)}</div>
           <div className="ea-animoFila">
-            {ANIMOS.map((x) => <span key={x.v} className={x.v === ahora.v ? "on" : ""}>{x.e}</span>)}
+            {ANIMOS.map((x) => <span key={x.v} className={x.v === ahora.v ? "on" : ""}><IcoLinea e={x.e} tam={20} /></span>)}
             <b>Ánimo: {ahora.n}</b>
           </div>
           <span className="ea-animoEf">{ya && efecto ? efecto : " "}</span>
@@ -52336,30 +53927,109 @@ function GolpeDinero({ golpe, antes, despues, onFin }) {
    de verdad cambió en tu partida y el golpe en el ánimo.
    ============================================================ */
 const MESES_VIDA = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-const VIDA_BOCA = { feliz: "M-9 12 Q0 22 9 12", triste: "M-8 17 Q0 10 8 17" };
-function PersonaVida({ x, y, s = 1, piel, pelo, colorPelo, ropa, falda, velo, cara = "feliz", lagrima, corbata }) {
+/* ---- las personas de las escenas (César, 1-dic-2026: «unas personas
+   mejores hechas») ----
+   Ilustración plana con volumen: pelo con forma, orejas, cuello con
+   sombra, saco con solapas, brazos y rasgos mínimos (ojos, cejas y boca
+   discretos, sin carita de caricatura). Todas comparten cabeza y cuerpo,
+   así que se ven de la misma mano. Marco local: cabeza en (0,40), hombros
+   en y=95; el cuerpo sigue hacia abajo y lo corta la escena. */
+function CabezaPersona({ piel, pelo, colorPelo, cara = "feliz", lagrima, gorra, mascara }) {
+  const tinta = "#1B2433", labio = "#8E3B2E";
+  const cejas = cara === "triste" ? ["M-12 37 L-5 34.5", "M5 34.5 L12 37"]
+    : cara === "miedo" ? ["M-12 32 Q-8.5 29 -5 32", "M5 32 Q8.5 29 12 32"]
+    : ["M-12 35.5 Q-8.5 33.5 -5 35.5", "M5 35.5 Q8.5 33.5 12 35.5"];
+  const ojoY = cara === "triste" ? 44 : 43;
+  return (
+    <g>
+      {pelo === "largo" && !gorra && <path d="M-29 84 Q-38 12 0 7 Q38 12 29 84 Q31 102 20 98 L20 58 L-20 58 L-20 98 Q-31 102 -29 84 Z" fill={colorPelo} />}
+      <rect x="-8" y="58" width="16" height="40" rx="6" fill={piel} />
+      <path d="M-8 64 Q0 72 8 64 L8 74 Q0 80 -8 74 Z" fill="#0B1220" opacity=".13" />
+      <ellipse cx="-24" cy="44" rx="3.6" ry="6" fill={piel} />
+      <ellipse cx="24" cy="44" rx="3.6" ry="6" fill={piel} />
+      <ellipse cx="0" cy="40" rx="24" ry="28" fill={piel} />
+      <path d="M10 14 Q26 26 23 52 Q20 64 8 68 Q22 56 19 34 Q17 22 10 14 Z" fill="#0B1220" opacity=".07" />
+      {!mascara && (
+        <g>
+          <g stroke={tinta} strokeWidth="2" strokeLinecap="round" fill="none" opacity=".8">
+            <path d={cejas[0]} /><path d={cejas[1]} />
+          </g>
+          {cara === "miedo"
+            ? <g><circle cx="-8.5" cy="43" r="4" fill="#FFFFFF" /><circle cx="8.5" cy="43" r="4" fill="#FFFFFF" /><circle cx="-8.5" cy="43.5" r="2" fill={tinta} /><circle cx="8.5" cy="43.5" r="2" fill={tinta} /></g>
+            : <g fill={tinta}><ellipse cx="-8.5" cy={ojoY} rx="2.3" ry="2.7" /><ellipse cx="8.5" cy={ojoY} rx="2.3" ry="2.7" /></g>}
+          <path d="M0.5 45 Q3 50.5 -1 51.5" stroke="#0B1220" strokeOpacity=".22" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+          {cara === "miedo"
+            ? <ellipse cx="0" cy="57" rx="3.4" ry="4.2" fill="#5A2A22" />
+            : <path d={cara === "triste" ? "M-5 57.5 Q0 53.5 5 57.5" : "M-6.5 54 Q0 59.5 6.5 54"} stroke={labio} strokeWidth="2.1" fill="none" strokeLinecap="round" />}
+          {cara === "feliz" && <g fill="#F2866B" opacity=".28"><ellipse cx="-14" cy="51" rx="4.5" ry="2.6" /><ellipse cx="14" cy="51" rx="4.5" ry="2.6" /></g>}
+          {lagrima && <path d="M-11 48 q-3.5 6 0 9 q3.5 -3 0 -9 Z" fill="#7FB2E0" />}
+        </g>
+      )}
+      {mascara && <path d="M-25 44 Q0 38 25 44 L23 64 Q0 76 -23 64 Z" fill="#0F141C" />}
+      {pelo === "corto" && !gorra && (
+        <g>
+          <path d="M-25 44 Q-30 6 2 5 Q30 6 26 42 Q25 24 16 18 Q8 25 -6 22 Q-16 21 -20 28 Q-24 34 -25 44 Z" fill={colorPelo} />
+          <path d="M-14 13 Q-2 7 12 11" stroke="#FFFFFF" strokeOpacity=".16" strokeWidth="3" fill="none" strokeLinecap="round" />
+        </g>
+      )}
+      {pelo === "largo" && !gorra && (
+        <g>
+          <path d="M-25 44 Q-27 8 2 6 Q28 8 25 40 Q22 20 6 16 Q-6 30 -25 44 Z" fill={colorPelo} />
+          <path d="M-10 12 Q2 8 14 13" stroke="#FFFFFF" strokeOpacity=".14" strokeWidth="3" fill="none" strokeLinecap="round" />
+        </g>
+      )}
+      {gorra && <g><path d="M-26 30 Q-25 2 0 2 Q25 2 26 30 Z" fill={gorra} /><path d="M-26 28 L50 30 Q44 36 26 35 L-26 34 Z" fill={gorra} /><path d="M-26 32 L50 30" stroke="#0B1220" strokeOpacity=".25" strokeWidth="2" /></g>}
+    </g>
+  );
+}
+function CuerpoPersona({ ropa, corbata, falda, brazos = "si", piel = "#EDC3A0" }) {
+  const brazo = (lado) => (
+    <g key={lado} transform={lado < 0 ? undefined : "scale(-1 1)"}>
+      <circle cx="-43" cy="200" r="8" fill={piel} />
+      <path d="M-44 112 Q-53 150 -50 194 L-36 194 Q-37 150 -32 120 Z" fill={ropa} />
+      <path d="M-44 112 Q-53 150 -50 194 L-36 194 Q-37 150 -32 120 Z" fill="#0B1220" opacity=".13" />
+    </g>
+  );
+  const losBrazos = brazos !== "no" && <g>{brazos !== "der" && brazo(-1)}{brazos !== "izq" && brazo(1)}</g>;
+  if (falda) {
+    return (
+      <g>
+        <path d="M-30 97 Q0 91 30 97 L34 130 L-34 130 Z" fill={ropa} />
+        <path d={"M-34 128 L34 128 L66 " + falda + " L-66 " + falda + " Z"} fill={ropa} />
+        <path d={"M0 91 Q24 92 30 97 L34 128 L66 " + falda + " L0 " + falda + " Z"} fill="#0B1220" opacity=".07" />
+        <path d="M-34 128 Q0 136 34 128" stroke="#0B1220" strokeOpacity=".08" strokeWidth="3" fill="none" />
+        {losBrazos}
+      </g>
+    );
+  }
+  return (
+    <g>
+      {losBrazos}
+      <path d="M-48 330 L-45 120 Q-43 100 -22 95 L22 95 Q43 100 45 120 L48 330 Z" fill={ropa} />
+      <path d="M0 95 L22 95 Q43 100 45 120 L48 330 L0 330 Z" fill="#0B1220" opacity=".09" />
+      <path d="M-11 95 L0 117 L11 95 Z" fill="#F8FAFC" />
+      {corbata && <g><path d="M-4 98 L4 98 L3 103 L-3 103 Z" fill={corbata} /><path d="M-3 102 L3 102 L6 130 L0 139 L-6 130 Z" fill={corbata} /></g>}
+      <g fill="#0B1220" opacity=".14"><path d="M-11 95 L0 117 L-7 134 L-21 99 Z" /><path d="M11 95 L0 117 L7 134 L21 99 Z" /></g>
+    </g>
+  );
+}
+function PersonaVida({ x, y, s = 1, piel, pelo, colorPelo, ropa, falda, velo, cara = "feliz", lagrima, corbata, brazos }) {
+  /* La emoción la cuentan los rasgos y la postura: la cabeza baja un poco
+     cuando es un mal momento. */
+  const giro = cara === "triste" ? -7 : 0;
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      {falda ? <path d={`M-40 96 Q0 86 40 96 L66 ${falda} L-66 ${falda} Z`} fill={ropa} /> : <path d="M-46 170 Q-46 96 0 92 Q46 96 46 170 Z" fill={ropa} />}
-      {corbata && <path d="M-4 96 L4 96 L7 132 L0 142 L-7 132 Z" fill={corbata} />}
-      <rect x="-9" y="70" width="18" height="26" rx="8" fill={piel} />
-      {pelo === "largo" && <path d="M-33 74 Q-40 10 0 4 Q40 10 33 74 Q28 32 18 22 Q0 28 -18 22 Q-28 32 -33 74 Z" fill={colorPelo} />}
-      <ellipse cx="0" cy="42" rx="30" ry="34" fill={piel} />
-      {pelo === "corto" && <path d="M-31 36 Q-32 6 0 4 Q32 6 31 36 Q22 18 0 18 Q-20 18 -31 36 Z" fill={colorPelo} />}
-      {velo && <path d="M-36 30 Q0 -6 36 30 L48 150 Q0 160 -48 150 Z" fill="#FFFFFF" opacity=".55" />}
-      {cara === "feliz"
-        ? <g fill="none" stroke="#2A2440" strokeWidth="3" strokeLinecap="round"><path d="M-16 44 Q-11 38 -6 44" /><path d="M6 44 Q11 38 16 44" /></g>
-        : <g fill="#2A2440"><circle cx="-11" cy="44" r="3" /><circle cx="11" cy="44" r="3" />
-            <rect x="-16" y="33" width="10" height="3" rx="1.5" transform="rotate(-12 -11 34)" /><rect x="6" y="33" width="10" height="3" rx="1.5" transform="rotate(12 11 34)" /></g>}
-      <g transform="translate(0 42)"><path d={VIDA_BOCA[cara]} fill="none" stroke="#2A2440" strokeWidth="3" strokeLinecap="round" /></g>
-      {lagrima && <path d="M-14 50 q-2 6 0 9" stroke="#8CC4E8" strokeWidth="3" fill="none" strokeLinecap="round" />}
-      <circle cx="-20" cy="54" r="5" fill="#E9875A" opacity=".35" /><circle cx="20" cy="54" r="5" fill="#E9875A" opacity=".35" />
+      <CuerpoPersona ropa={ropa} corbata={corbata} falda={falda} brazos={brazos} piel={piel} />
+      <g transform={`rotate(${giro} 0 70)`}>
+        <CabezaPersona piel={piel} pelo={pelo} colorPelo={colorPelo} cara={cara} lagrima={lagrima} />
+      </g>
+      {velo && <path d="M-34 26 Q0 -8 34 26 L48 150 Q0 160 -48 150 Z" fill="#FFFFFF" opacity=".5" />}
     </g>
   );
 }
 /* tú y tu pareja: el aspecto sigue el género que elegiste al empezar */
-const LOOK_CORTO = { piel: "#E7B48A", pelo: "corto", colorPelo: "#2A2440" };
-const LOOK_LARGO = { piel: "#C68B62", pelo: "largo", colorPelo: "#3B2A22" };
+const LOOK_CORTO = { piel: "#EDC3A0", pelo: "corto", colorPelo: "#1B2433" };
+const LOOK_LARGO = { piel: "#C48A64", pelo: "largo", colorPelo: "#2B201A" };
 const looksVida = (genero) => (genero === "f" ? { tu: LOOK_LARGO, pareja: LOOK_CORTO } : { tu: LOOK_CORTO, pareja: LOOK_LARGO });
 function EscenaVida({ tipo, genero }) {
   const L = looksVida(genero);
@@ -52368,64 +54038,64 @@ function EscenaVida({ tipo, genero }) {
   if (tipo === "hijo") {
     return (
       <g>
-        <defs><linearGradient id="ea-amanecer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F6C59A" /><stop offset="1" stopColor="#F2B632" /></linearGradient></defs>
-        <rect width="720" height="450" fill="#EAF2E8" /><rect y="300" width="720" height="150" fill="#D5E6D3" />
-        <rect x="460" y="50" width="200" height="170" rx="12" fill="url(#ea-amanecer)" /><circle cx="560" cy="200" r="40" fill="#FFF4DC" opacity=".9" />
-        <rect x="556" y="50" width="8" height="170" fill="#FFF8EA" />
-        <rect x="96" y="70" width="6" height="230" fill="#B7C9B5" /><rect x="80" y="70" width="38" height="50" rx="10" fill="#FFFFFF" opacity=".9" />
-        <path d="M640 250 L640 300" stroke="#665C7A" strokeWidth="2" /><ellipse cx="640" cy="232" rx="22" ry="26" fill="#D9643A" />
-        <rect x="150" y="240" width="300" height="60" rx="16" fill="#FFFFFF" /><rect x="150" y="280" width="300" height="70" rx="10" fill="#8CC4E8" />
-        <rect x="140" y="200" width="22" height="160" rx="8" fill="#B7C9B5" />
+        <defs><linearGradient id="ea-amanecer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F7D2A8" /><stop offset="1" stopColor="#F0A020" /></linearGradient></defs>
+        <rect width="720" height="450" fill="#E6F7EF" /><rect y="300" width="720" height="150" fill="#CDEEDD" />
+        <rect x="460" y="50" width="200" height="170" rx="12" fill="url(#ea-amanecer)" /><circle cx="560" cy="200" r="40" fill="#FFFFFF" opacity=".9" />
+        <rect x="556" y="50" width="8" height="170" fill="#F8FAFC" />
+        <rect x="96" y="70" width="6" height="230" fill="#9ED9BB" /><rect x="80" y="70" width="38" height="50" rx="10" fill="#FFFFFF" opacity=".9" />
+        <path d="M640 250 L640 300" stroke="#9A8CF2" strokeWidth="2" /><ellipse cx="640" cy="232" rx="22" ry="26" fill="#F2664B" />
+        <rect x="150" y="240" width="300" height="60" rx="16" fill="#FFFFFF" /><rect x="150" y="280" width="300" height="70" rx="10" fill="#8FD0F5" />
+        <rect x="140" y="200" width="22" height="160" rx="8" fill="#9ED9BB" />
         <PersonaVida x={250} y={130} s={1.1} {...ella} ropa="#FFFFFF" />
         <g transform="translate(252 250)" className="ea-vidaMece">
-          <ellipse cx="0" cy="12" rx="34" ry="22" fill="#F2B632" /><circle cx="0" cy="-4" r="17" fill="#F0C7A0" />
-          <g fill="none" stroke="#2A2440" strokeWidth="2" strokeLinecap="round"><path d="M-8 -4 Q-5 -7 -2 -4" /><path d="M2 -4 Q5 -7 8 -4" /><path d="M-3 4 Q0 7 3 4" /></g>
-          <path d="M-17 -8 Q0 -30 17 -8 Q0 -16 -17 -8" fill="#F2B632" />
+          <ellipse cx="0" cy="12" rx="34" ry="22" fill="#F0A020" /><circle cx="0" cy="-4" r="17" fill="#F0CBA8" />
+          
+          <path d="M-17 -8 Q0 -30 17 -8 Q0 -16 -17 -8" fill="#F0A020" />
         </g>
-        <PersonaVida x={410} y={110} s={1.25} {...el} ropa="#2F5D8A" />
-        <g className="ea-vidaFlota"><path d="M330 150 c-10-14 -30-4 -18 12 l18 16 l18-16 c12-16 -8-26 -18-12z" fill="#D9643A" /></g>
-        <g className="ea-vidaFlota" style={{ animationDelay: "1.4s" }}><path d="M370 170 c-7-10 -21-3 -13 8 l13 11 l13-11 c8-11 -6-18 -13-8z" fill="#E9875A" /></g>
+        <PersonaVida x={410} y={110} s={1.25} {...el} ropa="#2F7BE5" />
+        <g className="ea-vidaFlota"><path d="M330 150 c-10-14 -30-4 -18 12 l18 16 l18-16 c12-16 -8-26 -18-12z" fill="#F2664B" /></g>
+        <g className="ea-vidaFlota" style={{ animationDelay: "1.4s" }}><path d="M370 170 c-7-10 -21-3 -13 8 l13 11 l13-11 c8-11 -6-18 -13-8z" fill="#FF9A5C" /></g>
       </g>
     );
   }
   if (tipo === "boda") {
     return (
       <g>
-        <rect width="720" height="450" fill="#F3E2BF" />
-        <path d="M260 260 L260 90 Q360 0 460 90 L460 260 Z" fill="#5B4785" />
-        <path d="M280 250 L280 100 Q360 26 440 100 L440 250 Z" fill="#8C6BB1" />
-        <path d="M360 40 L360 250" stroke="#F3E2BF" strokeWidth="6" /><path d="M280 150 L440 150" stroke="#F3E2BF" strokeWidth="6" />
-        <circle cx="360" cy="110" r="26" fill="#F2B632" /><rect x="290" y="160" width="62" height="84" fill="#D9643A" /><rect x="368" y="160" width="62" height="84" fill="#E9875A" />
-        <rect y="300" width="720" height="150" fill="#E2CFA8" />
-        <path d="M300 450 L340 300 L380 300 L420 450 Z" fill="#B24E27" opacity=".85" />
-        <rect x="40" y="320" width="200" height="26" rx="6" fill="#8A3A1C" /><rect x="480" y="320" width="200" height="26" rx="6" fill="#8A3A1C" />
-        <circle cx="200" cy="260" r="26" fill="#FFFFFF" /><circle cx="226" cy="250" r="18" fill="#F2B632" /><circle cx="520" cy="260" r="26" fill="#FFFFFF" /><circle cx="494" cy="250" r="18" fill="#F2B632" />
-        <PersonaVida x={300} y={150} s={1.15} {...el} ropa="#2A2440" corbata="#F2B632" />
+        <rect width="720" height="450" fill="#E8F1FB" />
+        <path d="M260 260 L260 90 Q360 0 460 90 L460 260 Z" fill="#5B4BD6" />
+        <path d="M280 250 L280 100 Q360 26 440 100 L440 250 Z" fill="#9A8CF2" />
+        <path d="M360 40 L360 250" stroke="#E8F1FB" strokeWidth="6" /><path d="M280 150 L440 150" stroke="#E8F1FB" strokeWidth="6" />
+        <circle cx="360" cy="110" r="26" fill="#F0A020" /><rect x="290" y="160" width="62" height="84" fill="#F2664B" /><rect x="368" y="160" width="62" height="84" fill="#FF9A5C" />
+        <rect y="300" width="720" height="150" fill="#F3E3CF" />
+        <path d="M300 450 L340 300 L380 300 L420 450 Z" fill="#D9542F" opacity=".85" />
+        <rect x="40" y="320" width="200" height="26" rx="6" fill="#6E4630" /><rect x="480" y="320" width="200" height="26" rx="6" fill="#6E4630" />
+        <circle cx="200" cy="260" r="26" fill="#FFFFFF" /><circle cx="226" cy="250" r="18" fill="#F0A020" /><circle cx="520" cy="260" r="26" fill="#FFFFFF" /><circle cx="494" cy="250" r="18" fill="#F0A020" />
+        <PersonaVida x={300} y={150} s={1.15} {...el} ropa="#1B2433" corbata="#F0A020" />
         <PersonaVida x={420} y={150} s={1.15} {...ella} ropa="#FFFFFF" falda={300} velo />
         {[40, 120, 200, 300, 380, 470, 560, 640, 700].map((x, i) => (
-          <ellipse key={x} className="ea-vidaPetalo" cx={x} cy="0" rx="7" ry="4" fill={i % 2 ? "#F2B632" : "#D9643A"} style={{ animationDelay: (i * 0.35) + "s" }} />
+          <ellipse key={x} className="ea-vidaPetalo" cx={x} cy="0" rx="7" ry="4" fill={i % 2 ? "#F0A020" : "#F2664B"} style={{ animationDelay: (i * 0.35) + "s" }} />
         ))}
       </g>
     );
   }
   return (
     <g>
-      <defs><linearGradient id="ea-cieloGris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4A4166" /><stop offset="1" stopColor="#8C82A3" /></linearGradient></defs>
+      <defs><linearGradient id="ea-cieloGris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4B4A7A" /><stop offset="1" stopColor="#9A95C2" /></linearGradient></defs>
       <rect width="720" height="450" fill="url(#ea-cieloGris)" />
-      <path d="M0 260 Q180 220 360 250 T720 236 L720 450 L0 450 Z" fill="#5B5577" />
-      <path d="M0 300 Q200 280 400 300 T720 290 L720 450 L0 450 Z" fill="#3B3358" />
-      <g fill="#2A2440" opacity=".7"><rect x="80" y="230" width="30" height="44" rx="12" /><rect x="600" y="222" width="34" height="50" rx="14" /><rect x="660" y="236" width="24" height="36" rx="10" /></g>
-      <path d="M470 330 L470 230 Q510 196 550 230 L550 330 Z" fill="#CFC4EA" />
-      <rect x="490" y="252" width="40" height="4" rx="2" fill="#8C82A3" /><rect x="482" y="264" width="56" height="4" rx="2" fill="#8C82A3" />
-      <circle cx="486" cy="330" r="9" fill="#D9643A" /><circle cx="500" cy="334" r="9" fill="#F2B632" /><circle cx="514" cy="330" r="9" fill="#FFF4DC" />
+      <path d="M0 260 Q180 220 360 250 T720 236 L720 450 L0 450 Z" fill="#5E5A8F" />
+      <path d="M0 300 Q200 280 400 300 T720 290 L720 450 L0 450 Z" fill="#3B2F7A" />
+      <g fill="#1B2433" opacity=".7"><rect x="80" y="230" width="30" height="44" rx="12" /><rect x="600" y="222" width="34" height="50" rx="14" /><rect x="660" y="236" width="24" height="36" rx="10" /></g>
+      <path d="M470 330 L470 230 Q510 196 550 230 L550 330 Z" fill="#D6D2F0" />
+      <rect x="490" y="252" width="40" height="4" rx="2" fill="#9A95C2" /><rect x="482" y="264" width="56" height="4" rx="2" fill="#9A95C2" />
+      <circle cx="486" cy="330" r="9" fill="#F2664B" /><circle cx="500" cy="334" r="9" fill="#F0A020" /><circle cx="514" cy="330" r="9" fill="#FFFFFF" />
       <g stroke="#CFE4F2" strokeWidth="2" opacity=".5" strokeLinecap="round">
         {Array.from({ length: 22 }, (_, i) => (
           <line key={i} className="ea-vidaLluvia" x1={i * 34 + 10} y1="0" x2={i * 34 + 4} y2="18" style={{ animationDelay: (i % 7) * 0.11 + "s" }} />
         ))}
       </g>
-      <g transform="translate(290 150)"><path d="M-90 0 Q0 -70 90 0 Z" fill="#2A2440" /><path d="M0 0 L0 90" stroke="#2A2440" strokeWidth="5" /></g>
-      <PersonaVida x={250} y={150} s={1.1} {...L.tu} ropa="#2A2440" cara="triste" lagrima />
-      <PersonaVida x={340} y={156} s={1.05} {...L.pareja} ropa="#3B3358" cara="triste" />
+      <g transform="translate(290 150)"><path d="M-90 0 Q0 -70 90 0 Z" fill="#1B2433" /><path d="M0 0 L0 90" stroke="#1B2433" strokeWidth="5" /></g>
+      <PersonaVida x={250} y={150} s={1.1} {...L.tu} ropa="#1B2433" cara="triste" lagrima />
+      <PersonaVida x={340} y={156} s={1.05} {...L.pareja} ropa="#3B2F7A" cara="triste" />
     </g>
   );
 }
@@ -52433,12 +54103,12 @@ function EscenaVida({ tipo, genero }) {
 function OficinaVida({ gris }) {
   return (
     <g>
-      <defs><linearGradient id={gris ? "ea-tardeGris" : "ea-tardeOro"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={gris ? "#6E6788" : "#5B4785"} /><stop offset="1" stopColor={gris ? "#A9A1BD" : "#F2B632"} /></linearGradient></defs>
-      <rect width="720" height="450" fill={gris ? "#D9D2C4" : "#F3E2BF"} />
+      <defs><linearGradient id={gris ? "ea-tardeGris" : "ea-tardeOro"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={gris ? "#7A76A8" : "#5B4BD6"} /><stop offset="1" stopColor={gris ? "#B4AED8" : "#F0A020"} /></linearGradient></defs>
+      <rect width="720" height="450" fill={gris ? "#E2DEF3" : "#E8F1FB"} />
       <rect x="140" y="40" width="440" height="200" rx="14" fill={gris ? "url(#ea-tardeGris)" : "url(#ea-tardeOro)"} />
-      <g fill={gris ? "#565072" : "#3B3358"}><rect x="160" y="150" width="34" height="90" /><rect x="202" y="120" width="40" height="120" /><rect x="420" y="140" width="40" height="100" /><rect x="470" y="110" width="44" height="130" /></g>
-      <rect x="356" y="40" width="8" height="200" fill="#FFF4DC" />
-      <rect y="290" width="720" height="160" fill={gris ? "#C4BBA9" : "#E2CFA8"} />
+      <g fill={gris ? "#55528A" : "#3B2F7A"}><rect x="160" y="150" width="34" height="90" /><rect x="202" y="120" width="40" height="120" /><rect x="420" y="140" width="40" height="100" /><rect x="470" y="110" width="44" height="130" /></g>
+      <rect x="356" y="40" width="8" height="200" fill="#FFFFFF" />
+      <rect y="290" width="720" height="160" fill={gris ? "#CBC5E6" : "#F3E3CF"} />
     </g>
   );
 }
@@ -52448,15 +54118,15 @@ function EscenaCarrera({ tipo, genero, cargo }) {
     return (
       <g>
         <OficinaVida />
-        <rect x="270" y="88" width="180" height="34" rx="6" fill="#2A2440" />
-        <text x="360" y="111" textAnchor="middle" fill="#F2B632" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="800" fontSize="15">{texto(cargo, "", 22).toUpperCase()}</text>
-        <g className="ea-vidaAplaude"><PersonaVida x={150} y={170} {...LOOK_LARGO} ropa="#5B4785" /></g>
-        <g className="ea-vidaAplaude"><PersonaVida x={570} y={170} piel="#8D5A3B" pelo="corto" colorPelo="#2A2440" ropa="#2F8A54" /></g>
-        <g stroke="#2A2440" strokeWidth="23" strokeLinecap="round"><path d="M313 285 L277 210" /><path d="M407 285 L443 210" /></g>
+        <rect x="270" y="88" width="180" height="34" rx="6" fill="#1B2433" />
+        <text x="360" y="111" textAnchor="middle" fill="#F0A020" fontFamily="Inter, system-ui, sans-serif" fontWeight="800" fontSize="15">{texto(cargo, "", 22).toUpperCase()}</text>
+        <g className="ea-vidaAplaude"><PersonaVida x={150} y={170} {...LOOK_LARGO} ropa="#5B4BD6" /></g>
+        <g className="ea-vidaAplaude"><PersonaVida x={570} y={170} piel="#8A5A3C" pelo="corto" colorPelo="#1B2433" ropa="#22B573" /></g>
+        <g stroke="#1B2433" strokeWidth="23" strokeLinecap="round"><path d="M313 285 L277 210" /><path d="M407 285 L443 210" /></g>
         <g fill={L.tu.piel}><circle cx="276" cy="208" r="13" /><circle cx="444" cy="208" r="13" /></g>
-        <PersonaVida x={360} y={150} s={1.3} {...L.tu} ropa="#2A2440" corbata="#F2B632" />
+        <PersonaVida x={360} y={150} s={1.3} {...L.tu} ropa="#1B2433" corbata="#F0A020" brazos="no" />
         {[50, 130, 210, 290, 430, 510, 590, 670].map((x, i) => (
-          <rect key={x} className="ea-vidaPetalo" x={x} y="0" width="10" height="16" rx="2" fill={["#F2B632", "#D9643A", "#8C6BB1", "#2F8A54"][i % 4]} style={{ animationDelay: (i * 0.3) + "s" }} />
+          <rect key={x} className="ea-vidaPetalo" x={x} y="0" width="10" height="16" rx="2" fill={["#F0A020", "#F2664B", "#9A8CF2", "#22B573"][i % 4]} style={{ animationDelay: (i * 0.3) + "s" }} />
         ))}
       </g>
     );
@@ -52465,30 +54135,30 @@ function EscenaCarrera({ tipo, genero, cargo }) {
     return (
       <g>
         <OficinaVida gris />
-        <PersonaVida x={540} y={168} {...LOOK_LARGO} ropa="#5B4785" cara="triste" />
-        <PersonaVida x={290} y={150} s={1.3} {...L.tu} ropa="#3B3358" cara="triste" lagrima />
-        <rect x="216" y="280" width="150" height="90" rx="6" fill="#B07A4A" /><rect x="216" y="280" width="150" height="18" fill="#8E5F36" />
-        <path d="M250 280 Q236 236 256 214 Q262 250 250 280 M262 280 Q262 230 290 222 Q280 256 262 280" fill="#2F8A54" />
-        <g transform="rotate(8 320 264)"><rect x="300" y="244" width="40" height="40" rx="3" fill="#FFF4DC" /><rect x="306" y="250" width="28" height="26" fill="#8C6BB1" /></g>
+        <PersonaVida x={540} y={168} {...LOOK_LARGO} ropa="#5B4BD6" cara="triste" />
+        <PersonaVida x={290} y={150} s={1.3} {...L.tu} ropa="#3B2F7A" cara="triste" lagrima />
+        <rect x="216" y="280" width="150" height="90" rx="6" fill="#B08460" /><rect x="216" y="280" width="150" height="18" fill="#8C6545" />
+        <path d="M250 280 Q236 236 256 214 Q262 250 250 280 M262 280 Q262 230 290 222 Q280 256 262 280" fill="#22B573" />
+        <g transform="rotate(8 320 264)"><rect x="300" y="244" width="40" height="40" rx="3" fill="#FFFFFF" /><rect x="306" y="250" width="28" height="26" fill="#9A8CF2" /></g>
       </g>
     );
   }
   return (
     <g>
-      <defs><linearGradient id="ea-cieloCasa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8C6BB1" /><stop offset=".6" stopColor="#E9875A" /><stop offset="1" stopColor="#F2B632" /></linearGradient></defs>
+      <defs><linearGradient id="ea-cieloCasa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9A8CF2" /><stop offset=".6" stopColor="#FF9A5C" /><stop offset="1" stopColor="#F0A020" /></linearGradient></defs>
       <rect width="720" height="450" fill="url(#ea-cieloCasa)" />
-      <circle cx="600" cy="150" r="46" fill="#F2B632" />
-      <path d="M0 300 Q200 270 400 296 T720 284 L720 450 L0 450 Z" fill="#5B4785" />
-      <rect y="330" width="720" height="120" fill="#2F8A54" />
-      <rect x="380" y="170" width="250" height="170" fill="#FFF4DC" /><path d="M360 176 L505 70 L650 176 Z" fill="#D9643A" />
-      <rect x="480" y="250" width="54" height="90" rx="4" fill="#8A3A1C" /><circle cx="524" cy="298" r="4" fill="#F2B632" />
-      <rect x="406" y="210" width="50" height="44" rx="4" fill="#8CC4E8" /><rect x="556" y="210" width="50" height="44" rx="4" fill="#8CC4E8" />
-      <rect x="300" y="250" width="6" height="90" fill="#8A3A1C" /><rect x="250" y="236" width="110" height="40" rx="6" fill="#FFF8EA" />
-      <text x="305" y="263" textAnchor="middle" fill="#B0321F" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="800" fontSize="17" transform="rotate(-6 305 258)">¡VENDIDA!</text>
-      <path d="M213 285 L259 244" stroke="#2F5D8A" strokeWidth="22" strokeLinecap="round" />
-      <PersonaVida x={170} y={160} s={1.2} {...L.tu} ropa="#2F5D8A" />
+      <circle cx="600" cy="150" r="46" fill="#F0A020" />
+      <path d="M0 300 Q200 270 400 296 T720 284 L720 450 L0 450 Z" fill="#5B4BD6" />
+      <rect y="330" width="720" height="120" fill="#22B573" />
+      <rect x="380" y="170" width="250" height="170" fill="#FFFFFF" /><path d="M360 176 L505 70 L650 176 Z" fill="#F2664B" />
+      <rect x="480" y="250" width="54" height="90" rx="4" fill="#6E4630" /><circle cx="524" cy="298" r="4" fill="#F0A020" />
+      <rect x="406" y="210" width="50" height="44" rx="4" fill="#8FD0F5" /><rect x="556" y="210" width="50" height="44" rx="4" fill="#8FD0F5" />
+      <rect x="300" y="250" width="6" height="90" fill="#6E4630" /><rect x="250" y="236" width="110" height="40" rx="6" fill="#F8FAFC" />
+      <text x="305" y="263" textAnchor="middle" fill="#E8443A" fontFamily="Inter, system-ui, sans-serif" fontWeight="800" fontSize="17" transform="rotate(-6 305 258)">¡VENDIDA!</text>
+      <path d="M213 285 L259 244" stroke="#2F7BE5" strokeWidth="22" strokeLinecap="round" />
+      <PersonaVida x={170} y={160} s={1.2} {...L.tu} ropa="#2F7BE5" brazos="izq" />
       <g className="ea-vidaLlave">
-        <circle cx="262" cy="232" r="12" fill="none" stroke="#F2B632" strokeWidth="6" /><path d="M272 240 L296 262 M286 252 L280 258 M292 258 L286 264" stroke="#F2B632" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="262" cy="232" r="12" fill="none" stroke="#F0A020" strokeWidth="6" /><path d="M272 240 L296 262 M286 252 L280 258 M292 258 L286 264" stroke="#F0A020" strokeWidth="6" strokeLinecap="round" />
       </g>
     </g>
   );
@@ -52592,21 +54262,11 @@ const IDS_SUSTO = SUSTOS.map((e) => e.id);
 const sustoPosible = (st) => SUSTOS.filter((e) => st.vistos.indexOf(e.id) < 0
   && (!e.cartera || numero(st.cartera, 0) >= e.cartera));
 
-function PersonaSusto({ x, y, s = 1, piel = "#E7B48A", pelo = "corto", colorPelo = "#2A2440", ropa, cara = "miedo", gorra, mascara }) {
+function PersonaSusto({ x, y, s = 1, piel = "#EDC3A0", pelo = "corto", colorPelo = "#1B2433", ropa, cara = "miedo", gorra, mascara }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M-46 170 Q-46 96 0 92 Q46 96 46 170 Z" fill={ropa} />
-      <rect x="-9" y="70" width="18" height="26" rx="8" fill={piel} />
-      {pelo === "largo" && <path d="M-33 74 Q-40 10 0 4 Q40 10 33 74 Q28 32 18 22 Q0 28 -18 22 Q-28 32 -33 74 Z" fill={colorPelo} />}
-      <ellipse cx="0" cy="42" rx="30" ry="34" fill={piel} />
-      {pelo === "corto" && !gorra && <path d="M-31 36 Q-32 6 0 4 Q32 6 31 36 Q22 18 0 18 Q-20 18 -31 36 Z" fill={colorPelo} />}
-      {gorra && <path d="M-32 30 Q-30 0 0 0 Q30 0 32 30 L54 34 L-32 34 Z" fill={gorra} />}
-      {mascara && <path d="M-30 46 Q0 40 30 46 L28 70 Q0 82 -28 70 Z" fill="#2A2440" />}
-      {cara === "miedo"
-        ? <g><g fill="#FFFFFF"><circle cx="-11" cy="42" r="7" /><circle cx="11" cy="42" r="7" /></g><g fill="#2A2440"><circle cx="-11" cy="42" r="3" /><circle cx="11" cy="42" r="3" /></g>
-            <ellipse cx="0" cy="60" rx="6" ry="7" fill="#2A2440" /></g>
-        : <g fill="#2A2440"><rect x="-17" y="34" width="11" height="3" rx="1.5" transform="rotate(14 -11 35)" /><rect x="6" y="34" width="11" height="3" rx="1.5" transform="rotate(-14 11 35)" />
-            <circle cx="-11" cy="43" r="3" /><circle cx="11" cy="43" r="3" /></g>}
+      <CuerpoPersona ropa={ropa} piel={piel} />
+      <CabezaPersona piel={piel} pelo={pelo} colorPelo={colorPelo} cara={cara} gorra={gorra} mascara={mascara} />
     </g>
   );
 }
@@ -52615,44 +54275,44 @@ function EscenaSusto({ tipo, genero, apurado }) {
   if (tipo === "asalto") {
     return (
       <g>
-        <rect width="720" height="450" fill="#1E1A30" /><rect width="720" height="300" fill="#2A2440" />
-        <g fill="#15121F"><rect x="20" y="60" width="120" height="240" /><rect x="560" y="40" width="150" height="260" /></g>
-        <g fill="#F2B632" opacity=".7"><rect x="40" y="90" width="16" height="20" /><rect x="90" y="140" width="16" height="20" /><rect x="590" y="80" width="16" height="20" /><rect x="640" y="150" width="16" height="20" /></g>
-        <rect x="360" y="60" width="8" height="240" fill="#3B3358" /><path d="M364 64 L330 74" stroke="#3B3358" strokeWidth="8" />
-        <ellipse cx="330" cy="300" rx="160" ry="40" fill="#F2B632" opacity=".18" /><circle cx="330" cy="78" r="12" fill="#F2B632" />
-        <rect y="300" width="720" height="150" fill="#3B3358" />
-        <g className={apurado ? "ea-sustoTiembla" : ""}><PersonaSusto x={240} y={130} s={1.25} {...tu} ropa="#2F5D8A" /></g>
-        <PersonaSusto x={460} y={125} s={1.3} piel="#8D5A3B" ropa="#15121F" cara="malo" gorra="#3B3358" mascara />
+        <rect width="720" height="450" fill="#1E1846" /><rect width="720" height="300" fill="#1B2433" />
+        <g fill="#141032"><rect x="20" y="60" width="120" height="240" /><rect x="560" y="40" width="150" height="260" /></g>
+        <g fill="#F0A020" opacity=".7"><rect x="40" y="90" width="16" height="20" /><rect x="90" y="140" width="16" height="20" /><rect x="590" y="80" width="16" height="20" /><rect x="640" y="150" width="16" height="20" /></g>
+        <rect x="360" y="60" width="8" height="240" fill="#3B2F7A" /><path d="M364 64 L330 74" stroke="#3B2F7A" strokeWidth="8" />
+        <ellipse cx="330" cy="300" rx="160" ry="40" fill="#F0A020" opacity=".18" /><circle cx="330" cy="78" r="12" fill="#F0A020" />
+        <rect y="300" width="720" height="150" fill="#3B2F7A" />
+        <g className={apurado ? "ea-sustoTiembla" : ""}><PersonaSusto x={240} y={130} s={1.25} {...tu} ropa="#2F7BE5" /></g>
+        <PersonaSusto x={460} y={125} s={1.3} piel="#8A5A3C" ropa="#141032" cara="malo" gorra="#3B2F7A" mascara />
       </g>
     );
   }
   if (tipo === "crisis") {
     return (
       <g>
-        <rect width="720" height="450" fill="#2A2440" />
+        <rect width="720" height="450" fill="#1B2433" />
         {[0, 1, 2].map((i) => (
           <g key={i} transform={`translate(${70 + i * 200} 50)`}>
-            <rect width="180" height="120" rx="8" fill="#15121F" />
-            <polyline className="ea-sustoParpadea" points="12,22 40,30 62,26 90,58 118,52 146,96 168,104" fill="none" stroke="#E0503A" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
-            <text x="150" y="24" textAnchor="end" fill="#E0503A" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="800" fontSize="16">{["−18%", "−22%", "−31%"][i]}</text>
+            <rect width="180" height="120" rx="8" fill="#141032" />
+            <polyline className="ea-sustoParpadea" points="12,22 40,30 62,26 90,58 118,52 146,96 168,104" fill="none" stroke="#D94436" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
+            <text x="150" y="24" textAnchor="end" fill="#D94436" fontFamily="Inter, system-ui, sans-serif" fontWeight="800" fontSize="16">{["−18%", "−22%", "−31%"][i]}</text>
           </g>
         ))}
-        <rect y="300" width="720" height="150" fill="#3B3358" /><rect x="80" y="290" width="560" height="22" rx="6" fill="#8A3A1C" />
-        <PersonaSusto x={360} y={130} s={1.3} {...tu} ropa="#2A2440" />
-        <g transform="translate(520 250)"><g className="ea-sustoVibra"><rect width="34" height="56" rx="6" fill="#15121F" /><rect x="4" y="6" width="26" height="40" rx="3" fill="#E0503A" /></g></g>
+        <rect y="300" width="720" height="150" fill="#3B2F7A" /><rect x="80" y="290" width="560" height="22" rx="6" fill="#6E4630" />
+        <PersonaSusto x={360} y={130} s={1.3} {...tu} ropa="#1B2433" />
+        <g transform="translate(520 250)"><g className="ea-sustoVibra"><rect width="34" height="56" rx="6" fill="#141032" /><rect x="4" y="6" width="26" height="40" rx="3" fill="#D94436" /></g></g>
       </g>
     );
   }
   return (
     <g>
-      <rect width="720" height="450" fill="#F3E2BF" /><rect y="300" width="720" height="150" fill="#E2CFA8" />
-      <rect x="430" y="50" width="220" height="180" rx="12" fill="#8CC4E8" />
-      <PersonaSusto x={240} y={130} s={1.25} {...tu} ropa="#2F8A54" />
+      <rect width="720" height="450" fill="#E8F1FB" /><rect y="300" width="720" height="150" fill="#F3E3CF" />
+      <rect x="430" y="50" width="220" height="180" rx="12" fill="#8FD0F5" />
+      <PersonaSusto x={240} y={130} s={1.25} {...tu} ropa="#22B573" />
       <g transform="translate(360 150)"><g className="ea-sustoVibra">
-        <rect width="120" height="210" rx="16" fill="#2A2440" /><rect x="8" y="14" width="104" height="182" rx="8" fill="#FFF8EA" />
-        <text x="60" y="56" textAnchor="middle" fill="#2A2440" fontFamily="Nunito, sans-serif" fontWeight="800" fontSize="13">«Tu banco»</text>
-        <text x="60" y="76" textAnchor="middle" fill="#665C7A" fontFamily="Nunito, sans-serif" fontSize="11">número oculto</text>
-        <circle cx="34" cy="160" r="16" fill="#E0503A" /><circle cx="86" cy="160" r="16" fill="#2F8A54" />
+        <rect width="120" height="210" rx="16" fill="#1B2433" /><rect x="8" y="14" width="104" height="182" rx="8" fill="#F8FAFC" />
+        <text x="60" y="56" textAnchor="middle" fill="#1B2433" fontFamily="Inter, system-ui, sans-serif" fontWeight="800" fontSize="13">«Tu banco»</text>
+        <text x="60" y="76" textAnchor="middle" fill="#9A8CF2" fontFamily="Inter, system-ui, sans-serif" fontSize="11">número oculto</text>
+        <circle cx="34" cy="160" r="16" fill="#D94436" /><circle cx="86" cy="160" r="16" fill="#22B573" />
       </g></g>
     </g>
   );
@@ -53501,7 +55161,7 @@ function BloqueRelaciones({ st }) {
       <div className="ea-rot ea-dis">Tus relaciones</div>
       {vivas.map((x) => (
         <div className="ea-relFila" key={x.k}>
-          <span>{x.e} {x.k === "mentor" ? (MENTORES.find((m) => m.id === st.mentor) || {}).n || x.n : x.n}</span>
+          <span><IcoLinea e={x.e} />{x.k === "mentor" ? (MENTORES.find((m) => m.id === st.mentor) || {}).n || x.n : x.n}</span>
           <div className="ea-relBar"><div style={{ width: r[x.k] + "%" }} className={r[x.k] >= 70 ? "alta" : r[x.k] <= 25 ? "baja" : ""} /></div>
           <span className="ea-relV ea-mono">{r[x.k] >= 70 ? "Confía en ti" : r[x.k] <= 25 ? "Distante" : "Normal"}</span>
         </div>
@@ -53864,7 +55524,7 @@ function JuegoTrading({ ayuda, onFin }) {
 
       {!fin ? (
         <div className="ea-fila2">
-          <button className="ea-btn" style={{ marginTop: 0, flex: 1 }}
+          <button className="ea-btn ea-btnCompra" style={{ marginTop: 0, flex: 1 }}
             onClick={() => { setDentro(true); setOps(ops + 1); }} disabled={dentro}>Comprar</button>
           <button className="ea-btn" style={{ marginTop: 0, flex: 1, background: "var(--rojo)" }}
             onClick={() => { setDentro(false); setOps(ops + 1); }} disabled={!dentro}>Vender</button>
@@ -54414,7 +56074,7 @@ function JuegoCuatro({ ayuda, onFin }) {
 
   return (
     <div className="ea-jw">
-      <div className="ea-jinfo ea-dis"><span>Tus fichas en cobre</span><span>Lectura de la contraparte {Math.round(100 - torpeza * 100)}</span></div>
+      <div className="ea-jinfo ea-dis"><span>Tus fichas en naranja, las del rival en negro</span><span>Lectura de la contraparte {Math.round(100 - torpeza * 100)}</span></div>
       <div className="ea-pista4">
         {Array.from({ length: COLS }, (_, c) => (
           <div className="ea-col4" key={c} {...pulsable(() => jugar(c), "Soltar ficha en la columna " + (c + 1))}>
@@ -55300,6 +56960,569 @@ const TONO_ATRIB = {
 const ANILLO_R = 15;
 const ANILLO_C = 2 * Math.PI * ANILLO_R;
 
+/* ---- la cinta de cotizaciones de la terminal ----
+   Tu vida como un ticker: patrimonio, sueldo, efectivo, atributos. Cada
+   número lleva su flecha contra el último cierre de año, y detrás pasan
+   tus titulares, como las noticias de una pantalla de bolsa. Se duplica
+   la fila para que el riel dé la vuelta sin salto. */
+const TITULARES_RELLENO = [
+  "Los mercados de la región miran las tasas de interés",
+  "Las empresas medianas salen a buscar capital",
+  "Sube la demanda de analistas financieros",
+  "Los bancos endurecen el crédito a los hogares",
+  "Los fondos de pensión buscan más rendimiento",
+  "El ahorro en dólares vuelve a crecer",
+];
+function CintaBolsa({ st, patrimonio, sueldo, edadN, ano, controles }) {
+  const histo = Array.isArray(st.histo) ? st.histo : [];
+  const previo = histo.length ? numero(histo[histo.length - 1], 0) : null;
+  const pct = previo && Math.abs(previo) > 0 ? ((patrimonio - previo) / Math.abs(previo)) * 100 : null;
+  const dir = (d) => (d == null || Math.abs(d) < 0.05 ? "tt-igual" : d > 0 ? "tt-sube" : "tt-baja");
+  /* sin cambio no lleva marca: el «■» gris parecía un emoji que no cargó */
+  const flecha = (d) => (d == null || Math.abs(d) < 0.05 ? "" : d > 0 ? "▲" : "▼");
+  const items = [];
+  items.push({ k: "PATRIM", v: "USD " + fmt(patrimonio), n: Math.round(patrimonio), d: pct, t: pct == null ? "" : (pct > 0.05 ? "+" : pct < -0.05 ? "−" : "") + Math.abs(pct).toFixed(1).replace(".", ",") + " %" });
+  items.push({ k: "SUELDO", v: fmtCorto(sueldo) + "/a", n: Math.round(sueldo) });
+  items.push({ k: "EFECT", v: fmtCorto(Math.max(0, numero(st.cash, 0))), n: Math.round(numero(st.cash, 0)) });
+  if (numero(st.cartera, 0) > 0) items.push({ k: "CARTERA", v: fmtCorto(st.cartera), n: Math.round(numero(st.cartera, 0)) });
+  if (numero(st.deuda, 0) > 0) items.push({ k: "DEUDA", v: fmtCorto(st.deuda), n: -Math.round(numero(st.deuda, 0)), d: -1, t: "pasivo" });
+  ["ene", "cri", "red", "rep"].forEach((k) => {
+    const v = Math.round(clamp(numero(st[k], 0), 0, 100));
+    items.push({ k: (ETIQ[k] || k).slice(0, 4).toUpperCase(), v: String(v), n: v, d: v < 25 ? -1 : v >= 60 ? 1 : 0, t: v < 25 ? "bajo" : v >= 60 ? "fuerte" : "" });
+  });
+  items.push({ k: "ÁNIMO", v: animoDe(st.animo).n.toUpperCase() });
+  items.push({ k: "EDAD", v: edadN + " a" });
+  /* las noticias: tus titulares más recientes y un par de la región */
+  const tits = (Array.isArray(st.titulares) ? st.titulares : []).slice(-4).reverse();
+  tits.forEach((x) => items.push({ k: x.q || String(ano), v: texto(x.t, "", 90), noticia: true }));
+  const r = TITULARES_RELLENO;
+  const i0 = entero(st.turno, 0, 0, 999) % r.length;
+  items.push({ k: "REGIÓN", v: r[i0], noticia: true });
+  items.push({ k: "REGIÓN", v: r[(i0 + 3) % r.length], noticia: true });
+  const fila = (pre) => items.map((it, i) => (
+    <span key={pre + i} className={"ea-bolsaI" + (it.noticia ? " noticia" : "")}>
+      <b>{it.k}</b>
+      {it.n != null ? <Destello v={it.n}>{it.v}</Destello> : <span>{it.v}</span>}
+      {it.d != null && (flecha(it.d) || it.t) && <em className={dir(it.d)}>{[flecha(it.d), it.t].filter(Boolean).join(" ")}</em>}
+    </span>
+  ));
+  return (
+    <div className="ea-bolsa" aria-label="Resumen de tus números">
+      <div className="ea-bolsaK"><i />EN VIVO</div>
+      <div className="ea-bolsaVia"><div className="ea-bolsaRiel" style={{ animationDuration: Math.max(40, items.length * 5) + "s" }}>{fila("a")}{fila("b")}</div></div>
+      {controles}
+    </div>
+  );
+}
+
+/* ---- un número que parpadea en verde o rojo cuando cambia ----
+   Como el precio en una pantalla de bolsa: no hace falta mirar la cifra
+   para saber que se movió, ni hacia dónde. */
+function Destello({ v, children, className }) {
+  const ant = useRef(v);
+  const [cls, setCls] = useState("");
+  useEffect(() => {
+    const a = ant.current;
+    ant.current = v;
+    if (a == null || v == null || a === v || typeof setTimeout !== "function") return;
+    setCls(v > a ? " tt-fsube" : " tt-fbaja");
+    const t = setTimeout(() => setCls(""), 950);
+    return () => { try { clearTimeout(t); } catch (e) {} };
+  }, [v]);
+  return <span className={(className || "") + " tt-dest" + cls}>{children}</span>;
+}
+
+/* ---- los sonidos: generados en el navegador, sin archivos ----
+   Suaves y cortos. Se apagan con el botón del altavoz y la elección se
+   recuerda en este navegador. */
+let TT_AUDIO = null;
+let TT_SONIDO = true;
+function sonarTT(tipo) {
+  if (!TT_SONIDO) return;
+  try {
+    if (typeof window === "undefined") return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!TT_AUDIO) TT_AUDIO = new Ctx();
+    const ctx = TT_AUDIO;
+    if (ctx.state === "suspended" && ctx.resume) ctx.resume();
+    const t0 = ctx.currentTime;
+    const tono = (f, ini, dur, vol, forma) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = forma || "sine";
+      o.frequency.setValueAtTime(f, t0 + ini);
+      g.gain.setValueAtTime(0.0001, t0 + ini);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + ini + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + ini + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0 + ini); o.stop(t0 + ini + dur + 0.02);
+    };
+    if (tipo === "clic") tono(1760, 0, 0.05, 0.035, "triangle");
+    else if (tipo === "opcion") { tono(880, 0, 0.08, 0.04, "triangle"); tono(1320, 0.05, 0.1, 0.035, "triangle"); }
+    else if (tipo === "campana") { tono(659.3, 0, 1.4, 0.06); tono(987.8, 0.01, 1.1, 0.035); tono(1318.5, 0.02, 0.8, 0.018); }
+    else if (tipo === "sube") { tono(784, 0, 0.12, 0.045, "triangle"); tono(1046.5, 0.09, 0.22, 0.045, "triangle"); }
+    else if (tipo === "baja") { tono(392, 0, 0.16, 0.05, "triangle"); tono(311.1, 0.12, 0.3, 0.05, "triangle"); }
+  } catch (e) {}
+}
+
+/* ---- los dos botones de la esquina: fondo blanco o negro, y sonido ---- */
+function ControlesTT({ modo, onModo, sonido, onSonido }) {
+  return (
+    <div className="ea-ttCtl">
+      <button type="button" className="ea-ttBtn" onClick={onModo}
+        aria-label={modo === "oscuro" ? "Cambiar a fondo blanco" : "Cambiar a fondo negro"} title={modo === "oscuro" ? "Fondo blanco" : "Fondo negro"}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {modo === "oscuro"
+            ? <path d="M12 16.4a4.4 4.4 0 1 0 0-8.8 4.4 4.4 0 0 0 0 8.8z M12 2.6v2.2 M12 19.2v2.2 M4.4 4.4l1.6 1.6 M18 18l1.6 1.6 M2.6 12h2.2 M19.2 12h2.2 M4.4 19.6 6 18 M18 6l1.6-1.6" />
+            : <path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11z" />}
+        </svg>
+      </button>
+      <button type="button" className="ea-ttBtn" onClick={onSonido}
+        aria-label={sonido ? "Apagar el sonido" : "Encender el sonido"} title={sonido ? "Sonido encendido" : "Sonido apagado"}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3.6 9.4h3.6L12 5v14l-4.8-4.4H3.6z" />
+          {sonido ? <path d="M15.6 9a4.2 4.2 0 0 1 0 6 M18.2 6.4a8 8 0 0 1 0 11.2" /> : <path d="M16 9.4l5 5 M21 9.4l-5 5" />}
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+/* ---- los emojis, como iconos de línea ----
+   Los emojis cambian según el teléfono y se ven de juguete al lado de una
+   terminal. Cada uno apunta a un trazo; los que faltaban se dibujan aquí. */
+Object.assign(TRAZOS, {
+  avion: "M2.6 13.6 21.4 5.4l-4.2 14.2-5.4-4.4-3 3.4v-5.4l8.8-7.6-10.6 6.6z",
+  birrete: "M2 9.2 12 4.6l10 4.6-10 4.6z M6 11.2v4.4c0 1.6 2.7 2.9 6 2.9s6-1.3 6-2.9v-4.4 M22 9.2v5",
+  regalo: "M3.6 8.8h16.8v4H3.6z M5 12.8v7.6h14v-7.6 M12 8.8v11.6 M12 8.8C10.2 5 6.2 4.8 6.2 7.2c0 1.6 5.8 1.6 5.8 1.6zm0 0c1.8-3.8 5.8-4 5.8-1.6 0 1.6-5.8 1.6-5.8 1.6z",
+  trofeo: "M7.4 3.6h9.2v5a4.6 4.6 0 0 1-9.2 0z M7.4 5.4H4v1.2a3.4 3.4 0 0 0 3.6 3.4 M16.6 5.4H20v1.2a3.4 3.4 0 0 1-3.6 3.4 M12 13.2v3.4 M8 20.4h8 M9.4 20.4v-3.8h5.2v3.8",
+  cruz: "M6.4 6.4l11.2 11.2 M17.6 6.4 6.4 17.6",
+  casilla: "M5 5h14v14H5z",
+  diana: "M12 21.4a9.4 9.4 0 1 0 0-18.8 9.4 9.4 0 0 0 0 18.8z M12 16.6a4.6 4.6 0 1 0 0-9.2 4.6 4.6 0 0 0 0 9.2z M12 12h.01",
+  reloj2: "M6.6 2.8h10.8 M6.6 21.2h10.8 M7.6 2.8c0 4.6 4.4 5.6 4.4 9.2S7.6 16.6 7.6 21.2 M16.4 2.8c0 4.6-4.4 5.6-4.4 9.2s4.4 4.6 4.4 9.2",
+  cohete: "M12 2.6c3.4 2.6 5 6.4 4.6 11.4l-2 2.4H9.4l-2-2.4C7 9 8.6 5.2 12 2.6z M12 11.4a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z M9.4 16.4 7 20.6l3.2-1.6 M14.6 16.4l2.4 4.2-3.2-1.6",
+  carTop: "M12 21.4a9.4 9.4 0 1 0 0-18.8 9.4 9.4 0 0 0 0 18.8z M8.6 9.8h.01 M15.4 9.8h.01 M7.6 13.4c.9 2.6 2.5 3.8 4.4 3.8s3.5-1.2 4.4-3.8z",
+  carBien: "M12 21.4a9.4 9.4 0 1 0 0-18.8 9.4 9.4 0 0 0 0 18.8z M8.6 9.8h.01 M15.4 9.8h.01 M8.2 14c1 1.5 2.3 2.2 3.8 2.2s2.8-.7 3.8-2.2",
+  carIgual: "M12 21.4a9.4 9.4 0 1 0 0-18.8 9.4 9.4 0 0 0 0 18.8z M8.6 9.8h.01 M15.4 9.8h.01 M8.6 15.2h6.8",
+  carBaja: "M12 21.4a9.4 9.4 0 1 0 0-18.8 9.4 9.4 0 0 0 0 18.8z M8.6 9.8h.01 M15.4 9.8h.01 M8.6 16.4c.9-1.1 2-1.6 3.4-1.6s2.5.5 3.4 1.6",
+  carMal: "M12 21.4a9.4 9.4 0 1 0 0-18.8 9.4 9.4 0 0 0 0 18.8z M8.6 10.4h.01 M15.4 10.4h.01 M7.6 7.8l2.4 1 M16.4 7.8l-2.4 1 M8.2 16.8c1-1.6 2.3-2.4 3.8-2.4s2.8.8 3.8 2.4",
+});
+const EMOJI_ICONO_BASE = {
+  "✈": "avion", "🏍": "coche", "⌚": "reloj", "🏟": "trofeo", "🏎": "coche", "🖼": "cuadro", "💒": "anillo",
+  "🏠": "casa", "🌿": "terreno", "🏖": "palmera", "⛵": "barco", "🎓": "birrete", "🏪": "edificio", "🏢": "edificio",
+  "🏭": "edificio", "🏘": "casa", "🗺": "terreno", "🏨": "edificio", "🛍": "maleta", "🏝": "palmera", "📗": "libro",
+  "📰": "documento", "👟": "rayo", "🍻": "copa", "🔬": "ojo", "🏋": "pesa", "🧾": "documento", "🧑‍🏫": "persona",
+  "🗂": "tabla", "🗞": "documento", "🖥": "laptop", "⚖": "balanza", "💹": "grafico", "🥂": "copa", "🛟": "escudo",
+  "📊": "grafico", "📣": "micro", "☕": "cafe", "🍀": "estrella", "📚": "libro", "🎤": "micro", "⚡": "rayo",
+  "🏦": "edificio", "🧭": "pin", "🪙": "moneda", "🎲": "dado", "🛡": "escudo", "🚀": "cohete", "🔀": "bifurca",
+  "🧠": "nodos", "👔": "persona", "❤": "corazon", "🏡": "casa", "⏳": "reloj2", "🎁": "regalo", "🏆": "trofeo",
+  "🥇": "trofeo", "🙋": "persona", "💞": "corazon", "💍": "anillo", "📄": "documento", "🕊": "pluma",
+  "😣": "carMal", "😕": "carBaja", "🙂": "carIgual", "😊": "carBien", "🤩": "carTop", "✅": "check", "❌": "cruz",
+  "📈": "tendencia", "🏛": "edificio", "🌎": "pin", "🔍": "ojo", "🏗": "edificio", "📐": "calculadora",
+  "📜": "documento", "👶": "bebe", "◻": "casilla", "🎯": "diana", "📘": "libro", "💻": "laptop", "⌨": "laptop",
+};
+const icoDeEmoji = (e) => EMOJI_ICONO_BASE[String(e || "").replace(/️/g, "").trim()] || null;
+function IcoLinea({ e, tam, className }) {
+  const k = icoDeEmoji(e);
+  if (!k) return null;
+  return <span className={"ea-icoL" + (className ? " " + className : "")} aria-hidden="true"><Icono k={k} tam={tam || 16} /></span>;
+}
+
+/* ---- tu patrimonio, para que se entienda de un vistazo ----
+   Antes: la cifra, una curva sin fechas, una barra cuyos puntos no eran
+   del mismo color que sus tramos y «20,4 k al año» sin decir qué era.
+   Ahora cada cosa dice lo que es: cuánto subió o bajó en el año, la curva
+   con su año de inicio y «hoy», dónde está el dinero en filas con monto y
+   porcentaje, y el sueldo con su nombre. */
+/* parte: "cifra" (rótulo, cifra, reparto y sueldo, a la derecha de la placa)
+   o "curva" (solo la gráfica, abajo en el medio). César, 2-dic-2026. */
+function PanelPatrimonio({ s, patrimonio, late, verReparto, sueldo, parte }) {
+  const histo = (Array.isArray(s.histo) ? s.histo : []).map((x) => numero(x, 0));
+  const ano = 2026 + numero(s.turno, 0);
+  const serie = histo.concat(patrimonio).slice(-24);
+  const anoIni = ano - (serie.length - 2);
+  const cash = Math.max(0, numero(s.cash, 0)), cart = Math.max(0, numero(s.cartera, 0));
+  const liq = cash + cart;
+  const pEf = liq > 0 ? (cash / liq) * 100 : 100;
+  if (parte === "curva") return <div className="ea-patGrande"><CurvaPatrimonio serie={serie} desde={anoIni} ancho={420} alto={44} /></div>;
+  return (
+    <div className="ea-pat">
+      <div className="ea-patK ea-dis">Tu patrimonio</div>
+      <div className={"ea-plata ea-mono" + (patrimonio < 0 ? " neg" : "") + (late ? " late" : "")}>
+        <Destello v={Math.round(patrimonio)}>USD <Cifra v={patrimonio} /></Destello>
+      </div>
+      {parte !== "cifra" && <CurvaPatrimonio serie={serie} desde={anoIni} />}
+      {verReparto && (
+        <div className="ea-patRep">
+          <div className="ea-patBarra" aria-hidden="true">
+            <span className="ef" style={{ width: pEf.toFixed(1) + "%" }} />
+            <span className="ca" style={{ width: (100 - pEf).toFixed(1) + "%" }} />
+          </div>
+          <div className="ea-patLey ea-mono">
+            <span><i className="ef" />Efectivo <b>{fmtCorto(cash)}</b></span>
+            <span><i className="ca" />Invertido <b>{fmtCorto(cart)}</b></span>
+          </div>
+        </div>
+      )}
+      <div className="ea-patSueldo ea-mono" title={"Sueldo " + fmt(sueldo) + " al año"}>
+        Sueldo <b>{fmtCorto(sueldo)}</b>/año
+        {s.deuda > 0 && <span className="mal" title={"Debes " + fmt(s.deuda)}> · Deuda <b>{fmtCorto(s.deuda)}</b></span>}
+      </div>
+    </div>
+  );
+}
+
+/* La curva del patrimonio como en una terminal: área con degradé, línea
+   punteada en el valor de partida, punto vivo al final y, dentro del
+   mismo dibujo, cuánto cambió desde el primer año. La línea se vuelve a
+   trazar cada vez que cambia la cifra. Mismo tamaño que la curva de antes. */
+function CurvaPatrimonio({ serie, desde, ancho, alto }) {
+  if (!serie || serie.length < 2) return null;
+  const AN = ancho || 184, AL = alto || 22, PAD = 3;
+  const ini = serie[0], fin = serie[serie.length - 1];
+  const mn = Math.min.apply(null, serie), mx = Math.max.apply(null, serie);
+  const rg = mx - mn;
+  const x = (i) => PAD + (i / (serie.length - 1)) * (AN - PAD * 2 - 4);
+  /* curva plana (la partida recién empieza): la línea va al medio */
+  const y = (v) => (rg < 1 ? AL / 2 : PAD + (1 - (v - mn) / rg) * (AL - PAD * 2));
+  const pts = serie.map((v, i) => [x(i), y(v)]);
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const ult = pts[pts.length - 1];
+  const dif = fin - ini;
+  const tono = Math.abs(dif) < 1 ? "igual" : dif > 0 ? "sube" : "baja";
+  return (
+    <div className={"ea-patCurva tt-" + tono}>
+      <svg viewBox={"0 0 " + AN + " " + AL} aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="eaPatDeg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="currentColor" stopOpacity="0.28" />
+            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <line x1={PAD} x2={AN - PAD} y1={y(ini)} y2={y(ini)} className="ea-patRef" />
+        <path key={"a" + Math.round(fin)} className="ea-patArea"
+          d={d + " L" + ult[0].toFixed(1) + " " + AL + " L" + PAD + " " + AL + " Z"} fill="url(#eaPatDeg)" />
+        <path key={"l" + Math.round(fin)} className="ea-patLinea" d={d} pathLength="1" />
+        <circle cx={ult[0]} cy={ult[1]} r="6" className="ea-patHalo" />
+        <circle cx={ult[0]} cy={ult[1]} r="2.8" className="ea-patPunto" />
+      </svg>
+    </div>
+  );
+}
+
+/* el patrimonio año por año, en miniatura, debajo de la cifra */
+function MiniCurva({ histo, actual, ancho, alto }) {
+  const serie = (Array.isArray(histo) ? histo : []).map((x) => numero(x, 0)).concat(numero(actual, 0)).slice(-24);
+  if (serie.length < 2) return null;
+  const AN = ancho || 132, AL = alto || 30;
+  const mn = Math.min.apply(null, serie), mx = Math.max.apply(null, serie);
+  const rg = mx - mn || 1;
+  const pts = serie.map((v, i) => [(i / (serie.length - 1)) * (AN - 4) + 2, AL - 3 - ((v - mn) / rg) * (AL - 6)]);
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const sube = serie[serie.length - 1] >= serie[0];
+  const ult = pts[pts.length - 1];
+  return (
+    <svg className={"ea-spark " + (sube ? "tt-sube" : "tt-baja")} width={AN} height={AL} viewBox={"0 0 " + AN + " " + AL} aria-hidden="true" focusable="false">
+      <path d={d + " L" + ult[0].toFixed(1) + " " + AL + " L2 " + AL + " Z"} fill="currentColor" opacity="0.12" />
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <circle cx={ult[0]} cy={ult[1]} r="2.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+/* ---- el gráfico de velas de la portada ----
+   Un mercado inventado que sube con sus tropiezos: la historia del juego
+   en un dibujo. Siempre el mismo (semilla fija), así que no cambia al
+   recargar, y no carga ninguna imagen. */
+function GraficoPortada() {
+  const datos = useMemo(() => {
+    let sem = 20260;
+    const azar = () => { sem = (sem * 9301 + 49297) % 233280; return sem / 233280; };
+    const velas = [];
+    let p = 100;
+    for (let i = 0; i < 42; i++) {
+      const tend = i < 12 ? 0.6 : i < 20 ? -1.4 : i < 24 ? 0.2 : 1.5;
+      const ab = p;
+      const ci = Math.max(40, ab + tend * 1.6 + (azar() - 0.48) * 7);
+      const al = Math.max(ab, ci) + azar() * 3.2;
+      const ba = Math.min(ab, ci) - azar() * 3.2;
+      velas.push({ ab, ci, al, ba, vol: 0.25 + azar() * 0.75 + (i > 16 && i < 22 ? 0.5 : 0) });
+      p = ci;
+    }
+    return velas;
+  }, []);
+  const AN = 640, AL = 200, PIE = 34, IZQ = 4, DER = 54;
+  const mn = Math.min.apply(null, datos.map((v) => v.ba)), mx = Math.max.apply(null, datos.map((v) => v.al));
+  const y = (v) => 8 + (1 - (v - mn) / (mx - mn)) * (AL - PIE - 16);
+  const paso = (AN - IZQ - DER) / datos.length;
+  const ult = datos[datos.length - 1];
+  const lineas = [0, 0.25, 0.5, 0.75, 1].map((t) => mn + (mx - mn) * t);
+  const media = datos.map((v, i) => {
+    const tramo = datos.slice(Math.max(0, i - 6), i + 1);
+    return tramo.reduce((a, b) => a + b.ci, 0) / tramo.length;
+  });
+  return (
+    <svg className="ea-velas" viewBox={"0 0 " + AN + " " + AL} role="img" aria-label="Un gráfico de bolsa que cae y luego sube" preserveAspectRatio="none">
+      {lineas.map((v, i) => (
+        <g key={i}>
+          <line x1={IZQ} x2={AN - DER} y1={y(v)} y2={y(v)} className="ea-velasRej" />
+          <text x={AN - DER + 6} y={y(v) + 3.5} className="ea-velasEje">{v.toFixed(1)}</text>
+        </g>
+      ))}
+      {datos.map((v, i) => {
+        const x = IZQ + i * paso + paso / 2;
+        const sube = v.ci >= v.ab;
+        const top = y(Math.max(v.ab, v.ci)), bot = y(Math.min(v.ab, v.ci));
+        return (
+          <g key={i} className={"ea-vela " + (sube ? "v" : "r")} style={{ animationDelay: (i * 0.045).toFixed(3) + "s" }}>
+            <line x1={x} x2={x} y1={y(v.al)} y2={y(v.ba)} />
+            <rect x={x - paso * 0.32} width={paso * 0.64} y={top} height={Math.max(1.2, bot - top)} />
+            <rect className="ea-velaVol" x={x - paso * 0.32} width={paso * 0.64} y={AL - v.vol * (PIE - 8)} height={v.vol * (PIE - 8)} />
+          </g>
+        );
+      })}
+      <path className="ea-velasMedia" d={media.map((m, i) => (i ? "L" : "M") + (IZQ + i * paso + paso / 2).toFixed(1) + " " + y(m).toFixed(1)).join(" ")} />
+      <line x1={IZQ} x2={AN - DER} y1={y(ult.ci)} y2={y(ult.ci)} className="ea-velasUlt" />
+      <rect x={AN - DER + 2} y={y(ult.ci) - 8} width={DER - 4} height={16} className="ea-velasTag" />
+      <text x={AN - DER + 6} y={y(ult.ci) + 3.6} className="ea-velasTagT">{ult.ci.toFixed(1)}</text>
+    </svg>
+  );
+}
+
+/* ---- EL INFORME DE TU VIDA ----
+   Al retirarte, una pantalla de analista: tu patrimonio etapa por etapa
+   en velas, los momentos que lo movieron, las cifras que mira un
+   profesional y una nota como la de las calificadoras. Todo sale de lo
+   que la partida ya guarda. */
+const NOTAS_VIDA = [
+  { min: 2, n: "AAA", t: "Libre de verdad", x: "Tu patrimonio cubre tu forma de vivir dos veces o más." },
+  { min: 1.5, n: "AA", t: "Muy sólido", x: "Te sobra margen para un mal año o un gusto grande." },
+  { min: 1.2, n: "A", t: "Sólido", x: "Vives de lo tuyo con un colchón cómodo." },
+  { min: 1, n: "BBB", t: "Justo", x: "Te alcanza, pero sin mucho margen." },
+  { min: 0.8, n: "BB", t: "Ajustado", x: "Te falta poco: con un trabajo parcial o algo menos de gasto llegas." },
+  { min: 0.6, n: "B", t: "Frágil", x: "Cubres más de la mitad de tu gasto." },
+  { min: 0.35, n: "CCC", t: "En riesgo", x: "Vas a depender de seguir trabajando." },
+  { min: 0.0001, n: "C", t: "Muy débil", x: "Lo que juntaste no alcanza para sostenerte." },
+  { min: -Infinity, n: "D", t: "Sin respaldo", x: "Terminas sin patrimonio que te sostenga." },
+];
+const notaVida = (cobertura, patrimonio, deuda) => {
+  if (patrimonio <= 0) return NOTAS_VIDA[NOTAS_VIDA.length - 1];
+  let i = NOTAS_VIDA.findIndex((x) => cobertura >= x.min);
+  if (i < 0) i = NOTAS_VIDA.length - 1;
+  /* una deuda viva baja un escalón */
+  if (deuda > 0 && i < NOTAS_VIDA.length - 1) i += 1;
+  return NOTAS_VIDA[i];
+};
+const MOMENTO_CLAVE = /^(Ascenso a|Tu firma crece|Compras|Te declaras en quiebra|Te dejan ir|Te vas de|Recibes el|Levantas tu propio fondo|Empiezas con|Dejas|Salida de|Te embargan|Pides prestados|Tu legado)/;
+function InformeVida({ s, patrimonio, gasto, cobertura }) {
+  const edadIni = entero(s.edadIni, 20, 14, 90);
+  const anos = Math.max(1, entero(s.turno, 1, 1, 99));
+  const serie = (Array.isArray(s.histo) ? s.histo : []).map((x) => numero(x, 0));
+  if (!serie.length || Math.abs(serie[serie.length - 1] - patrimonio) > 0.5) serie.push(patrimonio);
+  const n = serie.length;
+  const tDe = (i) => (n > 1 ? (i / (n - 1)) * anos : 0);
+  /* las cifras de analista */
+  const ini = serie[0], fin = serie[n - 1];
+  const cagr = ini > 0 && fin > 0 ? Math.pow(fin / ini, 1 / anos) - 1 : null;
+  let pico = serie[0], caida = 0, caidaI = -1;
+  serie.forEach((v, i) => { if (v > pico) pico = v; if (pico > 0) { const c = Math.min(1, (pico - v) / pico); if (c > caida) { caida = c; caidaI = i; } } });
+  const acum = s.acum && typeof s.acum === "object" ? s.acum : null;
+  const anosCubiertos = gasto > 0 ? Math.max(0, patrimonio) / gasto : null;
+  const nota = notaVida(cobertura, patrimonio, numero(s.deuda, 0));
+  /* el puesto en el registro */
+  const reg = registroActual().map((r) => numero(r && r.p, 0));
+  const puesto = reg.length ? 1 + reg.filter((p) => p > patrimonio).length : null;
+  /* los momentos: tus titulares importantes y las caídas fuertes */
+  const marcas = [];
+  (Array.isArray(s.titulares) ? s.titulares : []).forEach((x) => {
+    if (!x || !MOMENTO_CLAVE.test(x.t || "")) return;
+    const t = clamp(entero(x.q, 2026, 2026, 2200) - 2026, 0, anos);
+    marcas.push({ t, txt: texto(x.t, "", 70) });
+  });
+  /* las caídas: solo las tres más fuertes, para no tapar lo demás */
+  const caidas = [];
+  for (let i = 1; i < n; i++) {
+    const a = serie[i - 1], b = serie[i];
+    if (a > 0 && (b - a) / a <= -0.12) caidas.push({ t: tDe(i), peso: (a - b) / a,
+      txt: b < 0 ? "Tu patrimonio pasa a negativo" : "Caída del " + Math.round(((a - b) / a) * 100) + "% en tu patrimonio", crisis: true });
+  }
+  caidas.sort((p, q) => q.peso - p.peso).slice(0, 3).forEach((m) => marcas.push(m));
+  marcas.sort((p, q) => p.t - q.t);
+  /* sin amontonar: como mucho ocho, repartidas por la vida */
+  const elegidas = [];
+  marcas.forEach((m) => {
+    if (elegidas.length >= 8) return;
+    if (elegidas.some((e) => Math.abs(e.t - m.t) < anos / 24 && !m.crisis)) return;
+    elegidas.push(m);
+  });
+  /* el gráfico */
+  const AN = 720, AL = 250, IZQ = 8, DER = 64, ARR = 26, ABA = 26;
+  const mn = Math.min(0, Math.min.apply(null, serie)), mx = Math.max(1, Math.max.apply(null, serie));
+  const y = (v) => ARR + (1 - (v - mn) / (mx - mn || 1)) * (AL - ARR - ABA);
+  const x = (t) => IZQ + (t / anos) * (AN - IZQ - DER);
+  const ancho = Math.max(3, Math.min(22, ((AN - IZQ - DER) / Math.max(1, n - 1)) * 0.62));
+  const rejilla = [0, 0.25, 0.5, 0.75, 1].map((q) => mn + (mx - mn) * q);
+  const edadesEje = [];
+  const pasoEje = anos > 30 ? 10 : 5;
+  for (let e = Math.ceil(edadIni / pasoEje) * pasoEje; e <= edadIni + anos; e += pasoEje) edadesEje.push(e);
+  return (
+    <div className="ea-informe">
+      <div className="ea-informeCab"><span>INFORME DE VIDA · {s.nombre ? String(s.nombre).toUpperCase() + " · " : ""}{edadIni}–{edadIni + anos} AÑOS</span><span>{"<GO>"}</span></div>
+      <div className="ea-informeCuerpo">
+        <div className="ea-informeArriba">
+          <div className="ea-nota" title={nota.x}>
+            <div className="ea-notaK">Calificación</div>
+            <div className="ea-notaN">{nota.n}</div>
+            <div className="ea-notaT">{nota.t}</div>
+          </div>
+          <div className="ea-kpis">
+            <div className="ea-kpi"><span>Patrimonio</span><b className={patrimonio >= 0 ? "tt-sube" : "tt-baja"}>{fmtCorto(patrimonio)}</b></div>
+            <div className="ea-kpi"><span>Crece al año</span><b>{cagr == null ? "—" : (cagr >= 0 ? "+" : "") + (cagr * 100).toFixed(1) + "%"}</b></div>
+            <div className="ea-kpi"><span>Peor caída</span><b className={caida > 0.005 ? "tt-baja" : ""}>{caida >= 0.999 ? "−100%" : caida > 0.005 ? "−" + (caida * 100).toFixed(1) + "%" : "Ninguna"}</b></div>
+            <div className="ea-kpi"><span>Sueldo − gastos</span><b className={acum ? (acum.sueldo >= 0 ? "tt-sube" : "tt-baja") : ""}>{acum ? (acum.sueldo >= 0 ? "+" : "−") + fmtCorto(Math.abs(acum.sueldo)) : "—"}</b></div>
+            <div className="ea-kpi"><span>Tus decisiones</span><b className={acum ? (acum.decisiones >= 0 ? "tt-sube" : "tt-baja") : ""}>{acum ? (acum.decisiones >= 0 ? "+" : "−") + fmtCorto(Math.abs(acum.decisiones)) : "—"}</b></div>
+            <div className="ea-kpi"><span>Mercados</span><b className={acum ? (acum.mercados >= 0 ? "tt-sube" : "tt-baja") : ""}>{acum ? (acum.mercados >= 0 ? "+" : "−") + fmtCorto(Math.abs(acum.mercados)) : "—"}</b></div>
+            <div className="ea-kpi"><span>Años cubiertos</span><b>{anosCubiertos == null ? "—" : anosCubiertos >= 99 ? "99+" : anosCubiertos.toFixed(1)}</b></div>
+            <div className="ea-kpi"><span>Registro</span><b>{puesto ? "#" + puesto + " de " + (reg.length + (puesto > reg.length ? 1 : 0)) : "—"}</b></div>
+          </div>
+        </div>
+        <p className="ea-notaX">{nota.x} La nota mide cuánto de tu gasto pagarías retirando el 4% de tu patrimonio cada año{numero(s.deuda, 0) > 0 ? ", y baja un escalón por la deuda que te queda" : ""}.</p>
+        {n > 1 && (
+          <svg className="ea-informeGraf" viewBox={"0 0 " + AN + " " + AL} role="img" aria-label="Tu patrimonio etapa por etapa">
+            {rejilla.map((v, i) => (
+              <g key={i}>
+                <line x1={IZQ} x2={AN - DER} y1={y(v)} y2={y(v)} className="ea-velasRej" />
+                <text x={AN - DER + 6} y={y(v) + 3.5} className="ea-velasEje">{fmtCorto(v)}</text>
+              </g>
+            ))}
+            {mn < 0 && <line x1={IZQ} x2={AN - DER} y1={y(0)} y2={y(0)} className="ea-informeCero" />}
+            {edadesEje.map((e) => (
+              <text key={e} x={x(e - edadIni)} y={AL - 6} textAnchor="middle" className="ea-velasEje">{e}</text>
+            ))}
+            {serie.slice(1).map((v, k) => {
+              const i = k + 1, a = serie[i - 1];
+              const cx = (x(tDe(i - 1)) + x(tDe(i))) / 2;
+              const top = y(Math.max(a, v)), bot = y(Math.min(a, v));
+              return (
+                <g key={i} className={"ea-vela " + (v >= a ? "v" : "r")} style={{ animationDelay: (k * 0.05).toFixed(2) + "s" }}>
+                  <rect x={cx - ancho / 2} width={ancho} y={top} height={Math.max(1.4, bot - top)} rx="1" />
+                </g>
+              );
+            })}
+            <path className="ea-informeLinea" d={serie.map((v, i) => (i ? "L" : "M") + x(tDe(i)).toFixed(1) + " " + y(v).toFixed(1)).join(" ")} />
+            {elegidas.map((m, i) => (
+              <g key={i} className={"ea-informeMarca" + (m.crisis ? " crisis" : "")}>
+                <line x1={x(m.t)} x2={x(m.t)} y1={ARR - 14} y2={AL - ABA} />
+                <rect x={x(m.t) - 8} y={ARR - 22} width="16" height="15" rx="2" />
+                <text x={x(m.t)} y={ARR - 11} textAnchor="middle">{i + 1}</text>
+              </g>
+            ))}
+            <rect x={AN - DER + 2} y={y(fin) - 8} width={DER - 4} height="16" className="ea-velasTag" />
+            <text x={AN - DER + 6} y={y(fin) + 3.6} className="ea-velasTagT">{fmtCorto(fin)}</text>
+          </svg>
+        )}
+        {elegidas.length > 0 && (
+          <ol className="ea-informeLista">
+            {elegidas.map((m, i) => (
+              <li key={i} className={m.crisis ? "crisis" : ""}><span className="ea-informeNum">{i + 1}</span><span className="ea-informeEdad">{edadIni + Math.round(m.t)} años</span>{m.txt}</li>
+            ))}
+          </ol>
+        )}
+        {caidaI > 0 && caida > 0.005 && <div className="ea-informePie">Tu peor caída terminó a los {edadIni + Math.round(tDe(caidaI))} años. Medida de un máximo a un mínimo, cierre a cierre de etapa.</div>}
+      </div>
+    </div>
+  );
+}
+
+/* ---- el gráfico del cierre de cada año ----
+   Una sola línea: tu patrimonio etapa por etapa. Se dibuja sola, con un
+   punto que avanza hasta hoy, y al pasar el dedo o el ratón dice la cifra
+   exacta y la edad de cada punto. */
+function GraficoCierre({ histo, fin, ini, edadIni, edadFin }) {
+  const serie = (Array.isArray(histo) ? histo : []).map((x) => numero(x, 0)).slice(-30);
+  if (!serie.length || Math.abs(serie[serie.length - 1] - fin) > 0.5) serie.push(fin);
+  const n = serie.length - 1;
+  const [prog, setProg] = useState(() => (sinMovimiento() ? 1 : 0));
+  const [ojo, setOjo] = useState(null);
+  useEffect(() => {
+    if (sinMovimiento() || typeof window === "undefined" || !window.requestAnimationFrame) { setProg(1); return; }
+    let id = 0, t0 = null;
+    const espera = setTimeout(() => {
+      const paso = (t) => {
+        if (t0 == null) t0 = t;
+        const p = Math.min(1, (t - t0) / 1600);
+        setProg(1 - Math.pow(1 - p, 3));
+        if (p < 1) id = window.requestAnimationFrame(paso);
+      };
+      id = window.requestAnimationFrame(paso);
+    }, 900);
+    return () => { try { clearTimeout(espera); window.cancelAnimationFrame(id); } catch (e) {} };
+  }, []);
+  if (n < 1) return null;
+  const AN = 640, AL = 200, IZQ = 4, DER = 78, ARR = 18, ABA = 10;
+  const mn = Math.min(0, Math.min.apply(null, serie)), mx = Math.max(1, Math.max.apply(null, serie));
+  const y = (v) => ARR + (1 - (v - mn) / (mx - mn || 1)) * (AL - ARR - ABA);
+  const x = (i) => IZQ + (i / n) * (AN - IZQ - DER);
+  const pts = serie.map((v, i) => [x(i), y(v)]);
+  const edadDe = (i) => Math.max(numero(edadIni, 0), numero(edadFin, 0) - (n - i) * ETAPA);
+  /* hasta dónde va el dibujo: tramos enteros más una fracción del siguiente */
+  const hasta = prog * n, k = Math.min(n, Math.floor(hasta)), fr = hasta - k;
+  const vis = pts.slice(0, k + 1);
+  if (k < n) vis.push([pts[k][0] + (pts[k + 1][0] - pts[k][0]) * fr, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * fr]);
+  const linea = vis.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const cab = vis[vis.length - 1];
+  const area = linea + " L" + cab[0].toFixed(1) + " " + y(mn).toFixed(1) + " L" + x(0).toFixed(1) + " " + y(mn).toFixed(1) + " Z";
+  const sube = fin >= ini;
+  const pct = ini > 0 ? ((fin - ini) / ini) * 100 : null;
+  const rejilla = [0, 1, 2, 3].map((q) => mn + ((mx - mn) * q) / 3);
+  const mirar = (e) => {
+    try {
+      const r = e.currentTarget.getBoundingClientRect();
+      const px = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+      const cx = ((px - r.left) / r.width) * AN;
+      setOjo(clamp(Math.round(((cx - IZQ) / (AN - IZQ - DER)) * n), 0, n));
+    } catch (er) {}
+  };
+  const o = ojo == null ? null : pts[ojo];
+  const cajaX = o ? Math.min(AN - DER - 132, Math.max(IZQ, o[0] - 66)) : 0;
+  const cajaY = o ? (o[1] - 44 < 0 ? o[1] + 12 : o[1] - 44) : 0;
+  return (
+    <figure className={"ea-cierreGraf1 " + (sube ? "tt-sube" : "tt-baja")}>
+      <svg viewBox={"0 0 " + AN + " " + AL} role="img" aria-label={"Tu patrimonio: de USD " + fmt(serie[0]) + " a USD " + fmt(fin)}
+        onMouseMove={mirar} onTouchStart={mirar} onTouchMove={mirar} onMouseLeave={() => setOjo(null)}>
+        {rejilla.map((v, i) => (
+          <g key={i}><line x1={IZQ} x2={AN - DER} y1={y(v)} y2={y(v)} className="ea-velasRej" />
+            <text x={AN - DER + 6} y={y(v) + 3.5} className="ea-velasEje">{fmt(v)}</text></g>
+        ))}
+        <path d={area} className="ea-lineaArea" />
+        <path d={linea} className="ea-lineaTrazo" />
+        {pts.map((p, i) => (i <= hasta + 0.001 ? <circle key={i} cx={p[0]} cy={p[1]} r="2.4" className="ea-lineaPunto" /> : null))}
+        <circle cx={cab[0]} cy={cab[1]} r="5" className="ea-lineaCabeza" />
+        {prog >= 1 && <circle cx={cab[0]} cy={cab[1]} r="5" className="ea-lineaPulso" />}
+        {prog >= 1 && (
+          <g className="ea-lineaTag">
+            <rect x={AN - DER + 2} y={pts[n][1] - 9} width={DER - 2} height="18" rx="2" />
+            <text x={AN - DER + 6} y={pts[n][1] + 4}>{fmt(fin)}</text>
+          </g>
+        )}
+        {prog >= 1 && !o && (
+          <text x={pts[n][0] - 12} y={pts[n][1] < 40 ? pts[n][1] + 22 : pts[n][1] - 12} textAnchor="end" className="ea-lineaDelta">
+            {(sube ? "+" : "−") + fmt(Math.abs(fin - ini)) + (pct != null && Math.abs(pct) < 9999 ? " (" + (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%)" : "")}
+          </text>
+        )}
+        {o && (
+          <g className="ea-lineaOjo">
+            <line x1={o[0]} x2={o[0]} y1={ARR - 6} y2={AL - ABA} />
+            <circle cx={o[0]} cy={o[1]} r="4.5" />
+            <rect x={cajaX} y={cajaY} width="132" height="32" rx="2" />
+            <text x={cajaX + 66} y={cajaY + 14} textAnchor="middle" className="ea-lineaOjoV">{"USD " + fmt(serie[ojo])}</text>
+            <text x={cajaX + 66} y={cajaY + 26} textAnchor="middle" className="ea-lineaOjoE">{(ojo === n ? "hoy · " : "") + edadDe(ojo) + " años"}</text>
+          </g>
+        )}
+      </svg>
+    </figure>
+  );
+}
 function Anillo({ k, v }) {
   const val = clamp(numero(v, 0), 0, 100);
   const [delta, setDelta] = useState(null);
@@ -55335,7 +57558,7 @@ function Anillo({ k, v }) {
           </span>
         )}
       </div>
-      <span className="ea-anilloN ea-mono" style={{ color: tono }}>{Math.round(val)}</span>
+      <span className="ea-anilloN ea-mono" style={{ color: tono }}><Destello v={Math.round(val)}>{Math.round(val)}</Destello></span>
       <span className="ea-anilloK ea-dis">{ETIQ[k]}</span>
     </div>
   );
@@ -55857,7 +58080,7 @@ function GalaPremio({ ids, ano, vista, onSeguir }) {
   return (
     <div className={"ea-gala" + (p.mundial ? " mundial" : "")}>
       <div className="ea-galaK ea-dis">La gala · {ano}</div>
-      <div className="ea-galaTrofeo" aria-hidden="true">{p.mundial ? "🏆" : "🥇"}</div>
+      <div className="ea-galaTrofeo" aria-hidden="true"><IcoLinea e="🏆" tam={56} /></div>
       <div className="ea-galaTipo ea-dis">{p.mundial ? "Reconocimiento mundial" : "Reconocimiento nacional"}</div>
       <h2 className="ea-galaN ea-dis">{p.n}</h2>
       <p className="ea-galaX">{p.x}</p>
@@ -56074,7 +58297,7 @@ function PanelCartera({ st, onAplicar }) {
               return (
                 <button key={pf.id} className={"ea-perfil" + (on ? " on" : "")}
                   onClick={() => { if (!on) onAplicar({ ...pf.w }, objAct); }}>
-                  <div className="ea-perfilT ea-dis">{pf.e} {pf.n}{on ? " ✓" : ""}</div>
+                  <div className="ea-perfilT ea-dis"><IcoLinea e={pf.e} />{pf.n}{on ? " ✓" : ""}</div>
                   <div className="ea-perfilD">{pf.d}</div>
                   <div className="ea-perfilN ea-mono">un año malo: {malo(pf.w)}%</div>
                 </button>
@@ -56181,6 +58404,20 @@ function Motor() {
   /* Nada entra al estado sin pasar por sanear(). Aunque un evento o un
      minijuego devuelva un disparate, lo que queda guardado es jugable. */
   const [s, setSbruto] = useState(BASE);
+  const [modoTT, setModoTT] = useState(leerModoTT);
+  const [sonidoTT, setSonidoTT] = useState(() => leerClaveTT(CLAVE_SONIDO) !== "no");
+  useEffect(() => { TT_SONIDO = sonidoTT; }, [sonidoTT]);
+  const cambiarModoTT = () => setModoTT((m) => { const n = m === "oscuro" ? "claro" : "oscuro"; anotarClaveTT(CLAVE_MODO, n); return n; });
+  const cambiarSonidoTT = () => setSonidoTT((v) => { const n = !v; anotarClaveTT(CLAVE_SONIDO, n ? "si" : "no"); TT_SONIDO = n; if (n) sonarTT("clic"); return n; });
+  const controlesTT = <ControlesTT modo={modoTT} onModo={cambiarModoTT} sonido={sonidoTT} onSonido={cambiarSonidoTT} />;
+  /* un clic suave en cada botón; las opciones de una decisión suenan distinto */
+  const sonidoClic = (e) => {
+    try {
+      const b = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!b || b.disabled || b.classList.contains("ea-ttBtn")) return;
+      sonarTT(b.classList.contains("ea-op") ? "opcion" : "clic");
+    } catch (x) {}
+  };
   const setS = (upd) => setSbruto((prev) => {
     try {
       const bruto = typeof upd === "function" ? upd(prev) : upd;
@@ -56201,6 +58438,8 @@ function Motor() {
      desde la portada, para quien quiera leerlo. */
   const [fase, setFaseBruto] = useState("portada");
   const puerta = useRef("portada");
+  /* la campana del cierre de año */
+  useEffect(() => { if (fase === "cierre") sonarTT("campana"); }, [fase]);
   const irA = (f) => { puerta.current = f; setFaseBruto(f); };
   const enFase = (f) => puerta.current === f;
   const cerrando = useRef(false);
@@ -56762,6 +59001,21 @@ function Motor() {
     guardarEscena(st, lista);
   };
 
+  /* Guardar apenas compras, levantas un fondo, inviertes o mueves la
+     cartera (César, 1-dic-2026). Antes eso solo quedaba guardado al pasar
+     a la siguiente escena: si cerrabas o recargabas antes, al volver el
+     fondo o el boost no estaban y había que hacerlo de nuevo. */
+  const guardarYa = useRef(false);
+  const setSGuardar = (fn) => { guardarYa.current = true; setS(fn); };
+  useEffect(() => {
+    if (!guardarYa.current) return;
+    guardarYa.current = false;
+    const pend = Array.isArray(cola) ? cola : [];
+    if (fase === "evento" || fase === "minijuego") guardarEscena(s, (ev ? [ev] : []).concat(pend));
+    else if (fase === "resultado") guardarEscena(s, pend);
+    else if (fase === "cierre") persistir({ ...s, cola: [] }, true);
+  }, [s]);
+
   /* Guarda el estado tal como está ahora más la cola pendiente, por id.
      La cola no se mete en el estado de React: solo viaja al guardado. */
   const guardarEscena = (st, pendientes) => {
@@ -56926,7 +59180,7 @@ function Motor() {
   };
 
   /* aplica pesos nuevos y reparto nuevo, cobrando lo que cuesta moverse */
-  const aplicarCartera = (nuevos, obj) => setS((st) => {
+  const aplicarCartera = (nuevos, obj) => setSGuardar((st) => {
     const act = { ...(st.pesos || PERFILES[0].w) };
     act.efectivo = Math.max(0, 1 - invertidoDe(act));
     const dst = { ...nuevos, efectivo: Math.max(0, 1 - invertidoDe(nuevos)) };
@@ -56968,7 +59222,7 @@ function Motor() {
   });
 
   /* un boost: se paga ahora y dura sus años desde este */
-  const comprarBoost = (b) => setS((st) => {
+  const comprarBoost = (b) => setSGuardar((st) => {
     const precio = precioBoost(b, st);
     if (!b || st.cash + st.cartera < precio || boostActivo(st, b.id)) return st;
     const r = cobrar(st, precio);
@@ -56980,7 +59234,7 @@ function Motor() {
     };
   });
 
-  const comprarPerk = (p) => setS((st) => {
+  const comprarPerk = (p) => setSGuardar((st) => {
     if (st.cash + st.cartera < p.c || tiene(st, p.id)) return st;
     const r = cobrar(st, p.c);
     const n = { ...st, cash: r.cash, cartera: r.cartera, perks: st.perks.concat(p.id) };
@@ -57004,7 +59258,7 @@ function Motor() {
     if (c.id === "boda" && s.pareja === "noviazgo") setMomento(momentoDe("boda", s, [{ k: "cash", v: -c.c }]));
   };
 
-  const aplicarCompra = (c, sor) => setS((st) => {
+  const aplicarCompra = (c, sor) => setSGuardar((st) => {
     if (st.cash + st.cartera < c.c || st.bienes.indexOf(c.id) >= 0) return st;
     if (!puedeComprar(c, st)) return st;
     const r = cobrar(st, c.c);
@@ -57034,7 +59288,7 @@ function Motor() {
     return n;
   });
 
-  const levantarFondo = (t) => setS((st) => {
+  const levantarFondo = (t) => setSGuardar((st) => {
     const pct = tipoRama(st) === "pe" ? 0.01 : 0.02;
     const gp = t.m * pct;
     if (st.cash + st.cartera < gp || st.fondo) return st;
@@ -57048,7 +59302,7 @@ function Motor() {
 
   /* levantar la siguiente generación: más grande, con el historial que
      ya tienes y sin límite superior */
-  const levantarSiguiente = () => setS((st) => {
+  const levantarSiguiente = () => setSGuardar((st) => {
     if (!puedeSiguienteFondo(st)) return st;
     const f = st.fondo;
     const nuevoTam = clamp(numero(f.tam, 0) * SALTO_FONDO, 0, TOPE_PLATA);
@@ -57069,7 +59323,7 @@ function Motor() {
     };
   });
 
-  const invertirEn = (idx, mult) => setS((st) => {
+  const invertirEn = (idx, mult) => setSGuardar((st) => {
     const f = st.fondo;
     if (!f || !Array.isArray(f.oferta) || !f.oferta.length) return st;
     const i = entero(idx, -1, 0, f.oferta.length - 1);
@@ -57937,6 +60191,9 @@ function Motor() {
     const sueldoAno = neto - pagoDeuda;
     const partes = { decisiones: decisionesAno, sueldo: sueldoAno, mercados: mercadosAno, camino: camDelta,
       otros: (patVisible - patIni) - decisionesAno - sueldoAno - mercadosAno - camDelta };
+    /* para el informe de vida: el ahorro del sueldo y lo que dieron los mercados, acumulados */
+    const acum0 = st.acum && typeof st.acum === "object" ? st.acum : {};
+    st.acum = { sueldo: numero(acum0.sueldo, 0) + numero(sueldoAno, 0), mercados: numero(acum0.mercados, 0) + numero(mercadosAno, 0), decisiones: numero(acum0.decisiones, 0) + numero(decisionesAno, 0) };
 
     /* La del día: lo que se cumplió este año queda logrado y se premia ya,
        no al final de la carrera. Un mes de sueldo y algo de nombre. */
@@ -58364,8 +60621,8 @@ function Motor() {
   }, [quietoAhora]);
 
   return (
-    <div className={"ea-root" + (quietoAhora ? " ea-quieto" : "")}>
-      <style>{CSS}{CSS2}{CSS3}{CSS4}{CSS5}{CSS6}</style>
+    <div className={"ea-root ea-tt" + (modoTT === "oscuro" ? " ea-noche" : "") + (quietoAhora ? " ea-quieto" : "")} onClickCapture={sonidoClic}>
+      <style>{CSS}{CSS2}{CSS3}{CSS4}{CSS5}{CSS6}{temaTerminal(CSS + CSS2 + CSS3 + CSS4 + CSS5 + CSS6, modoTT)}{modoTT === "oscuro" ? CSS_TT_NOCHE : CSS_TT}</style>
 
       {fase === "aviso" && (
         <div className="ea-wrap ea-portada">
@@ -58453,21 +60710,14 @@ function Motor() {
         <div className="ea-wrap ea-portada">
           {/* La tarjeta de entrada, con el atardecer: el mismo idioma que
               los juegos de SurEconomics, para que se reconozca de la casa. */}
+          <div className="ea-portadaCtl">{controlesTT}</div>
           <div className="ea-heroPortada">
           <div className="ea-dis ea-heroK">Simulador de carrera e inversión</div>
           <h1 className="ea-h1 ea-dis">El Analista</h1>
           {/* La curva que sube, dibujandose. Es de lo que va el juego, y
               la portada era texto sobre blanco. Se dibuja con
               stroke-dashoffset, asi que no hay imagen que cargar. */}
-          <svg className="ea-portadaArte" viewBox="0 0 320 96" aria-hidden="true" focusable="false">
-            <line className="ea-paBase" x1="6" y1="88" x2="314" y2="88" />
-            {[68, 140, 212, 284].map((x, i) => (
-              <line key={i} className="ea-paTick" x1={x} y1="88" x2={x} y2="82" />
-            ))}
-            <path className="ea-paCurva"
-              d="M10 82 C 52 80, 68 66, 96 62 S 130 72, 152 54 S 188 30, 214 34 S 252 20, 276 12 L 300 8" />
-            <circle className="ea-paPunto" cx="300" cy="8" r="5.5" />
-          </svg>
+          <GraficoPortada />
           <p className="ea-lede">
             Empiezas desde abajo y decides todo: tu carrera, tu plata, tu familia y la empresa que vas a construir. Al final ves en qué quedó tu vida.
           </p>
@@ -58504,7 +60754,7 @@ function Motor() {
                 <div className="ea-diaObjs">
                   {obs.map((o, i) => (
                     <div key={o.id} className="ea-diaObj">
-                      <span>{hecho ? (hecho.hechos[i] ? "✅" : "❌") : "◻️"}</span> {o.t}
+                      <IcoLinea e={hecho ? (hecho.hechos[i] ? "✅" : "❌") : "◻️"} /> {o.t}
                     </div>
                   ))}
                 </div>
@@ -58602,7 +60852,7 @@ function Motor() {
 
           <div className="ea-regla" style={{ marginTop: 26 }} />
           <button className="ea-btnO" style={{ marginTop: 0 }} onClick={alAzar}>
-            🎲 Al azar{elec.nombre.trim() ? ", como " + elec.nombre.trim() : ""}
+            <IcoLinea e="🎲" />Al azar{elec.nombre.trim() ? ", como " + elec.nombre.trim() : ""}
           </button>
           <div style={{ fontSize: 12.5, color: "var(--gris)", marginTop: 6 }}>
             El juego elige tu edad, tu país y tu carrera, y empiezas.
@@ -58749,84 +60999,54 @@ function Motor() {
 
       {(fase === "evento" || fase === "minijuego" || fase === "resultado" || fase === "cierre" || fase === "retiro") && (
         <div className="ea-wrap">
+          <CintaBolsa st={s} patrimonio={patrimonio} sueldo={salarioAnual(s)} edadN={edad(s.turno, s.edadIni)} ano={ano} controles={controlesTT} />
           <div className="ea-placa">
-            <div>
-              <div className="ea-nombre ea-dis">{s.nombre ? s.nombre : cargoDe(s)}</div>
-              {/* Antes solo se veía la formación y la bandera. Dónde trabajas
-                  era invisible, y es lo primero que define tu año. */}
-              {/* Era una linea de texto con puntos: «Analista · Mercantil
-                  Praga · Venezuela». Ahora cada cosa lleva su icono, asi
-                  que se distingue de un vistazo donde trabajas de donde
-                  vives sin tener que leerlo. */}
-              <div className="ea-sub ea-dis ea-quien">
-                {s.nombre && <span><Icono k="escalera" tam={12} />{cargoDe(s)}</span>}
-                <span><Icono k="edificio" tam={12} />{s.patron || estudio.n}
-                  {culturaDe(s) && <em className="ea-cultura" title={culturaDe(s).d}>{culturaDe(s).n}</em>}</span>
-                <span><Bandera id={nacion.id} alto={11} />{nacion.n}</span>
-                {/* El camino que elegiste no se anuncia en la placa: se
-                    descubre entero al final, en «Tu camino». */}
-              </div>
-              {/* Tu legado, como la idolatría de El Ídolo: el nivel, el
-                  número y cuánto falta para el que sigue. */}
-              {(() => {
-                const lv = clamp(numero(s.legado, 0), 0, 100);
-                const nv = nivelLegado(lv), sg = siguienteNivelLegado(lv);
-                return (
-                  <div className="ea-legado" title="Tu legado: lo que dejas en tu oficio. Sube quedándote, ascendiendo y ganando reconocimientos; baja si te vas o te despiden.">
-                    <span className="ea-legadoN ea-dis">{nv.n}</span>
-                    <span className="ea-mono">{Math.floor(lv)}/100</span>
-                    <span className="ea-legadoBar" aria-hidden="true"><i style={{ width: lv + "%" }} /></span>
-                    {sg && <span className="ea-legadoSig ea-dis">→ {sg.n} {sg.min}</span>}
-                  </div>
-                );
-              })()}
-            </div>
-            <div className="ea-reloj">
-              {/* Sin «año X de Y»: saber cuándo se acaba la partida le quita
-                  peso a cada decisión, porque el jugador empieza a contar
-                  turnos en vez de vivir el año que tiene delante. */}
-              <div className="ea-dis">{ano} · {edad(s.turno, s.edadIni)} años</div>
-              {/* La cifra sin rotulo no se entendia: ponia «USD 6.375» y ya.
-                  Ahora dice que es, y el reparto entre lo que tienes a mano
-                  y lo que esta invertido se ve en una barra en vez de
-                  leerse en una linea de texto apretada. */}
-              <div className="ea-patK ea-dis">Tu patrimonio</div>
-              <div className={"ea-plata ea-mono" + (patrimonio < 0 ? " neg" : "") + (late ? " late" : "")}>
-                USD <Cifra v={patrimonio} />
-              </div>
-              {abierto(s, "cartera") && (() => {
-                const liq = Math.max(0, s.cash) + Math.max(0, s.cartera);
-                const pEf = liq > 0 ? (Math.max(0, s.cash) / liq) * 100 : 100;
-                return (
-                  <div className="ea-reparto">
-                    <div className="ea-repartoBar" aria-hidden="true">
-                      <span className="ea-repEf" style={{ width: pEf.toFixed(1) + "%" }} />
-                      <span className="ea-repCa" style={{ width: (100 - pEf).toFixed(1) + "%" }} />
+            {/* Cabecera (César, 2-dic-2026): a la izquierda el nombre con el
+                cargo, la empresa y el legado justo debajo; a la derecha de
+                dónde eres, el año, tu edad, el patrimonio y el sueldo; abajo,
+                en el medio, la gráfica del patrimonio. */}
+            <div className="ea-placaTop">
+              <div className="ea-placaIzq">
+                <div className="ea-nombre ea-dis">{s.nombre ? s.nombre : cargoDe(s)}</div>
+                {/* Antes solo se veía la formación y la bandera. Dónde trabajas
+                    era invisible, y es lo primero que define tu año. */}
+                {/* Era una linea de texto con puntos: «Analista · Mercantil
+                    Praga · Venezuela». Ahora cada cosa lleva su icono, asi
+                    que se distingue de un vistazo donde trabajas de donde
+                    vives sin tener que leerlo. */}
+                <div className="ea-sub ea-dis ea-quien">
+                  {s.nombre && <span><Icono k="escalera" tam={12} />{cargoDe(s)}</span>}
+                  <span><Icono k="edificio" tam={12} />{s.patron || estudio.n}
+                    {culturaDe(s) && <em className="ea-cultura" title={culturaDe(s).d}>{culturaDe(s).n}</em>}</span>
+                  {/* El camino que elegiste no se anuncia en la placa: se
+                      descubre entero al final, en «Tu camino». */}
+                </div>
+                {/* Tu legado, como la idolatría de El Ídolo: el nivel, el
+                    número y cuánto falta para el que sigue. */}
+                {(() => {
+                  const lv = clamp(numero(s.legado, 0), 0, 100);
+                  const nv = nivelLegado(lv), sg = siguienteNivelLegado(lv);
+                  return (
+                    <div className="ea-legado" title="Tu legado: lo que dejas en tu oficio. Sube quedándote, ascendiendo y ganando reconocimientos; baja si te vas o te despiden.">
+                      <span className="ea-legadoN ea-dis">{nv.n}</span>
+                      <span className="ea-mono">{Math.floor(lv)}/100</span>
+                      <span className="ea-legadoBar" aria-hidden="true"><i style={{ width: lv + "%" }} /></span>
+                      {sg && <span className="ea-legadoSig ea-dis">→ {sg.n} {sg.min}</span>}
                     </div>
-                    <div className="ea-repartoL ea-mono">
-                      <span><i className="ea-punto2 ef" />a mano {fmtCorto(s.cash)}</span>
-                      <span><i className="ea-punto2 ca" />invertido {fmtCorto(s.cartera)}</span>
-                    </div>
-                  </div>
-                );
-              })()}
-              {/* El sueldo es el número que el jugador usa para decidir; energía y
-                  reputación solo salen cuando están en zona de aviso, que es el
-                  único momento en que cambian una decisión. */}
-              {/* La energia era un numero del 0 al 100 escondido en una
-                  linea de texto, y solo cuando ya ibas mal. Ahora es un
-                  rayo que se llena hasta donde llegas, siempre a la
-                  vista: se lee sin leer. Igual la reputacion. */}
-              <div className="ea-mono ea-signos">
-                <span title={"Sueldo " + fmt(salarioAnual(s)) + " al año"}>
-                  <Icono k="moneda" tam={13} />{fmtCorto(salarioAnual(s))} al año
-                </span>
-                {s.deuda > 0 && (
-                  <span className="mal" title={"Debes " + fmt(s.deuda)}>
-                    <Icono k="aviso" tam={13} />debes {fmtCorto(s.deuda)}
-                  </span>
-                )}
+                  );
+                })()}
               </div>
+              <div className="ea-placaDer">
+                <div className="ea-placaFecha ea-dis">
+                  <span><Bandera id={nacion.id} alto={11} />{nacion.n}</span>
+                  <span className="ea-placaAno">{ano} · {edad(s.turno, s.edadIni)} años</span>
+                </div>
+                {/* La cifra sin rotulo no se entendia: ponia «USD 6.375» y ya.
+                    Ahora dice que es, con el sueldo debajo. */}
+                <div className="ea-reloj"><PanelPatrimonio s={s} patrimonio={patrimonio} late={late} verReparto={abierto(s, "cartera")} sueldo={salarioAnual(s)} parte="cifra" /></div>
+              </div>
+              {/* la gráfica del patrimonio, abajo en el medio */}
+              <div className="ea-reloj ea-placaGraf"><PanelPatrimonio s={s} patrimonio={patrimonio} late={late} verReparto={abierto(s, "cartera")} sueldo={salarioAnual(s)} parte="curva" /></div>
             </div>
 
             {/* ---- la fila de stats, a lo ancho de la placa ----
@@ -58865,7 +61085,7 @@ function Motor() {
               </div>
               <PildoraCamino st={s} />
               <div className="ea-animoPill ea-dis" title="Tu ánimo da o quita ayuda en los minijuegos y cansancio. Vuelve solo hacia Normal.">
-                <span>{animoDe(s.animo).e}</span>Ánimo: {animoDe(s.animo).n}
+                <IcoLinea e={animoDe(s.animo).e} />Ánimo: {animoDe(s.animo).n}
               </div>
             </div>
           </div>
@@ -58927,14 +61147,10 @@ function Motor() {
                       <div className="ea-titularK ea-dis">Patrimonio</div>
                       <div className="ea-titularV ea-mono" style={{ fontSize: 27 }}>USD {fmt(patrimonio)}</div>
                       <div className="ea-titularL">
-                        <span className="ea-mono">cubre {Math.round(cobertura * 100)}% de tus gastos</span>
                         {s.deuda > 0 && <span className="ea-mono" style={{ color: "#C4756A" }}>debes {fmt(s.deuda)}</span>}
                       </div>
                     </div>
                     <div className="ea-plegs">
-                    <Plegable titulo="Tus atributos" resumen={"criterio " + Math.round(s.cri)}>
-                    <Stat k="cri" v={s.cri} /><Stat k="red" v={s.red} /><Stat k="rep" v={s.rep} /><Stat k="ene" v={s.ene} ene />
-                    </Plegable>
                     <Plegable titulo="Quién eres" resumen={cargoDe(s)}>
                     <div className="ea-fila" style={{ marginTop: 0 }}>
                       <span className="ea-dis" style={{ fontSize: 12 }}>Carrera</span>
@@ -58992,43 +61208,6 @@ function Motor() {
 
                     </Plegable>
 
-                    {/* las dos decisiones que antes no existían */}
-                    <Plegable titulo="Cómo vas a vivir este año"
-                      resumen={RITMO(s.ritmo).n.toLowerCase() + " · " + NIVEL_GASTO(s.nivelGasto).n.toLowerCase()}>
-                    <div className="ea-itemD" style={{ marginBottom: 9 }}>
-                      Las dos palancas que más pesan a lo largo de una carrera entera, y las únicas que decides tú
-                      todos los años. Cambian al cerrar el año.
-                    </div>
-                    <div className="ea-campoK ea-dis">Ritmo de trabajo</div>
-                    <div className="ea-generos">
-                      {RITMOS.map((x) => (
-                        <button key={x.id} className={"ea-mini" + (s.ritmo === x.id ? " on" : "")}
-                          style={{ marginTop: 0 }} onClick={() => ponerRitmo(x.id)}>{x.n}</button>
-                      ))}
-                    </div>
-                    <div className="ea-itemD" style={{ marginTop: 6 }}>{RITMO(s.ritmo).d}</div>
-                    <div className="ea-etqs">
-                      <span className={"ea-etq" + (RITMO(s.ritmo).car > 0 ? " act" : "")}>carrera {RITMO(s.ritmo).car >= 0 ? "+" : ""}{RITMO(s.ritmo).car} al año</span>
-                      <span className="ea-etq cost">energía {RITMO(s.ritmo).ene} al año</span>
-                    </div>
-
-                    <div className="ea-campoK ea-dis" style={{ marginTop: 16 }}>Tren de vida</div>
-                    <div className="ea-generos">
-                      {GASTOS.map((x) => (
-                        <button key={x.id} className={"ea-mini" + (s.nivelGasto === x.id ? " on" : "")}
-                          style={{ marginTop: 0 }} onClick={() => ponerGasto(x.id)}>{x.n}</button>
-                      ))}
-                    </div>
-                    <div className="ea-itemD" style={{ marginTop: 6 }}>{NIVEL_GASTO(s.nivelGasto).d}</div>
-                    <div className="ea-etqs">
-                      <span className={"ea-etq" + (NIVEL_GASTO(s.nivelGasto).f < 1 ? " act" : NIVEL_GASTO(s.nivelGasto).f > 1 ? " cost" : "")}>
-                        gasto {NIVEL_GASTO(s.nivelGasto).f === 1 ? "normal" : (NIVEL_GASTO(s.nivelGasto).f > 1 ? "+" : "−") + Math.abs(Math.round((NIVEL_GASTO(s.nivelGasto).f - 1) * 100)) + "%"}
-                      </span>
-                      <span className="ea-etq">o sea USD {fmt(gastosAnuales)} al año</span>
-                    </div>
-
-                    {/* la vara de medir que no existía */}
-                    </Plegable>
                     {(() => {
                       const eHoy = edad(s.turno, s.edadIni);
                       const meta = metaDeEdad(eHoy);
@@ -59100,55 +61279,7 @@ function Motor() {
                       Guardar y volver a la portada
                     </button>
 
-                    {(abierto(s, "banco") || s.deuda > 0) && (
-                    <Plegable titulo="El banco"
-                      resumen={s.deuda > 0 ? "debes " + fmtCorto(s.deuda) : "sin deuda"}
-                      tono={s.deuda > 0 ? "#B23B27" : "#4FA05C"}>
-                    {s.quiebras > 0 && (
-                      <div className="ea-itemD" style={{ marginBottom: 8, color: "var(--rojo)" }}>
-                        Has quebrado {s.quiebras === 1 ? "una vez" : s.quiebras + " veces"}. Eso encarece cada dólar que pidas
-                        {s.vetoCredito > 0 ? " y todavía no te prestan: faltan " + s.vetoCredito + (s.vetoCredito === 1 ? " año" : " años") + "." : "."}
-                      </div>
-                    )}
-                    {s.deuda > 0 ? (
-                      <div>
-                        <div className="ea-fila"><span style={{ fontSize: 12.5 }}>Debes</span><span className="ea-mono" style={{ color: "var(--rojo)" }}>USD {fmt(s.deuda)}</span></div>
-                        <div className="ea-fila"><span style={{ fontSize: 12.5 }}>Te cuesta al año</span><span className="ea-mono">USD {fmt(s.deuda * tasaPrestamo(s))} · {Math.round(tasaPrestamo(s) * 100)}%</span></div>
-                        <div className="ea-itemD" style={{ marginTop: 6 }}>
-                          Tu cartera espera rendir {Math.round(statsPesos(mezclaAct).mu * 100)}%. Mientras la deuda cueste más que eso,
-                          pagarla es la mejor inversión disponible, y sin riesgo.
-                        </div>
-                        <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 8 }}>
-                          <button className="ea-mini" disabled={s.cash < 50} onClick={() => pagarDeuda(Math.min(s.deuda, s.cash * 0.5))}>Pagar la mitad de tu efectivo</button>
-                          <button className="ea-mini" disabled={s.cash < 50} onClick={() => pagarDeuda(Math.min(s.deuda, s.cash))}>Pagar todo lo que puedas</button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="ea-itemD">No debes nada. Es una posición más valiosa de lo que parece.</div>
-                    )}
-                    {(() => {
-                      const tope = topeCredito(s, netoAnual(s), bienesVal);
-                      if (tope < 100) {
-                        return <div className="ea-itemD" style={{ marginTop: 10 }}>Ahora mismo no te prestarían más.</div>;
-                      }
-                      return (
-                        <div style={{ marginTop: 12 }}>
-                          <div className="ea-fila"><span style={{ fontSize: 12.5 }}>Te prestarían hasta</span><span className="ea-mono">USD {fmt(tope)}</span></div>
-                          <div className="ea-itemD" style={{ marginTop: 4 }}>
-                            Al {Math.round(tasaPrestamo(s) * 100)}% anual. Pedir prestado no es un error por sí solo: lo es pedirlo
-                            para algo que no rinde más que la tasa.
-                          </div>
-                          <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 8 }}>
-                            <button className="ea-mini" onClick={() => pedirPrestamo(tope * 0.25)}>Pedir {fmt(tope * 0.25)}</button>
-                            <button className="ea-mini" onClick={() => pedirPrestamo(tope * 0.5)}>Pedir {fmt(tope * 0.5)}</button>
-                            <button className="ea-mini" onClick={() => pedirPrestamo(tope)}>Pedir el máximo</button>
-                          </div>
-                        </div>
-                      );
-                    })()}
-                    </Plegable>
-                    )}
-                    </div>
+                                        </div>
                   </div>
                 )}
 
@@ -59171,7 +61302,7 @@ function Motor() {
                       {GRUPOS_COMPRA.filter((g) => g.abierto).map((g) => (
                         <button key={g.id} className={"ea-grupo" + (grupo === g.id ? " on" : "")}
                           onClick={() => setGrupo(g.id)}>
-                          <span className="ea-grupoE" aria-hidden="true">{g.e}</span>{g.n}
+                          <span className="ea-grupoE" aria-hidden="true"><IcoLinea e={g.e} /></span>{g.n}
                         </button>
                       ))}
                     </div>
@@ -59186,7 +61317,7 @@ function Motor() {
                         <div className={"ea-item" + (activo ? " tuyo" : "")} key={b.id}>
                           <div className="ea-itemTop">
                             <span className="ea-itemN ea-itemConIco">
-                              <span className="ea-itemEmoji" aria-hidden="true">{b.e}</span>{b.n}
+                              <span className="ea-itemEmoji" aria-hidden="true"><IcoLinea e={b.e} tam={20} /></span>{b.n}
                             </span>
                             <span className="ea-mono" style={{ fontSize: 12.5, flexShrink: 0 }}>{fmt(precio)}</span>
                           </div>
@@ -59214,7 +61345,7 @@ function Motor() {
                           <div className="ea-itemTop">
                             <span className="ea-itemN ea-itemConIco">
                               {EMOJI_COMPRA[c.id]
-                                ? <span className="ea-itemEmoji" aria-hidden="true">{EMOJI_COMPRA[c.id]}</span>
+                                ? <span className="ea-itemEmoji" aria-hidden="true"><IcoLinea e={EMOJI_COMPRA[c.id]} tam={20} /></span>
                                 : <Icono k={ICONO_BIEN[c.id] || "moneda"} tam={19} />}
                               {c.n}
                             </span>
@@ -59388,62 +61519,21 @@ function Motor() {
 
                 {tab === "expediente" && (
                   <div>
-                    {/* «Cómo vives» (Austero, Sencillo... y su índice de 0 a 28)
-                        salió el 8-oct-2026 a pedido de Alessandro: no movía
-                        ningún número y no se entendía. Lo que importa es lo
-                        que gastas y lo que te queda. */}
-                    <div className="ea-rot ea-dis">Lo que cuesta tu vida</div>
-                    <div className="ea-fila">
-                      <span style={{ fontSize: 12.5 }}>Lo que gastas al año</span>
-                      <span className="ea-mono">USD {fmt(gastosAnuales)}</span>
-                    </div>
-                    <div className="ea-fila">
-                      <span style={{ fontSize: 12.5 }}>Mantenimiento de lo que tienes</span>
-                      <span className="ea-mono">USD {fmt(mantenimientoAnual)}</span>
-                    </div>
-                    {s.hijos > 0 && (
-                      <div className="ea-fila">
-                        <span style={{ fontSize: 12.5 }}>{s.hijos === 1 ? "Tu hijo" : "Tus " + s.hijos + " hijos"}</span>
-                        <span className="ea-mono">USD {fmt(costoHijos)}</span>
-                      </div>
-                    )}
-                    <div className="ea-fila">
-                      <span style={{ fontSize: 12.5 }}>Te queda después de impuestos</span>
-                      <span className="ea-mono">USD {fmt(netoDelAno)}</span>
-                    </div>
-                    <div className="ea-fila">
-                      <span className="ea-dis" style={{ fontSize: 12 }}>Se lleva</span>
-                      <span className="ea-mono" style={{ color: pesoTren > 0.95 ? "var(--rojo)" : pesoTren > 0.75 ? "var(--cobre)" : "var(--verde)" }}>
-                        {Math.round(pesoTren * 100)}% de lo que entra
-                      </span>
-                    </div>
-                    <div className="ea-itemD" style={{ marginTop: 8 }}>
-                      {pesoTren > 0.95
-                        ? "Gastas más de lo que ganas. Cada año que sigas así se financia vendiendo cartera, y esa es la forma más silenciosa de no llegar nunca."
-                        : pesoTren > 0.75
-                          ? "Te queda algo, pero poco. Gastar un poco más aquí significa dejar de acumular."
-                          : "Tienes margen real para ahorrar. Es exactamente el momento en que la mayoría lo gasta."}
-                    </div>
-                    <div className="ea-itemD" style={{ marginTop: 6 }}>
-                      Para vivir sin trabajar necesitas juntar 25 veces lo que gastas al año: hoy, USD {fmt(gastosAnuales * 25)}.
-                      Cuanto más gastas, más lejos queda.
-                    </div>
-
                     {/* ---- tu gente: quién está y qué cambia en tus números ---- */}
-                    <div className="ea-rot ea-dis" style={{ marginTop: 20 }}>Tu gente</div>
+                    <div className="ea-rot ea-dis">Tu gente</div>
                     {(() => {
                       const pj = GENTE_PAREJA[s.pareja] || GENTE_PAREJA.solo;
                       return (
                         <div className="ea-gente">
                           <div className="ea-genteC">
-                            <div className="ea-genteE">{pj.e}</div>
+                            <div className="ea-genteE"><IcoLinea e={pj.e} tam={20} /></div>
                             <div>
                               <div className="ea-genteT ea-dis">{parejaTxt}</div>
                               <div className="ea-genteD">{pj.d}</div>
                             </div>
                           </div>
                           <div className="ea-genteC">
-                            <div className="ea-genteE">{s.hijos > 0 ? "👶" : "🏠"}</div>
+                            <div className="ea-genteE"><IcoLinea e={s.hijos > 0 ? "👶" : "🏠"} tam={20} /></div>
                             <div>
                               <div className="ea-genteT ea-dis">
                                 {s.hijos === 0 ? "Sin hijos" : s.hijos === 1 ? "Un hijo" : s.hijos + " hijos"}
@@ -59581,7 +61671,7 @@ function Motor() {
                           <circle cx="20" cy="20" r="16" className="ea-boostArco"
                             strokeDasharray={C.toFixed(2)} strokeDashoffset={(C * (1 - p)).toFixed(2)} />
                         </svg>
-                        <span aria-hidden="true" style={{ opacity: (0.55 + 0.45 * p).toFixed(2) }}>{b.e}</span>
+                        <span aria-hidden="true" style={{ opacity: (0.55 + 0.45 * p).toFixed(2) }}>{icoDeEmoji(b.e) ? <IcoLinea e={b.e} tam={18} /> : b.e}</span>
                       </button>
                     );
                   })}
@@ -59672,7 +61762,7 @@ function Motor() {
                         const efs = efectosDe(o);
                         const falta = faltas[i];
                         const bits = [];
-                        if (tipo) bits.push((s.clase === "intuitivo" && juegoAlOlfato(s, o, 0) ? "🎲 A olfato: " : "")
+                        if (tipo) bits.push((s.clase === "intuitivo" && juegoAlOlfato(s, o, 0) ? "A olfato: " : "")
                           + JUEGO(tipo).n + " · te ayuda " + (ETIQ[o.stat] || "Conocimiento") + " " + Math.round(ayudaDe(o)));
                         /* la línea que explica la clase o el arquetipo */
                         if (o.tag) bits.push(o.tag);
@@ -59816,7 +61906,7 @@ function Motor() {
                   {res.azar && <BarraAzar azar={res.azar} />}
                   {Array.isArray(res.avisos) && res.avisos.length > 0 && (
                     <div className="ea-avisos">
-                      {res.avisos.map((a, i) => <div className="ea-aviso ea-dis" key={i} style={{ animationDelay: (500 + i * 250) + "ms" }}><span>{a.e}</span>{a.t}</div>)}
+                      {res.avisos.map((a, i) => <div className="ea-aviso ea-dis" key={i} style={{ animationDelay: (500 + i * 250) + "ms" }}><IcoLinea e={a.e} />{a.t}</div>)}
                     </div>
                   )}
                   {res.pct != null && <div className="ea-pctJug">El {res.pct}% de los jugadores eligió lo mismo que tú.</div>}
@@ -59832,7 +61922,7 @@ function Motor() {
                   <h2 className="ea-memoTit ea-dis">Así terminó {cierre.ano}</h2>
                   {(Array.isArray(cierre.logros) ? cierre.logros : []).map((l, i) => (
                     <div className="ea-logro" key={i}>
-                      <div className="ea-logroK ea-dis">🎯 ¡Objetivo del día cumplido!</div>
+                      <div className="ea-logroK ea-dis"><IcoLinea e="🎯" />¡Objetivo del día cumplido!</div>
                       <div className="ea-logroT ea-dis">{l.t}</div>
                       <div className="ea-logroP">Premio: USD {fmt(l.bono)} y +3 de reputación.</div>
                     </div>
@@ -60106,8 +62196,7 @@ function Motor() {
               style={{ animationDelay: "1.5s" }}>
               {dif < 1 ? "Te quedaste igual" : (sube ? "Ganaste USD " : "Perdiste USD ") + fmt(dif)}
             </div>
-            <Desglose partes={cierre.partes} oscuro />
-            <EnQueInvertiste cartera={cierre.cartera} />
+            <GraficoCierre histo={cierre.histo} ini={ini} fin={fin} edadIni={s.edadIni} edadFin={edad(s.turno, s.edadIni)} />
             {cierre.camino && cierre.camino.t && (
               <div className="ea-caminoNoticia">
                 <span className="ea-dis">{cierre.camino.que} · {cierre.camino.n}</span>
@@ -60165,7 +62254,7 @@ function Motor() {
            fusionadas ya no hay una por sistema: inmuebles y mejoras caen
            en Comprar, el fondo en Cartera, y el banco en Ficha. */
         const DESTINO = { cartera: "portafolio", fondo: "portafolio", vida: "expediente",
-          inmuebles: "comprar", mejoras: "comprar", banco: "ficha" };
+          inmuebles: "comprar", mejoras: "comprar" };
         const destino = DESTINO[nuevoSistema] || null;
         return (
           <div className="ea-modalFondo" onClick={() => setNuevoSistema(null)}>
@@ -60202,6 +62291,7 @@ function Motor() {
           </div>
           <h2 className="ea-final ea-dis">{veredicto.t}</h2>
           <p className="ea-lede">{veredicto.x}</p>
+          <InformeVida s={s} patrimonio={patrimonio} gasto={gastosAnuales} cobertura={cobertura} />
           <FinalHistoria s={s} />
           <div className="ea-regla" />
           <div className="ea-cifras">
@@ -60250,7 +62340,7 @@ function Motor() {
                 <div className="ea-diaObjs">
                   {s.objDia.map((id, i) => {
                     const o = OBJETIVOS_DIA.find((y) => y.id === id);
-                    return o ? <div key={id} className="ea-diaObj"><span>{h[i] ? "✅" : "❌"}</span> {o.t}</div> : null;
+                    return o ? <div key={id} className="ea-diaObj"><IcoLinea e={h[i] ? "✅" : "❌"} /> {o.t}</div> : null;
                   })}
                 </div>
               </div>
@@ -60472,8 +62562,8 @@ class Blindaje extends React.Component {
       catch (e) { return "error desconocido"; }
     })();
     return (
-      <div className="ea-root">
-        <style>{CSS}{CSS2}{CSS3}{CSS4}{CSS5}{CSS6}</style>
+      <div className="ea-root ea-tt">
+        <style>{CSS}{CSS2}{CSS3}{CSS4}{CSS5}{CSS6}{temaTerminal(CSS + CSS2 + CSS3 + CSS4 + CSS5 + CSS6, leerModoTT())}{leerModoTT() === "oscuro" ? CSS_TT_NOCHE : CSS_TT}</style>
         <div className="ea-wrap ea-portada">
           <div className="ea-dis" style={{ fontSize: 12, letterSpacing: ".26em", color: "var(--cobre)" }}>Incidencia</div>
           <h2 className="ea-final ea-dis">Algo se rompió, no tu partida</h2>
