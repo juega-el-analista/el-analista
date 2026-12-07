@@ -69,7 +69,6 @@ const MARCAS = {
   "memoria con colores": "Cada casilla tiene su color",
   "orden con intentos": "Equivocarte cuesta un intento",
   "pestaña de términos": "El diccionario",
-  "vida: lo que cuesta": "Lo que cuesta tu vida",
   "vida: tu gente explicada": "Esto no se compra",
   "vida: caprichos dentro": "Ninguno de estos es un error",
   "vida: peso del tren": "por ciento de lo que entra",
@@ -99,7 +98,6 @@ const MARCAS = {
   /* apertura escalonada: cada sistema entra como escena propia */
   "apertura: cartera": "Lo que sobra a fin de mes",
   "apertura: vida": "La vida que estás pagando",
-  "apertura: banco": "El banco te empieza a mirar",
   "apertura: inmuebles": "Un ladrillo con tu nombre",
   "apertura: mejoras": "Tu primera inversión en ti",
   "inicio de año": "Inicio de año",
